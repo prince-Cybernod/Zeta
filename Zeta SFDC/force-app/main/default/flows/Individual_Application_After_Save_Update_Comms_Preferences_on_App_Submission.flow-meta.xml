@@ -75,7 +75,8 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>When an Individual App is updated to Status &apos;Applied&apos;, evaluate the comms preferences entered and update Primary and Secondary Guardians as needed</description>
+    <description>SFR-335
+Saves the parents&apos; text and email choices right away, even if the app is made Eligible on submit.</description>
     <environments>Default</environments>
     <formulas>
         <description>Populates Mogli_SMS__Mogli_Opt_Out__pc on related Accounts</description>
@@ -163,6 +164,9 @@
     <start>
         <locationX>0</locationX>
         <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_Primary_and_Second_Guardians</targetReference>
+        </connector>
         <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
         <filterLogic>and</filterLogic>
         <filters>
@@ -174,15 +178,10 @@
         </filters>
         <object>IndividualApplication</object>
         <recordTriggerType>Update</recordTriggerType>
-        <scheduledPaths>
-            <connector>
-                <targetReference>Get_Primary_and_Second_Guardians</targetReference>
-            </connector>
-            <pathType>AsyncAfterCommit</pathType>
-        </scheduledPaths>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
+    <triggerOrder>1750</triggerOrder>
     <variables>
         <name>var_col_GuardianAccounts</name>
         <dataType>SObject</dataType>
