@@ -1249,6 +1249,19 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>callsWithThisNumber</componentName>
+                <identifier>c_callsWithThisNumber</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.Zeta_Calls_With_This_Number}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>label</name>
                     <value>Tabs</value>
