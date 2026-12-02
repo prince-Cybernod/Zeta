@@ -1,3 +1,8 @@
+/**
+ * @description Tests for CallsWithThisNumberController (SFR-224 "Calls with this number" box).
+ * @author      Prinsu Khristi
+ * @since       2026-11-30
+ */
 @IsTest
 private class CallsWithThisNumberControllerTest {
   private static final String STAFF_LINE = '+12125550100';

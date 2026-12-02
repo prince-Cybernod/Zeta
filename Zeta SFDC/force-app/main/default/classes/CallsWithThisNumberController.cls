@@ -1,9 +1,8 @@
 /**
- * SFR-224 "Calls with this number" box: every Zoom call to or from the family's phone numbers,
- * shown on the lead, guardian, student, application and enrollment pages.
- * The user must be able to open the page's record (checked in user mode). Everything else is read in
- * system mode so a hidden field can't break the box: the family's records with sharing, and only the
- * calls without sharing, because staff see each other's calls.
+ * @description SFR-224 "Calls with this number" box: every Zoom call to or from the family's phone
+ *              numbers, shown on the lead, guardian, student, application and enrollment pages.
+ * @author      Prinsu Khristi
+ * @since       2026-11-30
  */
 public with sharing class CallsWithThisNumberController {
   private static final String NO_ACCESS = 'Unable to load calls. Check your access to this record, then refresh.';
@@ -140,6 +139,7 @@ public with sharing class CallsWithThisNumberController {
     }
   }
 
+  // Without sharing: staff see each other's calls with the family, not only their own.
   private without sharing class CallLog {
     private final Set<String> reachedResults = new Set<String>{ 'answered', 'connected' };
 
