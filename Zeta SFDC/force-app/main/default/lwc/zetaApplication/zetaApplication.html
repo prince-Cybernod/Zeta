@@ -144,21 +144,6 @@
             </div>
           </template>
 
-          <template lwc:if={showTransitionSkeleton}>
-            <div
-              class="skel-content-card"
-              aria-busy="true"
-              aria-label={labels.ariaLoadingNextStep}
-            >
-              <div class="skel-content-header"></div>
-              <div class="skel-content-grid">
-                <div class="skel-content-field skel-content-field--w80"></div>
-                <div class="skel-content-field skel-content-field--w60"></div>
-                <div class="skel-content-field skel-content-field--w45"></div>
-              </div>
-            </div>
-          </template>
-
           <template lwc:if={isStep1}>
             <template lwc:if={hasLandingContent}>
               <div class="landing-content-banner">
@@ -337,18 +322,38 @@
           </div>
         </template>
 
+        <template lwc:if={showSavingOverlay}>
+          <div class="submitting-overlay" aria-busy="true">
+            <div class="submitting-card">
+              <lightning-spinner
+                alternative-text={labels.saving}
+                size="medium"
+              ></lightning-spinner>
+              <p class="submitting-text">{labels.saving}</p>
+            </div>
+          </div>
+        </template>
+
         <template lwc:if={showStandardFooter}>
           <footer class="wizard-footer">
             <div class="footer-content">
               <div class="footer-left">
-                <button class="btn btn--secondary" onclick={handleSaveAndExit}>
+                <button
+                  class="btn btn--secondary"
+                  onclick={handleSaveAndExit}
+                  disabled={isTransitioning}
+                >
                   {labels.saveAndExit}
                 </button>
               </div>
               <div class="footer-right">
                 <span class="step-counter">{stepCounterText}</span>
                 <template lwc:if={showBackButton}>
-                  <button class="btn btn--secondary" onclick={handleBack}>
+                  <button
+                    class="btn btn--secondary"
+                    onclick={handleBack}
+                    disabled={isTransitioning}
+                  >
                     {labels.back}
                   </button>
                 </template>
