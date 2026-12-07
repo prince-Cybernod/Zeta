@@ -126,6 +126,13 @@
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>$Record.Mogli_SMS__Mogli_Opt_Out__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Get_Mogli_Template</targetReference>
             </connector>
@@ -295,7 +302,8 @@
             <label>Yes, Send SMS</label>
         </rules>
     </decisions>
-    <description>Created By: Elevation Solutions</description>
+    <description>SFR-345
+Skips the welcome text when the lead has opted out of texts.</description>
     <environments>Default</environments>
     <formulas>
         <name>fx_message</name>
