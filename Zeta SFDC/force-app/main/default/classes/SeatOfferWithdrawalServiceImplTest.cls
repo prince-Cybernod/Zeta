@@ -170,6 +170,11 @@ private class SeatOfferWithdrawalServiceImplTest {
       result[0].Declined_Withdrawn_Reason__c,
       'Declined/Withdrawn reason should be set'
     );
+    Assert.areEqual(
+      'Higher choice offered',
+      result[0].Withdrawn_Declined_Reason_Picklist__c,
+      'Withdrawn/Declined reason picklist should be set'
+    );
   }
 
   @IsTest

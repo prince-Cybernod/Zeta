@@ -131,7 +131,9 @@
         <connector>
             <targetReference>Status</targetReference>
         </connector>
-        <filterFormula>AND(ISPICKVAL(PRIORVALUE({!$Record.Status}), &quot;Seat Offered&quot;), 
+        <filterFormula>AND(
+OR(ISPICKVAL(PRIORVALUE({!$Record.Status}), &quot;Seat Accepted&quot;),
+ISPICKVAL(PRIORVALUE({!$Record.Status}), &quot;Seat Offered&quot;)), 
 OR(ISPICKVAL({!$Record.Status}, &quot;Withdrawn/Declined&quot;), 
 ISPICKVAL({!$Record.Status}, &quot;Rescinded&quot;))
 )</filterFormula>

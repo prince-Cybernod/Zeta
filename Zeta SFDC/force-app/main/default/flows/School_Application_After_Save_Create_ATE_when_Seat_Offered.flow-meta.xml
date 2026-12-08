@@ -1,7 +1,140 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Check the candidate calendar date against Enrollment Hours and its holidays.</description>
+        <name>Check_Registration_Business_Day</name>
+        <label>Check registration business day</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>BusinessHoursIsWithinAction</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Is_Registration_Business_Day</targetReference>
+        </connector>
+        <flowTransactionModel>Automatic</flowTransactionModel>
+        <inputParameters>
+            <name>businessHoursId</name>
+            <value>
+                <elementReference>Get_Registration_Business_Hours.Id</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>targetDate</name>
+            <value>
+                <elementReference>fxRegistrationCalendarProbe</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>BusinessHoursIsWithinAction</nameSegment>
+        <offset>0</offset>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
     <apiVersion>65.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>Advance_Registration_Calendar_Date</name>
+        <label>Advance registration calendar date</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>vRegistrationCalendarDate</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fxNextRegistrationCalendarDate</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Is_Registration_Date_A_Weekday</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Assign_Registration_Phase</name>
+        <label>Assign Registration Phase</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>vEnrollmentStatus</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>2. Registration Phase</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Validate_Registration_Deadline_Inputs</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Assign_Welcome_Phase</name>
+        <label>Assign Welcome Phase</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>vEnrollmentStatus</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>1. Welcome Phase</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Validate_Registration_Deadline_Inputs</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Count_Registration_Business_Day</name>
+        <label>Count registration business day</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>vRegistrationDaysCounted</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Registration_Business_Day_Count_Complete</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Initialize_Registration_Day_Count</name>
+        <label>Initialize registration day count</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>vRegistrationCalendarDate</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fxRegistrationDeadlineCandidate</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>vRegistrationDaysCounted</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Advance_Registration_Calendar_Date</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Save_Counted_Registration_Deadline</name>
+        <label>Save counted registration deadline</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>vRegistrationDeadline</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>vRegistrationCalendarDate</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_ATE_related_to_Individual_Application</targetReference>
+        </connector>
+    </assignments>
     <decisions>
         <name>ATE_for_Same_Learning_Program</name>
         <label>ATE for Same Learning Program</label>
@@ -22,6 +155,28 @@
                 </rightValue>
             </conditions>
             <label>Yes, Same Learning Program</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_Registration_Business_Hours</name>
+        <label>Check Enrollment Hours</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Calendar unavailable</defaultConnectorLabel>
+        <rules>
+            <name>Registration_Calendar_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Registration_Business_Hours.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Initialize_Registration_Day_Count</targetReference>
+            </connector>
+            <label>Calendar found</label>
         </rules>
     </decisions>
     <decisions>
@@ -49,8 +204,283 @@
             <label>Yes, ATE Exists</label>
         </rules>
     </decisions>
+    <decisions>
+        <name>Enrollment_Phase</name>
+        <label>Enrollment Phase</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Assign_Welcome_Phase</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Registration_Phase</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.IndividualApplication.Welcome_Event_Attended__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Sibling_Attending_Priority_Item</leftValueReference>
+                <operator>IsEmpty</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Registration_Phase</targetReference>
+            </connector>
+            <label>Registration Phase</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Is_Registration_Business_Day</name>
+        <label>Is registration business day?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Advance_Registration_Calendar_Date</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Weekend or holiday</defaultConnectorLabel>
+        <rules>
+            <name>Registration_Business_Day</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Check_Registration_Business_Day</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Count_Registration_Business_Day</targetReference>
+            </connector>
+            <label>Business day</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Is_Registration_Date_A_Weekday</name>
+        <label>Is registration date a weekday?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Advance_Registration_Calendar_Date</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Weekend</defaultConnectorLabel>
+        <rules>
+            <name>Registration_Weekday</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fxIsRegistrationWeekday</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Check_Registration_Business_Day</targetReference>
+            </connector>
+            <label>Weekday</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Registration_Business_Day_Count_Complete</name>
+        <label>Registration business day count complete?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Advance_Registration_Calendar_Date</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Continue counting</defaultConnectorLabel>
+        <rules>
+            <name>Registration_Days_Count_Complete</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>vRegistrationDaysCounted</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>fxRegistrationBusinessDays</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Save_Counted_Registration_Deadline</targetReference>
+            </connector>
+            <label>Requested days reached</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Select_Registration_Deadline_Rule</name>
+        <label>Select registration deadline rule</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Offer outside the configured windows</defaultConnectorLabel>
+        <rules>
+            <name>Deadline_Post_MYP</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fxUseThreeWeekRule</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Registration_Business_Hours</targetReference>
+            </connector>
+            <label>Post-MYP</label>
+        </rules>
+        <rules>
+            <name>Deadline_Early_Offers</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fxUseMonthEndRule</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <isGoTo>true</isGoTo>
+                <targetReference>Calculate_Adjusted_Registration_Deadline</targetReference>
+            </connector>
+            <label>Early Offers</label>
+        </rules>
+        <rules>
+            <name>Deadline_Late_Offers</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fxUseRollingMonthRule</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Calculate_Adjusted_Registration_Deadline</targetReference>
+            </connector>
+            <label>Late Offers</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Validate_Registration_Deadline_Inputs</name>
+        <label>Validate registration deadline inputs</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Missing or unsupported date</defaultConnectorLabel>
+        <rules>
+            <name>Valid_Deadline_Inputs</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fxHasDeadlineInputs</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Select_Registration_Deadline_Rule</targetReference>
+            </connector>
+            <label>Required dates are present</label>
+        </rules>
+    </decisions>
     <description>Created by: Elevation Solutions</description>
     <environments>Default</environments>
+    <formulas>
+        <name>fxEarlyOfferStartDate</name>
+        <dataType>Date</dataType>
+        <expression>{!$Record.Lottery_Capacity__r.Program_Term_Application_Timeline__r.ApplicationTimeline.Early_Offer_Start_Date__c}</expression>
+    </formulas>
+    <formulas>
+        <name>fxFollowingMonthEnd</name>
+        <dataType>Date</dataType>
+        <expression>ADDMONTHS(DATE(YEAR({!fxOfferDate}), MONTH({!fxOfferDate}), 1), 2) - 1</expression>
+    </formulas>
+    <formulas>
+        <name>fxHasDeadlineInputs</name>
+        <dataType>Boolean</dataType>
+        <expression>AND(
+  NOT(ISBLANK({!$Record.Offered_Date__c})),
+  NOT(ISBLANK({!fxEarlyOfferStartDate})),
+  NOT(ISBLANK({!fxMypDate})),
+  {!fxOfferDate} &gt;= {!fxEarlyOfferStartDate}
+)</expression>
+    </formulas>
+    <formulas>
+        <name>fxIsRegistrationWeekday</name>
+        <dataType>Boolean</dataType>
+        <expression>AND(
+  WEEKDAY({!vRegistrationCalendarDate}) &gt;= 2,
+  WEEKDAY({!vRegistrationCalendarDate}) &lt;= 6
+)</expression>
+    </formulas>
+    <formulas>
+        <name>fxMypDate</name>
+        <dataType>Date</dataType>
+        <expression>{!$Record.Lottery_Capacity__r.Program_Term_Application_Timeline__r.LearningProgram.MYP_Date__c}</expression>
+    </formulas>
+    <formulas>
+        <name>fxNextRegistrationCalendarDate</name>
+        <dataType>Date</dataType>
+        <expression>{!vRegistrationCalendarDate} + 1</expression>
+    </formulas>
+    <formulas>
+        <name>fxOfferDate</name>
+        <dataType>Date</dataType>
+        <expression>DATEVALUE({!$Record.Offered_Date__c})</expression>
+    </formulas>
+    <formulas>
+        <name>fxRegistrationBusinessDays</name>
+        <dataType>Number</dataType>
+        <expression>IF({!fxUseThreeWeekRule}, 15, 0)</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <name>fxRegistrationCalendarProbe</name>
+        <dataType>DateTime</dataType>
+        <expression>DATETIMEVALUE({!vRegistrationCalendarDate}) + (15/24)</expression>
+    </formulas>
+    <formulas>
+        <name>fxRegistrationDeadlineCandidate</name>
+        <dataType>Date</dataType>
+        <expression>IF(
+  {!fxUseThreeWeekRule},
+  {!fxOfferDate},
+  IF(
+    {!fxUseMonthEndRule},
+    {!fxFollowingMonthEnd}
+      - CASE(WEEKDAY({!fxFollowingMonthEnd}), 7, 1, 1, 2, 0),
+    ADDMONTHS({!fxOfferDate}, 1)
+  )
+)</expression>
+    </formulas>
+    <formulas>
+        <name>fxUseMonthEndRule</name>
+        <dataType>Boolean</dataType>
+        <expression>AND(
+  NOT({!fxUseThreeWeekRule}),
+  {!fxOfferDate} &gt;= {!fxEarlyOfferStartDate},
+  {!fxOfferDate} &lt;= DATE(YEAR({!fxEarlyOfferStartDate}), 5, 31)
+)</expression>
+    </formulas>
+    <formulas>
+        <name>fxUseRollingMonthRule</name>
+        <dataType>Boolean</dataType>
+        <expression>AND(
+  {!fxOfferDate} &gt;= DATE(YEAR({!fxEarlyOfferStartDate}), 6, 1),
+  {!fxOfferDate} &lt;= {!fxMypDate}
+)</expression>
+    </formulas>
+    <formulas>
+        <name>fxUseThreeWeekRule</name>
+        <dataType>Boolean</dataType>
+        <expression>{!fxOfferDate} &gt; {!fxMypDate}</expression>
+    </formulas>
     <interviewLabel>School Application (After Save) Create ATE when Seat Offered {!$Flow.CurrentDateTime}</interviewLabel>
     <label>School Application (After Save) Create ATE when Seat Accepted</label>
     <processMetadataValues>
@@ -98,7 +528,7 @@
         <inputAssignments>
             <field>EnrollmentStatus</field>
             <value>
-                <stringValue>1. Welcome Phase</stringValue>
+                <elementReference>vEnrollmentStatus</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -132,9 +562,27 @@
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Registration_Deadline__c</field>
+            <value>
+                <elementReference>vRegistrationDeadline</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>School_Application__c</field>
             <value>
                 <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Start_Date_Of_Registration_Phase__c</field>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Student_Type__c</field>
+            <value>
+                <stringValue>New</stringValue>
             </value>
         </inputAssignments>
         <object>AcademicTermEnrollment</object>
@@ -159,6 +607,77 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>AcademicTermEnrollment</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Retrieves the first Salesforce Business Hours record named Enrollment Hours</description>
+        <name>Get_Registration_Business_Hours</name>
+        <label>Get Enrollment Hours</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Check_Registration_Business_Hours</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Enrollment Hours</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>BusinessHours</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Sibling_Attending_Priority_Item</name>
+        <label>Get Sibling Attending Priority Item</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Enrollment_Phase</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Related_Application__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.IndividualApplicationId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Sibling_Academic_Term_Enrollment__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Review_Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Approved</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Priority_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Sibling Attending</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Priority_Item__c</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
@@ -187,6 +706,12 @@
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Registration_Deadline__c</field>
+            <value>
+                <elementReference>vRegistrationDeadline</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>School_Application__c</field>
             <value>
                 <elementReference>$Record.Id</elementReference>
@@ -198,7 +723,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_ATE_related_to_Individual_Application</targetReference>
+            <targetReference>Get_Sibling_Attending_Priority_Item</targetReference>
         </connector>
         <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
         <filterLogic>and</filterLogic>
@@ -214,4 +739,66 @@
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
+    <subflows>
+        <name>Calculate_Adjusted_Registration_Deadline</name>
+        <label>Calculate adjusted registration deadline</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_ATE_related_to_Individual_Application</targetReference>
+        </connector>
+        <flowName>Calculate_Business_Day_Deadline</flowName>
+        <inputAssignments>
+            <name>i_vBusinessDays</name>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>i_vRollBackward</name>
+            <value>
+                <elementReference>fxUseMonthEndRule</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>i_vStartDate</name>
+            <value>
+                <elementReference>fxRegistrationDeadlineCandidate</elementReference>
+            </value>
+        </inputAssignments>
+        <outputAssignments>
+            <assignToReference>vRegistrationDeadline</assignToReference>
+            <name>o_vDeadline</name>
+        </outputAssignments>
+    </subflows>
+    <triggerOrder>1300</triggerOrder>
+    <variables>
+        <name>vEnrollmentStatus</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>vRegistrationCalendarDate</name>
+        <dataType>Date</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>vRegistrationDaysCounted</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <name>vRegistrationDeadline</name>
+        <dataType>Date</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
 </Flow>

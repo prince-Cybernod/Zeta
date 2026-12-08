@@ -3,9 +3,16 @@
  *
  * Sort order:
  * 1. Current_Priority_Group__c ASC (lower = higher priority)
- * 2. Within group: students WITHOUT Date_of_Current_Priority_Change__c first
- * 3. Then by: Randomized_Sort_Key__c ASC
- * 4. Tie-breaker: CreatedDate ASC
+ * 2. Within group by category:
+ *    - Category 1: Has lottery number, no Date_of_Current_Priority_Change__c
+ *    - Category 2: Has lottery number and Date_of_Current_Priority_Change__c (sibling bumps)
+ *    - Category 3: No lottery number, still in the original priority group
+ *    - Category 4: No lottery number, bumped from the original priority group
+ * 3. Within same category:
+ *    - Categories 1 & 2: Randomized_Sort_Key__c ASC
+ *    - Category 3: Application_Submitted_Date__c ASC
+ *    - Category 4: see compareBumpedPostLottery
+ * 4. Tie-breakers: Application_Submitted_Date__c ASC, then CreatedDate ASC
  */
 public class LotteryEligibilityComparator implements Comparator<AcademicInterest> {
   public Integer compare(AcademicInterest a, AcademicInterest b) {
@@ -15,20 +22,25 @@ public class LotteryEligibilityComparator implements Comparator<AcademicInterest
       return priorityCompare;
     }
 
-    // 2. Within same group: students without priority change date first
-    Integer datePresenceCompare = comparePriorityChangeDatePresence(a, b);
-    if (datePresenceCompare != 0) {
-      return datePresenceCompare;
+    // 2. Within same group: sort by category
+    Integer categoryA = getRecordCategory(a);
+    Integer categoryB = getRecordCategory(b);
+    if (categoryA != categoryB) {
+      return categoryA < categoryB ? -1 : 1;
     }
 
-    // 3. Compare by lottery number
+    // 3. Within same category
+    if (categoryA == 4) {
+      return compareBumpedPostLottery(a, b);
+    }
+
     Integer lotteryCompare = compareLotteryNumber(a, b);
     if (lotteryCompare != 0) {
       return lotteryCompare;
     }
 
-    // 4. Tie-breaker: CreatedDate
-    return compareCreatedDate(a, b);
+    // 4. Tie-breakers
+    return compareSubmittedDate(a, b);
   }
 
   private Integer comparePriorityGroup(AcademicInterest a, AcademicInterest b) {
@@ -43,15 +55,57 @@ public class LotteryEligibilityComparator implements Comparator<AcademicInterest
     return 0;
   }
 
-  private Integer comparePriorityChangeDatePresence(AcademicInterest a, AcademicInterest b) {
-    Boolean hasDateA = a.Date_of_Current_Priority_Change__c != null;
-    Boolean hasDateB = b.Date_of_Current_Priority_Change__c != null;
+  private Integer getRecordCategory(AcademicInterest record) {
+    Boolean hasLottery = record.Randomized_Sort_Key__c != null;
+    Boolean hasDateChange = record.Date_of_Current_Priority_Change__c != null;
 
-    // Students WITHOUT date come first (original lottery order)
-    // Students WITH date come last (sibling bumps)
-    if (!hasDateA && hasDateB) {
+    if (hasLottery && !hasDateChange) {
+      return 1;
+    } else if (hasLottery) {
+      return 2;
+    } else if (!isBumpedFromOriginalGroup(record)) {
+      return 3;
+    } else {
+      return 4;
+    }
+  }
+
+  /**
+   * A blank original group counts as not bumped: lottery rollback clears Original_Priority_Group__c.
+   */
+  private Boolean isBumpedFromOriginalGroup(AcademicInterest record) {
+    return record.Original_Priority_Group__c != null &&
+      record.Original_Priority_Group__c != record.Current_Priority_Group__c;
+  }
+
+  /**
+   * Orders applicants without a lottery number who were bumped from their original priority group.
+   */
+  private Integer compareBumpedPostLottery(AcademicInterest a, AcademicInterest b) {
+    Integer priorityChangeCompare = compareDateOfPriorityChange(a, b);
+    if (priorityChangeCompare != 0) {
+      return priorityChangeCompare;
+    }
+    return compareSubmittedDate(a, b);
+  }
+
+  private Integer compareDateOfPriorityChange(AcademicInterest a, AcademicInterest b) {
+    Datetime dateA = a.Date_of_Current_Priority_Change__c;
+    Datetime dateB = b.Date_of_Current_Priority_Change__c;
+
+    if (dateA == null && dateB == null) {
+      return 0;
+    }
+    if (dateA == null) {
+      return 1;
+    }
+    if (dateB == null) {
       return -1;
-    } else if (hasDateA && !hasDateB) {
+    }
+
+    if (dateA < dateB) {
+      return -1;
+    } else if (dateA > dateB) {
       return 1;
     }
     return 0;
@@ -75,8 +129,30 @@ public class LotteryEligibilityComparator implements Comparator<AcademicInterest
       return 1;
     }
 
-    // Neither has lottery number - fall through to CreatedDate
+    // Neither has lottery number - fall through to submitted date
     return 0;
+  }
+
+  private Integer compareSubmittedDate(AcademicInterest a, AcademicInterest b) {
+    Datetime submittedA = a.Application_Submitted_Date__c;
+    Datetime submittedB = b.Application_Submitted_Date__c;
+
+    if (submittedA == null && submittedB == null) {
+      return compareCreatedDate(a, b);
+    }
+    if (submittedA == null) {
+      return 1;
+    }
+    if (submittedB == null) {
+      return -1;
+    }
+
+    if (submittedA < submittedB) {
+      return -1;
+    } else if (submittedA > submittedB) {
+      return 1;
+    }
+    return compareCreatedDate(a, b);
   }
 
   private Integer compareCreatedDate(AcademicInterest a, AcademicInterest b) {

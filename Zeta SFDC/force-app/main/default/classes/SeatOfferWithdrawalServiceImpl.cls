@@ -72,6 +72,7 @@ public with sharing class SeatOfferWithdrawalServiceImpl implements SeatOfferWit
           )
         );
         record.Status = LotteryConstants.STATUS_WITHDRAWN_DECLINED;
+        record.Withdrawn_Declined_Reason_Picklist__c = LotteryConstants.WITHDRAWN_REASON_PICKLIST_HIGHER_CHOICE;
         record.Declined_Withdrawn_Reason__c = LotteryConstants.WITHDRAWN_REASON_SEAT_OFFER;
         withdrawn.add(record);
       }

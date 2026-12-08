@@ -14,6 +14,10 @@
             <label><!-- Application Details --></label>
             <section>Application Details</section>
         </sections>
+        <sections>
+            <label><!-- Staff Priority Removal --></label>
+            <section>Staff Priority Removal</section>
+        </sections>
     </layouts>
     <startsWith>Consonant</startsWith>
     <validationRules>
@@ -23,6 +27,54 @@
     <validationRules>
         <errorMessage><!-- A Withdraw/Rescind Reason is required when the Status is set to a withdrawal status. --></errorMessage>
         <name>Require_Withdraw_Rescind_Reason</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage>
+            <!-- INACTIVE - When a School Application is in Eligible status, it may only progress to:
+Pre-Lottery: Withdrawn/Declined, Pre-Offer or Submitted.
+Post-Lottery: Waitlisted. -->
+        </errorMessage>
+        <name>StatusProgressionValidation_Eligible</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- Applications in Offer Rescinded due to Seat Optimization cannot progress to any other status (except Withdrawn/Declined, Seat Offered, or Seat Accepted). This is otherwise a final status. --></errorMessage>
+        <name>StatusProgressionValidation_OfferRescind</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- INACTIVE - When a School Application is in Pre-Offer status, it may only progress to Seat Offered, Waitlisted, or Offer Rescinded due to Seat Optimization after the lottery has run. At any time, it may be updated to Withdrawn/Declined. --></errorMessage>
+        <name>StatusProgressionValidation_PreOffer</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- When a School Application is in Rescinded status, it may only progress to: Pre-Lottery: Eligible. Post-Lottery: Waitlisted. At any time, it may be updated to Withdrawn/Declined. --></errorMessage>
+        <name>StatusProgressionValidation_Rescinded</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- When a School Application is in Seat Accepted status, it may only be updated to Withdrawn/Declined. --></errorMessage>
+        <name>StatusProgressionValidation_SeatAccepted</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- When a School Application is in Seat Offered status, it may only progress to Seat Accepted after the lottery has run. At any time, it may be updated to Withdrawn/Declined. --></errorMessage>
+        <name>StatusProgressionValidation_SeatOffered</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- When a School Application is in Submitted status, it may only progress to: Pre-Lottery: Eligible. Post-Lottery: Waitlisted. At any time, it may be updated to Withdrawn/Declined. --></errorMessage>
+        <name>StatusProgressionValidation_Submitted</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- When a School Application is in Waitlisted status, it may only progress to Pre-Offer after the lottery has run. At any time, it may be updated to Withdrawn/Declined. --></errorMessage>
+        <name>StatusProgressionValidation_Waitlisted</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage>
+            <!-- When a School Application is in Withdrawn/Declined status, it may only progress to:
+Pre-Lottery: Eligible and Submitted
+Post-Lottery: Waitlisted and Submitted -->
+        </errorMessage>
+        <name>StatusProgressionValidation_Wthdrwn_Dec</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- This status transition is not allowed based on lottery rules. --></errorMessage>
+        <name>Status_Progression_Lottery_Validation</name>
     </validationRules>
     <webLinks>
         <label><!-- Send_Email --></label>

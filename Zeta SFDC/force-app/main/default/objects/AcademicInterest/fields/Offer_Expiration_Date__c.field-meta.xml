@@ -2,9 +2,12 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Offer_Expiration_Date__c</fullName>
     <formula>IF(
-     IndividualApplication.Current_School_Offer__c  = Id,
-    IndividualApplication.Offer_Expiration_Date__c,
-    NULL
+  OR(
+    ISPICKVAL(Status, &quot;Seat Offered&quot;),
+    ISPICKVAL(Status, &quot;Offer Rescinded due to Seat Optimization&quot;)
+  ),
+  Acceptance_Deadline__c,
+  NULL
 )</formula>
     <label>Offer Expiration Date</label>
     <required>false</required>

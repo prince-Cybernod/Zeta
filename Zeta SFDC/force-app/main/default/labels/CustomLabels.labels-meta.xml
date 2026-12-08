@@ -110,7 +110,7 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Guardian information section title</shortDescription>
-        <value>Guardian 1 Information</value>
+        <value>Guardian Information</value>
     </labels>
     <labels>
         <fullName>AppPdf_LastName</fullName>
@@ -246,7 +246,7 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Guardian 1 email question label</shortDescription>
-        <value>Email</value>
+        <value>Email Address</value>
     </labels>
     <labels>
         <fullName>AppQ_Guardian1Email_Placeholder</fullName>
@@ -278,7 +278,7 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Guardian 1 phone question label</shortDescription>
-        <value>Phone</value>
+        <value>Phone Number</value>
     </labels>
     <labels>
         <fullName>AppQ_Guardian1Phone_Placeholder</fullName>
@@ -1107,8 +1107,7 @@
 - Children of Zeta Charter School employees
 - Community School District (CSD) residents
 
-There is no fee to apply or attend a Zeta Charter School. If you sign below, you are permitting Zeta Charter Schools and its schools to use your child&apos;s school records for data collection and analysis. No personal information is ever disclosed in these studies. Consenting to future studies, or not consenting, does not affect your child&apos;s chances of being admitted. Review carefully
-before submitting and confirm all of your information. By submitting this application, you are confirming that all of the information you provided is true to the best of your knowledge and understand that admission may be revoked if information provided is inaccurate.</value>
+There is no fee to apply or attend a Zeta Charter School. If you sign below, you are permitting Zeta Charter Schools and its schools to use your child&apos;s school records for data collection and analysis. No personal information is ever disclosed in these studies. Consenting to future studies, or not consenting, does not affect your child&apos;s chances of being admitted. By submitting this application, you are confirming that all of the information you provided is true to the best of your knowledge and understand that admission may be revoked if information provided is inaccurate.</value>
     </labels>
     <labels>
         <fullName>AppUI_ESignatureNameLabel</fullName>
@@ -1640,7 +1639,7 @@ Zeta reserves the right to adjust grade placements based on post-admission asses
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Ranking info banner text</shortDescription>
-        <value>Your student will be entered in the lottery for all schools you’ve applied to, regardless of ranking. Ranking a school at the top or bottom of the list will not increase or decrease your chances of acceptance into that school. Ranking is used only to assign your student to your preferred Zeta Charter School if he or she is accepted to more than one school. If your student is accepted at more than one school, we will only reserve a seat for your student at the school with the higher ranking.</value>
+        <value>Your child will be entered in the lottery for all schools you apply to, regardless of ranking. Your school rankings will not increase or decrease your chances of acceptance into that school. Ranking is only to assign your child to your preferred Zeta Charter School if he or she is accepted to more than one Zeta school.</value>
     </labels>
     <labels>
         <fullName>AppUI_RankSchools</fullName>
@@ -1920,7 +1919,7 @@ Zeta reserves the right to adjust grade placements based on post-admission asses
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Siblings applying section subtitle/instruction</shortDescription>
-        <value>Select or add a sibling if your student has a sibling who is currently applying to a Zeta Charter school. A separate application must be completed for each student applying for admission. Siblings must share at least one parent or guardian in order to qualify for the sibling preference.</value>
+        <value>A separate application must be completed for each student applying for admission. Siblings must share at least one parent or guardian in order to qualify for the sibling preference.</value>
     </labels>
     <labels>
         <fullName>AppUI_SiblingsAttending</fullName>
@@ -2230,7 +2229,7 @@ Zeta reserves the right to adjust grade placements based on post-admission asses
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Default App Timeline</shortDescription>
-        <value>0ykcv00000003PJAAY</value>
+        <value>0ykWJ0000000L7hYAE</value>
     </labels>
     <labels>
         <fullName>Events_CatalogLoading</fullName>
@@ -2310,7 +2309,7 @@ Zeta reserves the right to adjust grade placements based on post-admission asses
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Parent Portal Base URL</shortDescription>
-        <value>https://myportal.zetaschools.org/</value>
+        <value>https://zetacharterschools--full.sandbox.my.site.com/parents/s/</value>
     </labels>
     <labels>
         <fullName>Zeta_Sys_Admin</fullName>
@@ -3275,5 +3274,621 @@ Zeta reserves the right to adjust grade placements based on post-admission asses
         <protected>true</protected>
         <shortDescription>Value Label</shortDescription>
         <value>Value</value>
+    </labels>
+    <labels>
+        <fullName>AppUI_OfferExpired</fullName>
+        <categories>Application</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Error when accepting an offer after its deadline</shortDescription>
+        <value>This offer has expired. Contact Zeta for help.</value>
+    </labels>
+    <labels>
+        <fullName>Events_AddressHeading</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Event detail sidebar heading above the map</shortDescription>
+        <value>Event Address</value>
+    </labels>
+    <labels>
+        <fullName>Events_AllBoroughsFilter</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Default &quot;all&quot; option text for the borough filter</shortDescription>
+        <value>All Boroughs</value>
+    </labels>
+    <labels>
+        <fullName>Events_AllDatesFilter</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Catalog date filter button text when no date range is set</shortDescription>
+        <value>All Dates</value>
+    </labels>
+    <labels>
+        <fullName>Events_AllEventsHeading</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Heading above the catalog&apos;s full event grid</shortDescription>
+        <value>All Events</value>
+    </labels>
+    <labels>
+        <fullName>Events_AllGradesFilter</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Default &quot;all&quot; option text for the grade filter and grade-band display</shortDescription>
+        <value>All Grades</value>
+    </labels>
+    <labels>
+        <fullName>Events_AllSchoolsFilter</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Default &quot;all&quot; option text for the Zeta School filter</shortDescription>
+        <value>All Schools</value>
+    </labels>
+    <labels>
+        <fullName>Events_AllTypesFilter</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Default &quot;all&quot; option text for the event type filter</shortDescription>
+        <value>All Types</value>
+    </labels>
+    <labels>
+        <fullName>Events_BackToEvents</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Link back to the events catalog</shortDescription>
+        <value>Back to Events</value>
+    </labels>
+    <labels>
+        <fullName>Events_BoroughFilterLabel</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Catalog filter bar label for the borough filter</shortDescription>
+        <value>Borough</value>
+    </labels>
+    <labels>
+        <fullName>Events_CancelReservation</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Label for the My Registrations button that starts cancelling a reservation</shortDescription>
+        <value>Cancel reservation</value>
+    </labels>
+    <labels>
+        <fullName>Events_CancelReservationConfirm</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Inline confirmation question on My Registrations; {0} is the event name</shortDescription>
+        <value>Cancel your reservation for {0}?</value>
+    </labels>
+    <labels>
+        <fullName>Events_CancelReservationError</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Shown on a My Registrations item when cancelling the reservation fails</shortDescription>
+        <value>We couldn&apos;t cancel this reservation. Please try again.</value>
+    </labels>
+    <labels>
+        <fullName>Events_CancelReservationKeep</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Label for the My Registrations button that dismisses the cancel confirmation</shortDescription>
+        <value>Keep it</value>
+    </labels>
+    <labels>
+        <fullName>Events_CancelReservationYes</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Label for the My Registrations button that confirms cancelling a reservation</shortDescription>
+        <value>Yes, cancel</value>
+    </labels>
+    <labels>
+        <fullName>Events_CarouselDotAriaLabel</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Accessible label for a hero carousel dot, e.g. &quot;Show photo 2 of 3&quot;</shortDescription>
+        <value>Show photo {0} of {1}</value>
+    </labels>
+    <labels>
+        <fullName>Events_CarouselImageAlt</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Alternative text for each photo in the catalog hero&apos;s carousel</shortDescription>
+        <value>Zeta Charter Schools</value>
+    </labels>
+    <labels>
+        <fullName>Events_CarouselPause</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Label for the hero carousel&apos;s pause control while it is auto-advancing</shortDescription>
+        <value>Pause</value>
+    </labels>
+    <labels>
+        <fullName>Events_CarouselPlay</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Label for the hero carousel&apos;s play control while it is paused</shortDescription>
+        <value>Play</value>
+    </labels>
+    <labels>
+        <fullName>Events_ChooseYourExperience</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Eyebrow above the catalog&apos;s Explore Events heading</shortDescription>
+        <value>.</value>
+    </labels>
+    <labels>
+        <fullName>Events_ClearAllFilters</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Link that resets every catalog filter</shortDescription>
+        <value>Clear All Filters</value>
+    </labels>
+    <labels>
+        <fullName>Events_ClearBoroughFilter</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Aria-label for the button clearing the borough filter</shortDescription>
+        <value>Clear borough filter</value>
+    </labels>
+    <labels>
+        <fullName>Events_ClearDateFilter</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Aria-label for the button clearing the date filter</shortDescription>
+        <value>Clear date filter</value>
+    </labels>
+    <labels>
+        <fullName>Events_ClearGradeFilter</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Aria-label for the button clearing the grade filter</shortDescription>
+        <value>Clear grade filter</value>
+    </labels>
+    <labels>
+        <fullName>Events_ClearSchoolFilter</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Aria-label for the button clearing the Zeta School filter</shortDescription>
+        <value>Clear Zeta School filter</value>
+    </labels>
+    <labels>
+        <fullName>Events_ClearSearchFilter</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Aria-label for the button clearing the search field</shortDescription>
+        <value>Clear search filter</value>
+    </labels>
+    <labels>
+        <fullName>Events_ClearTypeFilter</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Aria-label for the button clearing the event type filter</shortDescription>
+        <value>Clear event type filter</value>
+    </labels>
+    <labels>
+        <fullName>Events_CommunityCategory</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Category label for a Community-type event</shortDescription>
+        <value>Community Events</value>
+    </labels>
+    <labels>
+        <fullName>Events_CommunityTileAriaLabel</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Aria-label for the Community Events explore tile</shortDescription>
+        <value>Show Community Events</value>
+    </labels>
+    <labels>
+        <fullName>Events_CommunityTileDescription</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Description on the Community Events explore tile</shortDescription>
+        <value>Connect with Zeta families and staff at welcoming events across our neighborhoods.</value>
+    </labels>
+    <labels>
+        <fullName>Events_CommunityTileEyebrow</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Eyebrow on the Community Events explore tile</shortDescription>
+        <value>Meet Us Nearby</value>
+    </labels>
+    <labels>
+        <fullName>Events_CommunityTileTitle</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Title on the Community Events explore tile</shortDescription>
+        <value>Community Events</value>
+    </labels>
+    <labels>
+        <fullName>Events_ContactUsLink</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Link text to the portal&apos;s contact support page</shortDescription>
+        <value>Contact us here</value>
+    </labels>
+    <labels>
+        <fullName>Events_DateFilterLabel</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Catalog filter bar label for the date filter</shortDescription>
+        <value>Date</value>
+    </labels>
+    <labels>
+        <fullName>Events_DateRangeClear</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Button clearing the date range popover</shortDescription>
+        <value>Clear</value>
+    </labels>
+    <labels>
+        <fullName>Events_DateRangeDialogLabel</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Aria-label for the date range popover dialog</shortDescription>
+        <value>Filter by date range</value>
+    </labels>
+    <labels>
+        <fullName>Events_DateRangeFrom</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Label for the date range&apos;s start date input</shortDescription>
+        <value>From</value>
+    </labels>
+    <labels>
+        <fullName>Events_DateRangeTo</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Label for the date range&apos;s end date input</shortDescription>
+        <value>To</value>
+    </labels>
+    <labels>
+        <fullName>Events_DateTimeLabel</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Event detail sidebar label for the date and time</shortDescription>
+        <value>Date &amp; Time</value>
+    </labels>
+    <labels>
+        <fullName>Events_EmptyFiltered</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Empty state when active filters exclude every event</shortDescription>
+        <value>No events match your filters.</value>
+    </labels>
+    <labels>
+        <fullName>Events_EmptyNone</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Empty state when there are no published events at all</shortDescription>
+        <value>There are no upcoming events right now.</value>
+    </labels>
+    <labels>
+        <fullName>Events_EventTypeFilterLabel</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Catalog filter bar label for the event type filter</shortDescription>
+        <value>Event Type</value>
+    </labels>
+    <labels>
+        <fullName>Events_EventsPageLink</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Link text to the portal&apos;s events page</shortDescription>
+        <value>events page</value>
+    </labels>
+    <labels>
+        <fullName>Events_ExploreEventsHeading</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Heading above the catalog&apos;s three experience tiles</shortDescription>
+        <value>Choose Your Experience</value>
+    </labels>
+    <labels>
+        <fullName>Events_GradeBandLabel</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Event detail sidebar label for the grade band</shortDescription>
+        <value>Grade(s)</value>
+    </labels>
+    <labels>
+        <fullName>Events_GradeFilterLabel</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Catalog filter bar label for the grade filter</shortDescription>
+        <value>Grade</value>
+    </labels>
+    <labels>
+        <fullName>Events_LoadError</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Shown when the events catalog or detail page fails to load</shortDescription>
+        <value>Unable to load events right now.</value>
+    </labels>
+    <labels>
+        <fullName>Events_LocationLabel</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Event detail sidebar label for the location</shortDescription>
+        <value>Location</value>
+    </labels>
+    <labels>
+        <fullName>Events_MyRegistrationsEmpty</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Empty state when the visitor has no upcoming registrations</shortDescription>
+        <value>You have no upcoming event registrations.</value>
+    </labels>
+    <labels>
+        <fullName>Events_MyRegistrationsHeading</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Page heading for the logged-in parent&apos;s registrations list</shortDescription>
+        <value>My Event Registrations</value>
+    </labels>
+    <labels>
+        <fullName>Events_OpensInNewTab</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Screen-reader suffix on a link that opens in a new tab</shortDescription>
+        <value>(opens in a new tab)</value>
+    </labels>
+    <labels>
+        <fullName>Events_PastEventMessage</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Shown when the event detail page&apos;s id is a past event; {0} is a link</shortDescription>
+        <value>This event has already passed. Please visit our {0} for more opportunities to connect with us!</value>
+    </labels>
+    <labels>
+        <fullName>Events_Register</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Register button/link text</shortDescription>
+        <value>Register</value>
+    </labels>
+    <labels>
+        <fullName>Events_RegisterFor</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Aria-label for the Register link</shortDescription>
+        <value>Register for {0}</value>
+    </labels>
+    <labels>
+        <fullName>Events_Registered</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Shown when the visitor has already registered</shortDescription>
+        <value>Registered</value>
+    </labels>
+    <labels>
+        <fullName>Events_RegistrationClosed</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Shown when registration has passed its cutoff date</shortDescription>
+        <value>Registration Closed</value>
+    </labels>
+    <labels>
+        <fullName>Events_ResultsCountMany</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Count of events matching the catalog&apos;s filters, plural</shortDescription>
+        <value>{0} events found</value>
+    </labels>
+    <labels>
+        <fullName>Events_ResultsCountOne</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Count of events matching the catalog&apos;s filters, singular</shortDescription>
+        <value>{0} event found</value>
+    </labels>
+    <labels>
+        <fullName>Events_SchoolFilterLabel</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Catalog filter bar label for the Zeta School filter</shortDescription>
+        <value>Zeta School</value>
+    </labels>
+    <labels>
+        <fullName>Events_SearchFilterLabel</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Catalog filter bar label for the search field</shortDescription>
+        <value>Search</value>
+    </labels>
+    <labels>
+        <fullName>Events_SearchPlaceholder</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Placeholder text for the catalog search field</shortDescription>
+        <value>Search events by name or keyword</value>
+    </labels>
+    <labels>
+        <fullName>Events_SoldOut</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Shown when an event is full</shortDescription>
+        <value>Sold Out</value>
+    </labels>
+    <labels>
+        <fullName>Events_SoldOutMessage</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Shown under Sold Out on the event detail page; {0} and {1} are links</shortDescription>
+        <value>Visit our {0} for more opportunities to connect with Zeta. Questions? {1}!</value>
+    </labels>
+    <labels>
+        <fullName>Events_TicketsCount</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Ticket count line on a registered event in the my-registrations list</shortDescription>
+        <value>Tickets: {0}</value>
+    </labels>
+    <labels>
+        <fullName>Events_TourCategory</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Category label for a Tour-type event</shortDescription>
+        <value>School Tours and Open Houses</value>
+    </labels>
+    <labels>
+        <fullName>Events_TourTileAriaLabel</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Aria-label for the School Tours explore tile</shortDescription>
+        <value>Show School Tours and Open Houses</value>
+    </labels>
+    <labels>
+        <fullName>Events_TourTileDescription</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Description on the School Tours explore tile</shortDescription>
+        <value>Visit a Zeta campus, meet our team, and picture your child learning here.</value>
+    </labels>
+    <labels>
+        <fullName>Events_TourTileEyebrow</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Eyebrow on the School Tours explore tile</shortDescription>
+        <value>See Zeta in Action</value>
+    </labels>
+    <labels>
+        <fullName>Events_TourTileTitle</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Title on the School Tours explore tile</shortDescription>
+        <value>School Tours and Open Houses</value>
+    </labels>
+    <labels>
+        <fullName>Events_TryAgain</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Retry button on a load-failure panel</shortDescription>
+        <value>Try again</value>
+    </labels>
+    <labels>
+        <fullName>Events_ViewDetails</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Link text to an event&apos;s detail page</shortDescription>
+        <value>View Details</value>
+    </labels>
+    <labels>
+        <fullName>Events_ViewDetailsFor</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Aria-label for a card&apos;s View Details link</shortDescription>
+        <value>View details for {0}</value>
+    </labels>
+    <labels>
+        <fullName>Events_WebinarCategory</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Category label for a Webinar-type event</shortDescription>
+        <value>Webinars</value>
+    </labels>
+    <labels>
+        <fullName>Events_WebinarTileAriaLabel</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Aria-label for the Webinars explore tile</shortDescription>
+        <value>Show Webinars</value>
+    </labels>
+    <labels>
+        <fullName>Events_WebinarTileDescription</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Description on the Webinars explore tile</shortDescription>
+        <value>Learn about our schools, the application process, and what makes Zeta special.</value>
+    </labels>
+    <labels>
+        <fullName>Events_WebinarTileEyebrow</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Eyebrow on the Webinars explore tile</shortDescription>
+        <value>Join from Anywhere</value>
+    </labels>
+    <labels>
+        <fullName>Events_WebinarTileTitle</fullName>
+        <categories>Events</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Title on the Webinars explore tile</shortDescription>
+        <value>Webinars</value>
     </labels>
 </CustomLabels>

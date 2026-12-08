@@ -88,13 +88,6 @@ export default class ZetaApplication extends LightningElement {
   @api forceNew = false;
   @api contactSupportUrl;
 
-  // The header sticks to the top of the viewport, which is what the parent
-  // portal wants because the wizard owns the page there. A host that already
-  // supplies page chrome — the internal staff tab, sitting under the Salesforce
-  // navigation — sets this so the header scrolls with the content instead of
-  // covering that navigation.
-  @api staticHeader = false;
-
   currentStep = 1;
   saveStatus = 'saved';
   isLoading = true;
@@ -258,9 +251,7 @@ export default class ZetaApplication extends LightningElement {
     // component-owned element (not window.scrollTo) because in Experience Cloud the
     // scroll container is a theme wrapper, not reliably window; instant (not smooth)
     // because the step content fully swaps and auto-smooth-scroll is a
-    // reduced-motion hazard. Anchor on the host element, NOT .zeta-header: the
-    // header is position:sticky, so it is always "in view" at the viewport top and
-    // scrollIntoView on it is a no-op when the page is scrolled.
+    // reduced-motion hazard. Anchor on the host element, the wizard's top edge.
     if (prevStep !== null && prevStep !== this.currentStep) {
       requestAnimationFrame(() => {
         this.template.host.scrollIntoView({
@@ -549,12 +540,6 @@ export default class ZetaApplication extends LightningElement {
   // selected student already has a submitted application (duplicate).
   get step1DuplicateBlocked() {
     return this._step1Duplicate;
-  }
-
-  get headerClass() {
-    return this.staticHeader
-      ? 'zeta-header zeta-header--static'
-      : 'zeta-header';
   }
 
   get saveStatusDotClass() {

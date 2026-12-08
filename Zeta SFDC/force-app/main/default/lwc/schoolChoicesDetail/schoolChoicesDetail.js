@@ -214,7 +214,12 @@ export default class SchoolChoicesDetail extends LightningElement {
   }
 
   get offerRows() {
-    return this.schools.filter((s) => s.isOfferEligible);
+    return this.schools
+      .filter((s) => s.isOfferEligible)
+      .map((s) => ({
+        ...s,
+        respondBy: formatRespondByDate(s.offerExpirationDate)
+      }));
   }
 
   get primaryOffer() {
@@ -230,12 +235,7 @@ export default class SchoolChoicesDetail extends LightningElement {
     if (!primary) {
       return [];
     }
-    return [
-      {
-        ...primary,
-        respondBy: formatRespondByDate(primary.offerExpirationDate)
-      }
-    ];
+    return [primary];
   }
 
   get lowerRankedOfferRows() {
@@ -313,15 +313,6 @@ export default class SchoolChoicesDetail extends LightningElement {
 
   get hasOtherRows() {
     return this.otherRows.length > 0;
-  }
-
-  // The withdraw menu reuses confirmationReview's withdraw logic, which calls
-  // SchoolRankingController.withdrawSchoolApplication — its ownership check
-  // always fails for an internal/no-session caller (it hardcodes
-  // resolveGuardianContactId(databaseRepo, null)). So the menu is portal-only
-  // until that method is made recordId-aware too.
-  get isPortalTarget() {
-    return !this.recordId;
   }
 
   get showWithdrawReasonText() {
@@ -483,6 +474,7 @@ export default class SchoolChoicesDetail extends LightningElement {
     this._actionError = null;
     try {
       await withdrawSchoolApplication({
+        applicationId: this.effectiveAppId,
         academicInterestId: this._actingOnAiId,
         picklistReason: this._withdrawPicklistValue,
         reason: this.showWithdrawReasonText ? this._withdrawReason.trim() : null

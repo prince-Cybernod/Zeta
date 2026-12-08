@@ -1,0 +1,891 @@
+/*
+ * Every design token lives here — no hex values, font sizes, radii, shadows
+ * or spacing appear below it, so a palette or type change is a single edit
+ * to this block.
+ *
+ * Fonts: Sentinel SSm (hero display) / DM Sans (headings) / Inter (body),
+ * self-hosted via the zetaEventFonts static resource (loaded in
+ * eventCatalog.js) so Experience Cloud CSP never has to allow an external
+ * font host. Sentinel SSm and DM Sans are not packaged yet and fall back to
+ * the system stack until their woff2 files land.
+ */
+:host {
+  --color-ink: #252340;
+  --color-brand: #4f497a;
+  --color-white: #fff;
+  --color-body: #4b5160;
+  --color-muted: #6b7280;
+  --color-accent: #3fb6db;
+  --color-accent-hover: #068ed5;
+  --color-ink-hover: #1e1c33;
+  --color-border: #d8dbe2;
+  --color-border-light: #e2e4ea;
+  --color-label: #6b7280;
+  --color-pill-bg: #ede9f5;
+  --color-pill-text: var(--color-brand);
+  --color-clear-link: #d3455b;
+  --color-page-bg: #f7f7fb;
+  --color-placeholder: #6b7280;
+  --color-full-bg: #fbeaea;
+  --color-full-text: #c0392b;
+  --color-error-bg: #fbeaea;
+  --color-error-text: #c0392b;
+  --color-registered-bg: #eaf6ee;
+  --color-registered-text: #2e8b57;
+  --color-hero-bg: #3d3a66;
+  --color-hero-eyebrow: #9edfff;
+  --color-card-eyebrow: #0a6b8c;
+  --color-hero-subtext: #d6d9f0;
+  --color-hero-dot: rgb(255 255 255 / 45%);
+  --color-hero-dot-active: var(--color-white);
+  --color-hero-toggle-text: var(--color-white);
+  --color-tile-tour-bg: #adf1fe;
+  --color-tile-webinar-bg: #ffebc4;
+  --color-tile-community-bg: #b2e8d0;
+  --font-body:
+    'Inter', -apple-system, blinkmacsystemfont, 'Segoe UI', sans-serif;
+  --font-heading:
+    'DM Sans', -apple-system, blinkmacsystemfont, 'Segoe UI', sans-serif;
+  --font-display: 'Sentinel SSm', georgia, 'Times New Roman', serif;
+  --font-size-hero-eyebrow: 12px;
+  --font-size-hero-title: 52px;
+  --font-size-hero-title-md: 42px;
+  --font-size-hero-title-sm: 32px;
+  --font-size-hero-subtext: 16px;
+  --font-size-heading-lg: 30px;
+  --font-size-heading-lg-sm: 26px;
+  --font-size-tile-eyebrow: 10px;
+  --font-size-tile-title: 22px;
+  --font-size-tile-title-sm: 15px;
+  --font-size-tile-desc: 16px;
+  --font-size-filter-label: 10px;
+  --font-size-filter-control: 13px;
+  --font-size-clear-link: 13px;
+  --font-size-results-count: 16px;
+  --font-size-date-clear: 15px;
+  --font-size-event-type-label: 10px;
+  --font-size-card-title: 22px;
+  --font-size-card-title-sm: 15px;
+  --font-size-card-meta: 16px;
+  --font-size-card-meta-sm: 16px;
+  --font-size-pill: 10px;
+  --font-size-card-description: 16px;
+  --font-size-btn: 13px;
+  --radius-sm: 4px;
+  --radius-pill: 999px;
+  --radius-circle: 50%;
+  --radius-md: 6px;
+  --ratio-card-image: 16 / 9;
+  --ratio-hero-photo: 7 / 5;
+  --size-illustration-icon: 56px;
+  --shadow-popover: 0 8px 24px rgb(37 35 64 / 14%);
+  --shadow-tile-hover: 0 6px 16px rgb(37 35 64 / 16%);
+  --color-tile-selected-border: var(--color-brand);
+  --border-width-tile: 3px;
+  --offset-tile-hover: -2px;
+  --scale-tile-pressed: 0.98;
+  --space-3: 3px;
+  --space-4: 4px;
+  --space-5: 5px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-9: 9px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-34: 34px;
+  --space-44: 44px;
+  --space-48: 48px;
+  --space-56: 56px;
+  --space-60: 60px;
+  --space-64: 64px;
+  --size-spinner: 28px;
+  --size-tap-target: 24px;
+  --size-hero-photo: 420px;
+  --size-hero-dot: 8px;
+  --size-tile-icon: 64px;
+  --size-tile-icon-sm: 36px;
+  --size-tile-glyph: 48px;
+  --size-tile-glyph-sm: 22px;
+  --size-select-chevron: 12px;
+  --image-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  --border-width-spinner: 3px;
+  --color-focus-ring: var(--color-ink);
+  --focus-outline-width: 2px;
+  --focus-outline-offset: 2px;
+
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-family: var(--font-body);
+  color: var(--color-ink);
+}
+
+.event-catalog {
+  background: var(--color-page-bg);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+button,
+select,
+input {
+  font-family: var(--font-body);
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-outline-offset);
+}
+
+/* HERO */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-48);
+  overflow: hidden;
+  background-color: var(--color-hero-bg);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  padding: var(--space-56) var(--space-48) var(--space-64) var(--space-48);
+}
+
+.hero-content {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.hero-photo {
+  flex: 0 0 var(--size-hero-photo);
+  width: var(--size-hero-photo);
+}
+
+.hero-photo-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ratio-hero-photo);
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.hero-rotator {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ratio-hero-photo);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.hero-rotator-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.hero-rotator-image--active {
+  opacity: 1;
+}
+
+.hero-rotator-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  margin-top: var(--space-14);
+}
+
+.hero-rotator-dots {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.hero-rotator-dot {
+  position: relative;
+  width: var(--size-tap-target);
+  height: var(--size-tap-target);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-circle);
+  background: none;
+  cursor: pointer;
+}
+
+/* The visible dot is smaller than the button so the tap target still meets
+   WCAG 2.5.8 without the dot itself looking oversized. */
+.hero-rotator-dot::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--size-hero-dot);
+  height: var(--size-hero-dot);
+  border-radius: var(--radius-circle);
+  background: var(--color-hero-dot);
+  transform: translate(-50%, -50%);
+}
+
+.hero-rotator-dot--active::before {
+  background: var(--color-hero-dot-active);
+}
+
+.hero-rotator-toggle {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: var(--font-size-clear-link);
+  font-weight: 600;
+  color: var(--color-hero-toggle-text);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.hero-rotator-dot:focus-visible,
+.hero-rotator-toggle:focus-visible {
+  outline-color: var(--color-white);
+}
+
+.hero-eyebrow {
+  margin: 0 0 var(--space-14);
+  font-size: var(--font-size-hero-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-hero-eyebrow);
+}
+
+.hero-title {
+  margin: 0 0 var(--space-18);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--font-size-hero-title);
+  line-height: 1.08;
+  color: var(--color-white);
+  text-wrap: balance;
+}
+
+.hero-subtext {
+  margin: 0;
+  font-size: var(--font-size-hero-subtext);
+  color: var(--color-hero-subtext);
+  text-wrap: balance;
+}
+
+/* EXPLORE EVENTS */
+.explore {
+  max-width: 1200px;
+  margin: var(--space-64) auto 0;
+  padding: 0 var(--space-48);
+}
+
+/* With the hero hidden the gray starts here; match .explore-header's bottom margin. */
+.explore--flush {
+  margin-top: 0;
+  padding-top: var(--space-24);
+}
+
+.explore-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: 0 0 var(--space-24);
+}
+
+.explore-heading {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 580;
+  font-size: var(--font-size-heading-lg);
+  color: var(--color-ink);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-20);
+}
+
+/* A button vertically centers its content when it is block-level, so tiles
+   stretched to the tallest one's height would push shorter tiles' icons
+   down. As a flex container it lays content from the top instead. */
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  border: var(--border-width-tile) solid transparent;
+  border-radius: var(--radius-sm);
+  padding: var(--space-28);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+
+/* Hover only where a pointer can hover, so a tapped tile on a phone does not
+   stay lifted after the tap. */
+@media (hover: hover) {
+  .tile:hover {
+    transform: translateY(var(--offset-tile-hover));
+    box-shadow: var(--shadow-tile-hover);
+  }
+}
+
+.tile:active {
+  transform: scale(var(--scale-tile-pressed));
+}
+
+.tile--selected {
+  border-color: var(--color-tile-selected-border);
+}
+
+.tile--tour {
+  background: var(--color-tile-tour-bg);
+}
+
+.tile--webinar {
+  background: var(--color-tile-webinar-bg);
+}
+
+.tile--community {
+  background: var(--color-tile-community-bg);
+}
+
+.tile-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-tile-icon);
+  height: var(--size-tile-icon);
+  margin-bottom: var(--space-44);
+  border-radius: var(--radius-circle);
+  background: var(--color-white);
+  color: var(--color-brand);
+}
+
+.tile-eyebrow {
+  margin: 0 0 var(--space-6);
+  font-size: var(--font-size-tile-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-card-eyebrow);
+}
+
+.tile-icon svg {
+  width: var(--size-tile-glyph);
+  height: var(--size-tile-glyph);
+}
+
+.tile-title {
+  margin: 0 0 var(--space-8);
+  font-family: var(--font-heading);
+  font-weight: 580;
+  font-size: var(--font-size-tile-title);
+  color: var(--color-ink);
+}
+
+.tile-desc {
+  margin: 0 0 var(--space-28);
+  font-size: var(--font-size-tile-desc);
+  line-height: 1.5;
+  color: var(--color-body);
+}
+
+/* ALL EVENTS */
+.events {
+  max-width: 1200px;
+  margin: var(--space-64) auto 0;
+  padding: 0 var(--space-48) var(--space-64);
+}
+
+.events-heading {
+  margin: 0 0 var(--space-20);
+  font-family: var(--font-heading);
+  font-weight: 580;
+  font-size: var(--font-size-heading-lg);
+  color: var(--color-ink);
+}
+
+.state-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-10);
+  padding: var(--space-32);
+  text-align: center;
+  font-size: var(--font-size-card-description);
+  color: var(--color-muted);
+  background: var(--color-white);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+}
+
+.retry-button {
+  align-self: flex-start;
+  padding: var(--space-6) var(--space-14);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: var(--font-size-btn);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.state-panel--error {
+  color: var(--color-error-text);
+  background: var(--color-error-bg);
+  border-color: var(--color-error-text);
+}
+
+.spinner {
+  width: var(--size-spinner);
+  height: var(--size-spinner);
+  border: var(--border-width-spinner) solid var(--color-border);
+  border-top-color: var(--color-accent);
+  border-radius: var(--radius-circle);
+  animation: eventcatalog-spin 0.8s linear infinite;
+}
+
+@keyframes eventcatalog-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* FILTER BAR */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-20);
+  margin-bottom: var(--space-28);
+  background: var(--color-white);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 160px;
+  flex: 1 1 160px;
+}
+
+/* Fits the longest event type label next to the clear button */
+.filter-field--type {
+  min-width: 280px;
+  flex: 1 1 280px;
+}
+
+.filter-field--date {
+  min-width: 180px;
+  flex: 1 1 180px;
+  position: relative;
+}
+
+.filter-field--search {
+  min-width: 220px;
+  flex: 1 1 220px;
+}
+
+.filter-label {
+  font-size: var(--font-size-filter-label);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-label);
+  text-transform: uppercase;
+}
+
+.filter-select {
+  width: 100%;
+  padding: var(--space-10) var(--space-14);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-filter-control);
+  color: var(--color-ink);
+  background: var(--color-white);
+  box-sizing: border-box;
+}
+
+/* The native arrow ignores padding and sits against the border, so selects
+   draw their own chevron inset by the same space as the text. */
+select.filter-select {
+  appearance: none;
+  padding-right: var(--space-34);
+  background-image: var(--image-select-chevron);
+  background-position: right var(--space-14) center;
+  background-repeat: no-repeat;
+  background-size: var(--size-select-chevron);
+}
+
+/* Forced colors drop background images, which would leave no arrow at all. */
+@media (forced-colors: active) {
+  select.filter-select {
+    appearance: auto;
+  }
+}
+
+.filter-select::placeholder {
+  color: var(--color-placeholder);
+}
+
+.filter-control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.filter-control .filter-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.date-filter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.date-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--space-10) var(--space-14);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-filter-control);
+  color: var(--color-ink);
+  background: var(--color-white);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.date-icon {
+  flex-shrink: 0;
+  color: var(--color-muted);
+}
+
+.date-clear,
+.filter-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-tap-target);
+  min-height: var(--size-tap-target);
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: var(--font-size-date-clear);
+  line-height: 1;
+  color: var(--color-label);
+  cursor: pointer;
+}
+
+.date-popover-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.date-popover {
+  position: absolute;
+  top: calc(100% + var(--space-6));
+  left: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  width: 240px;
+  padding: var(--space-16);
+  background: var(--color-white);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+}
+
+.date-popover-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.date-popover-clear {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: var(--font-size-clear-link);
+  font-weight: 600;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.date-popover-clear:hover {
+  color: var(--color-accent-hover);
+}
+
+.search-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.filter-control .search-control {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-icon {
+  position: absolute;
+  left: var(--space-14);
+  color: var(--color-placeholder);
+  pointer-events: none;
+}
+
+.search-input {
+  padding-left: var(--space-34);
+}
+
+/* The custom .filter-clear button above replaces the native search-cancel
+   affordance so there's only one "×" per field. */
+.search-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.clear-all-link {
+  align-self: center;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: var(--font-size-clear-link);
+  font-weight: 600;
+  color: var(--color-clear-link);
+  cursor: pointer;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.results-count {
+  margin: 0 0 var(--space-18);
+  font-size: var(--font-size-results-count);
+  color: var(--color-muted);
+}
+
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-20);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.event-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-white);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+    opacity: 0.6;
+  }
+
+  .hero-rotator-image,
+  .tile {
+    transition: none;
+  }
+}
+
+@media (width <= 1024px) {
+  .hero-photo {
+    display: none;
+  }
+}
+
+@media (width <= 768px) {
+  /* On phones body text is 16px and every other size keeps its ratio to it.
+     Form controls must stay at 16px or more: iOS Safari zooms the page when a
+     focused control's text is smaller. */
+  :host {
+    --font-size-hero-eyebrow: 15px;
+    --font-size-hero-title: 64px;
+    --font-size-hero-title-md: 52px;
+    --font-size-hero-title-sm: 39px;
+    --font-size-hero-subtext: 20px;
+    --font-size-section-eyebrow: 14px;
+    --font-size-heading-lg: 37px;
+    --font-size-heading-lg-sm: 32px;
+    --font-size-tile-eyebrow: 12px;
+    --font-size-tile-title: 27px;
+    --font-size-tile-title-sm: 18px;
+    --font-size-tile-desc: 16px;
+    --font-size-filter-label: 12px;
+    --font-size-filter-control: 16px;
+    --font-size-clear-link: 16px;
+    --font-size-results-count: 16px;
+    --font-size-date-clear: 18px;
+    --font-size-event-type-label: 12px;
+    --font-size-card-title: 27px;
+    --font-size-card-title-sm: 18px;
+    --font-size-card-meta: 16px;
+    --font-size-card-meta-sm: 16px;
+    --font-size-pill: 12px;
+    --font-size-card-description: 16px;
+    --font-size-btn: 16px;
+  }
+
+  .hero {
+    padding: var(--space-32) var(--space-28) var(--space-48);
+  }
+
+  .hero-title {
+    font-size: var(--font-size-hero-title-md);
+  }
+
+  .explore,
+  .events {
+    padding-left: var(--space-28);
+    padding-right: var(--space-28);
+  }
+
+  .tiles {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-field,
+  .filter-field--date,
+  .filter-field--search {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+}
+
+@media (width <= 480px) {
+  .hero {
+    padding: var(--space-32) var(--space-16) var(--space-48);
+  }
+
+  .explore,
+  .events {
+    padding-left: var(--space-16);
+    padding-right: var(--space-16);
+  }
+
+  .hero-title {
+    font-size: var(--font-size-hero-title-sm);
+  }
+
+  .tiles {
+    gap: var(--space-10);
+  }
+
+  .tile {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    padding: var(--space-12) var(--space-14);
+  }
+
+  .tile-icon {
+    flex-shrink: 0;
+    width: var(--size-tile-icon-sm);
+    height: var(--size-tile-icon-sm);
+    margin-bottom: 0;
+  }
+
+  .tile-icon svg {
+    width: var(--size-tile-glyph-sm);
+    height: var(--size-tile-glyph-sm);
+  }
+
+  .tile-eyebrow,
+  .tile-desc {
+    display: none;
+  }
+
+  .tile-title {
+    margin: 0;
+    font-size: var(--font-size-tile-title-sm);
+  }
+
+  .explore-heading {
+    font-size: var(--font-size-heading-lg-sm);
+  }
+
+  .events-heading {
+    font-size: var(--font-size-heading-lg-sm);
+  }
+
+  .event-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-bar {
+    padding-left: var(--space-12);
+    padding-right: var(--space-12);
+  }
+
+  /* The longest type label only fits the phone font with the clear button on its own line */
+  .filter-field--type .filter-control {
+    flex-wrap: wrap;
+  }
+
+  .filter-field--type .filter-select {
+    flex: 1 1 100%;
+    padding-right: var(--space-28);
+  }
+}

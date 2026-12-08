@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Emails the primary guardian the family&apos;s school applications and their statuses, and logs the email on the guardian&apos;s and the Individual Application&apos;s activity timelines.</description>
+        <name>Send_Lottery_Status_Email</name>
+        <label>Send Lottery Status Email</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailTemplateId</name>
+            <value>
+                <elementReference>Get_Lottery_Status_Template.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientId</name>
+            <value>
+                <elementReference>$Record.IndividualApplication.Primary_Guardian__r.Portal_User__pr.Id</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>relatedRecordId</name>
+            <value>
+                <elementReference>$Record.IndividualApplicationId</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>logEmailOnSend</name>
+            <value>
+                <booleanValue>false</booleanValue>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+    </actionCalls>
+    <apiVersion>64.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <description>Prototype only: sends solely to @example.com addresses (never delivered) and +lotterytest@ addresses (a tester&apos;s own inbox), so no real family is emailed. Remove before go-live.</description>
+        <name>Sandbox_Guard_Test_Recipients_Only</name>
+        <label>Sandbox Guard | Test Recipients Only</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Not a Test Recipient</defaultConnectorLabel>
+        <rules>
+            <name>Is_Test_Recipient</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.IndividualApplication.Primary_Guardian__r.PersonEmail</leftValueReference>
+                <operator>EndsWith</operator>
+                <rightValue>
+                    <stringValue>@example.com</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.IndividualApplication.Primary_Guardian__r.PersonEmail</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <stringValue>+lotterytest@</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Lottery_Status_Template</targetReference>
+            </connector>
+            <label>Is Test Recipient</label>
+        </rules>
+    </decisions>
+    <description>When a School Application&apos;s Status changes to Seat Offered, emails the primary guardian the family&apos;s school applications and their statuses.</description>
+    <environments>Default</environments>
+    <interviewLabel>School Application (After Save) Send Lottery Status Email {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>School Application (After Save) Send Lottery Status Email</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>The template is looked up by name because its Id differs between orgs.</description>
+        <name>Get_Lottery_Status_Template</name>
+        <label>Get Lottery Status Template</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Send_Lottery_Status_Email</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Lottery_Status_Change</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>EmailTemplate</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Sandbox_Guard_Test_Recipients_Only</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Status</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Seat Offered</stringValue>
+            </value>
+        </filters>
+        <object>AcademicInterest</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Draft</status>
+</Flow>

@@ -3,19 +3,7 @@
     <apexClass xsi:nil="true"/>
     <attachmentOption>All</attachmentOption>
     <authenticationFailureAction>Bounce</authenticationFailureAction>
-    <authorizationFailureAction>Bounce</authorizationFailureAction>
-    <emailServicesAddresses>
-        <developerName>enroll</developerName>
-        <isActive>true</isActive>
-        <localPart>enroll</localPart>
-        <runAsUser>automatedcase@00da500001aa4bbea1.ext</runAsUser>
-    </emailServicesAddresses>
-    <emailServicesAddresses>
-        <developerName>enroll1</developerName>
-        <isActive>true</isActive>
-        <localPart>enroll</localPart>
-        <runAsUser>automatedcase@00da500001aa4bbea1.ext</runAsUser>
-    </emailServicesAddresses>
+    <authorizationFailureAction>Discard</authorizationFailureAction>
     <functionInactiveAction>Bounce</functionInactiveAction>
     <functionName>EmailToCase</functionName>
     <isActive>true</isActive>
@@ -23,5 +11,5 @@
     <isErrorRoutingEnabled>false</isErrorRoutingEnabled>
     <isTextAttachmentsAsBinary>true</isTextAttachmentsAsBinary>
     <isTlsRequired>false</isTlsRequired>
-    <overLimitAction>Requeue</overLimitAction>
+    <overLimitAction>Bounce</overLimitAction>
 </EmailServicesFunction>

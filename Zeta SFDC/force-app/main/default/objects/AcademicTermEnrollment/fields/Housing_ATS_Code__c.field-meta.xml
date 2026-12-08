@@ -1,11 +1,59 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Housing_ATS_Code__c</fullName>
-    <externalId>false</externalId>
+    <defaultValue>&apos;Not yet uploaded&apos;</defaultValue>
     <label>Housing ATS Code</label>
-    <length>255</length>
     <required>false</required>
     <trackHistory>false</trackHistory>
-    <type>Text</type>
-    <unique>false</unique>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Permanent Housing (P)</fullName>
+                <default>false</default>
+                <label>Permanent Housing (P)</label>
+            </value>
+            <value>
+                <fullName>Doubled Up (D)</fullName>
+                <default>false</default>
+                <label>Doubled Up (D)</label>
+            </value>
+            <value>
+                <fullName>Shelter (S)</fullName>
+                <default>false</default>
+                <label>Shelter (S)</label>
+            </value>
+            <value>
+                <fullName>Other Temporary Living Situation (T)</fullName>
+                <default>false</default>
+                <label>Other Temporary Living Situation (T)</label>
+            </value>
+            <value>
+                <fullName>Hotel/Motel (H)</fullName>
+                <default>false</default>
+                <label>Hotel/Motel (H)</label>
+            </value>
+            <value>
+                <fullName>N/A, not returning</fullName>
+                <default>false</default>
+                <label>N/A, not returning</label>
+            </value>
+            <value>
+                <fullName>N/A</fullName>
+                <default>false</default>
+                <label>N/A</label>
+            </value>
+            <value>
+                <fullName>Not yet done</fullName>
+                <default>false</default>
+                <label>Not yet done</label>
+            </value>
+            <value>
+                <fullName>Not yet uploaded</fullName>
+                <default>true</default>
+                <label>Not yet uploaded</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
 </CustomField>

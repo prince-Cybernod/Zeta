@@ -31,10 +31,25 @@ private class SchoolApplicationDecisionControllerTest {
     Id submittedBy,
     Id currentSchoolOfferId
   ) {
+    return buildAi(aiId, appId, status, rank, submittedBy, currentSchoolOfferId, null);
+  }
+
+  private static AcademicInterest buildAi(
+    Id aiId,
+    Id appId,
+    String status,
+    Decimal rank,
+    Id submittedBy,
+    Id currentSchoolOfferId,
+    Date acceptanceDeadline
+  ) {
     String submittedByJson = submittedBy == null ? 'null' : '"' + submittedBy + '"';
     String currentSchoolOfferJson = currentSchoolOfferId == null
       ? 'null'
       : '"' + currentSchoolOfferId + '"';
+    String deadlineJson = acceptanceDeadline == null
+      ? 'null'
+      : '"' + String.valueOf(acceptanceDeadline) + '"';
     return (AcademicInterest) JSON.deserialize(
       '{' +
         '"Id":"' +
@@ -43,6 +58,8 @@ private class SchoolApplicationDecisionControllerTest {
         status +
         '","School_Rank__c":' +
         (rank == null ? 'null' : String.valueOf(rank)) +
+        ',"Acceptance_Deadline__c":' +
+        deadlineJson +
         ',"IndividualApplicationId":"' +
         appId +
         '","IndividualApplication":{"Id":"' +
@@ -331,9 +348,192 @@ private class SchoolApplicationDecisionControllerTest {
     );
   }
 
-  // --- Welcome-phase switch guard -------------------------------------------
+  // 2026-11-19 12:00 in New York.
+  private static final Datetime NOV_19_NOON_NY = Datetime.newInstanceGmt(2026, 11, 19, 17, 0, 0);
+  private static final List<String> OFFER_STATUS_LIST = new List<String>{
+    'Seat Offered',
+    'Offer Rescinded due to Seat Optimization'
+  };
+
+  // Queues every lookup a successful accept makes, including a prior Seat
+  // Accepted sibling whose enrollment is in priorPhase, so a refusal that
+  // comes too late in acceptOffer still shows up as an accept.
+  private static String acceptOutcome(String status, Date deadline, String priorPhase) {
+    DATABASE_REPO_MOCK.reset();
+    EVENT_BUS_REPO_MOCK.reset();
+
+    Id appId = SObjectIds.generateFakeId(Schema.IndividualApplication.SObjectType);
+    Id targetId = SObjectIds.generateFakeId(Schema.AcademicInterest.SObjectType);
+    Id priorAcceptedId = SObjectIds.generateFakeId(Schema.AcademicInterest.SObjectType);
+
+    AcademicInterest target = buildAi(targetId, appId, status, 1, null, null, deadline);
+    AcademicInterest priorAccepted = buildAi(priorAcceptedId, appId, 'Seat Accepted', 2, null);
+
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds())
+      .thenReturn(new List<AcademicInterest>{ target })
+      .thenReturn(new List<User>{ internalUser() })
+      .thenReturn(new List<AcademicInterest>{ priorAccepted })
+      .thenReturn(
+        new List<AcademicTermEnrollment>{
+          new AcademicTermEnrollment(EnrollmentStatus = priorPhase)
+        }
+      )
+      .thenReturn(new List<IndividualApplication>{ appWithAppliedDate(true) });
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
+    EVENT_BUS_REPO_MOCK.when(EVENT_BUS_REPO_MOCK.method.publishSingle()).thenReturn(null);
+
+    try {
+      SchoolApplicationDecisionController.acceptOffer(appId, targetId);
+    } catch (IllegalArgumentException e) {
+      Assert.areEqual(System.Label.AppUI_OfferExpired, e.getMessage());
+      Assert.areEqual(
+        0,
+        DATABASE_REPO_MOCK.getCalls(DATABASE_REPO_MOCK.method.updateSObjects()).size(),
+        'A refused accept must not update any record'
+      );
+      EVENT_BUS_REPO_MOCK.never(EVENT_BUS_REPO_MOCK.method.publishSingle());
+      Assert.areEqual(
+        2,
+        DATABASE_REPO_MOCK.getCalls(DATABASE_REPO_MOCK.method.queryWithBinds()).size(),
+        'The deadline is checked before the sibling and enrollment lookups'
+      );
+      return 'refused';
+    }
+
+    Map<Id, SObject> byId = new Map<Id, SObject>();
+    for (SObject s : updateCallSObjects()) {
+      byId.put((Id) s.get('Id'), s);
+    }
+    Assert.areEqual('Seat Accepted', (String) byId.get(targetId).get('Status'));
+    Assert.areEqual('Withdrawn/Declined', (String) byId.get(priorAcceptedId).get('Status'));
+    Assert.areEqual(
+      'Applicant accepted another offered seat',
+      (String) byId.get(priorAcceptedId).get('Declined_Withdrawn_Reason__c')
+    );
+    return 'accepted';
+  }
+
   @IsTest
-  private static void acceptOffer_switchBlockedOutsideWelcomePhase_throws() {
+  private static void acceptOffer_pastDeadline_refusesBothOfferStatuses() {
+    SchoolApplicationDecisionController.nowOverride = NOV_19_NOON_NY;
+    for (String status : OFFER_STATUS_LIST) {
+      Assert.areEqual(
+        'refused',
+        acceptOutcome(status, Date.newInstance(2026, 11, 18), '1. Welcome Phase'),
+        status
+      );
+    }
+  }
+
+  @IsTest
+  private static void acceptOffer_pastDeadline_refusedBeforeTheSwitchPhaseCheck() {
+    SchoolApplicationDecisionController.nowOverride = NOV_19_NOON_NY;
+    Assert.areEqual(
+      'refused',
+      acceptOutcome('Seat Offered', Date.newInstance(2026, 11, 18), '3. ATS Phase')
+    );
+  }
+
+  @IsTest
+  private static void acceptOffer_deadlineTodayOrLater_acceptsBothOfferStatuses() {
+    SchoolApplicationDecisionController.nowOverride = NOV_19_NOON_NY;
+    for (String status : OFFER_STATUS_LIST) {
+      for (
+        Date deadline : new List<Date>{
+          Date.newInstance(2026, 11, 19),
+          Date.newInstance(2026, 11, 26)
+        }
+      ) {
+        for (String phase : new List<String>{ '1. Welcome Phase', '2. Registration Phase' }) {
+          Assert.areEqual(
+            'accepted',
+            acceptOutcome(status, deadline, phase),
+            status + ' due ' + deadline + ' switching from ' + phase
+          );
+        }
+      }
+    }
+  }
+
+  @IsTest
+  private static void acceptOffer_blankDeadline_accepts() {
+    SchoolApplicationDecisionController.nowOverride = NOV_19_NOON_NY;
+    for (String status : OFFER_STATUS_LIST) {
+      Assert.areEqual('accepted', acceptOutcome(status, null, '1. Welcome Phase'), status);
+    }
+  }
+
+  // 03:00 UTC on Nov 19 is still Nov 18 in New York, and 05:30 UTC is Nov 19
+  // there but still Nov 18 anywhere on the US West Coast, so the running
+  // user's own zone (or UTC) would get one of the two wrong.
+  @IsTest
+  private static void acceptOffer_deadlineDayEndsAtMidnightInNewYork() {
+    Date deadline = Date.newInstance(2026, 11, 18);
+
+    SchoolApplicationDecisionController.nowOverride = Datetime.newInstanceGmt(
+      2026,
+      11,
+      19,
+      3,
+      0,
+      0
+    );
+    Assert.areEqual('accepted', acceptOutcome('Seat Offered', deadline, '1. Welcome Phase'));
+
+    SchoolApplicationDecisionController.nowOverride = Datetime.newInstanceGmt(
+      2026,
+      11,
+      19,
+      5,
+      30,
+      0
+    );
+    Assert.areEqual('refused', acceptOutcome('Seat Offered', deadline, '1. Welcome Phase'));
+  }
+
+  @IsTest
+  private static void acceptOffer_withoutNowOverride_usesTheCurrentTime() {
+    Date yesterdayInNewYork = Date.valueOf(Datetime.now().format('yyyy-MM-dd', 'America/New_York'))
+      .addDays(-1);
+    Assert.areEqual(
+      'refused',
+      acceptOutcome('Seat Offered', yesterdayInNewYork, '1. Welcome Phase')
+    );
+  }
+
+  // --- Welcome-phase switch guard -------------------------------------------
+  // Phase 5 is labelled "on SIS" in some orgs and "on SchoolRunner" in others.
+  @IsTest
+  private static void acceptOffer_switchFromAcceptedSeat_allowedOnlyInWelcomeOrRegistrationPhase() {
+    Map<String, Boolean> allowedByStatus = new Map<String, Boolean>{
+      '1. Welcome Phase' => true,
+      '2. Registration Phase' => true,
+      '3. ATS Phase' => false,
+      '4. School Preparation Phase' => false,
+      '5. Finished and on SchoolRunner' => false,
+      '5. Finished and on SIS' => false,
+      'Rescinded' => false,
+      'Declined/Withdrawn' => false,
+      'Cancelled' => false,
+      'Previously Inactive' => false,
+      'Waitlisted' => false
+    };
+
+    Map<String, String> outcomeByStatus = new Map<String, String>();
+    for (String status : allowedByStatus.keySet()) {
+      outcomeByStatus.put(status, switchOutcome(status));
+    }
+
+    for (String status : allowedByStatus.keySet()) {
+      Assert.areEqual(
+        allowedByStatus.get(status) ? 'allowed' : 'blocked',
+        outcomeByStatus.get(status),
+        'Switch outcome for ATE status ' + status
+      );
+    }
+  }
+
+  private static String switchOutcome(String enrollmentStatus) {
     DATABASE_REPO_MOCK.reset();
     EVENT_BUS_REPO_MOCK.reset();
 
@@ -350,22 +550,33 @@ private class SchoolApplicationDecisionControllerTest {
       .thenReturn(new List<AcademicInterest>{ priorAccepted })
       .thenReturn(
         new List<AcademicTermEnrollment>{
-          new AcademicTermEnrollment(EnrollmentStatus = '2. Registration Phase')
+          new AcademicTermEnrollment(EnrollmentStatus = enrollmentStatus)
         }
-      );
+      )
+      .thenReturn(new List<IndividualApplication>{ appWithAppliedDate(true) });
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
+    EVENT_BUS_REPO_MOCK.when(EVENT_BUS_REPO_MOCK.method.publishSingle()).thenReturn(null);
 
     try {
       SchoolApplicationDecisionController.acceptOffer(appId, targetId);
-      Assert.fail('Expected an exception outside Welcome Phase');
-    } catch (Exception e) {
-      Assert.isTrue(e.getMessage().contains('transfer'), e.getMessage());
+    } catch (IllegalArgumentException e) {
+      Assert.areEqual(
+        'This enrollment can no longer be switched; contact Zeta to transfer.',
+        e.getMessage()
+      );
+      Assert.areEqual(
+        0,
+        DATABASE_REPO_MOCK.getCalls(DATABASE_REPO_MOCK.method.updateSObjects()).size(),
+        'A blocked switch must not update any record'
+      );
+      return 'blocked';
     }
     Assert.areEqual(
-      0,
+      1,
       DATABASE_REPO_MOCK.getCalls(DATABASE_REPO_MOCK.method.updateSObjects()).size(),
-      'A blocked switch must not update any record'
+      'An allowed switch must write the decision'
     );
+    return 'allowed';
   }
 
   @IsTest

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>mockstar__Planned_Number_Of_DML_Operations__c</fullName>
+    <deprecated>false</deprecated>
+    <description># Planned Creates + # Planned Updates + # Planned Upserts + # Planned Deletes</description>
+    <externalId>false</externalId>
+    <formula>mockstar__Planned_Number_Of_Creates__c + mockstar__Planned_Number_Of_Updates__c + mockstar__Planned_Number_Of_Upserts__c + mockstar__Planned_Number_Of_Deletes__c</formula>
+    <label># Planned DML</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

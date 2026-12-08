@@ -3,6 +3,10 @@
     <layouts>
         <layout>CBO Layout</layout>
         <sections>
+            <label><!-- Fields --></label>
+            <section>Fields</section>
+        </sections>
+        <sections>
             <label><!-- Partnership --></label>
             <section>Partnership</section>
         </sections>
@@ -61,6 +65,10 @@
         <errorMessage><!-- &quot;First Name&quot; is a required field. --></errorMessage>
         <name>Zeta_Require_First_Name</name>
     </validationRules>
+    <validationRules>
+        <errorMessage><!-- The full mailing address, including Street, City, State/Province, Zip/Postal Code, and Country, is required for all Guardian and Student records. --></errorMessage>
+        <name>Zeta_Require_Mailing_Address</name>
+    </validationRules>
     <webLinks>
         <label><!-- AltavistaNews --></label>
         <name>AltavistaNews</name>
@@ -96,10 +104,6 @@
     <webLinks>
         <label><!-- Send_Person_Account_SMS --></label>
         <name>Send_Person_Account_SMS</name>
-    </webLinks>
-    <webLinks>
-        <label><!-- Send_Person_Account_SMS_Lightning --></label>
-        <name>Send_Person_Account_SMS_Lightning</name>
     </webLinks>
     <webLinks>
         <label><!-- YahooMaps --></label>

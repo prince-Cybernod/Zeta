@@ -6,7 +6,8 @@
     <errorConditionFormula>AND(
    Age_Inconsistency_Flag_c__c ,
   ISPICKVAL( Age_Inconsistency_Review_Status__c , &quot;Exception made&quot;),
-  ISBLANK(Grade_Inconsistency_Approved_Reason__c)
+  ISBLANK(Grade_Inconsistency_Approved_Reason__c),
+$User.Bypass_Validations__c = false
 )</errorConditionFormula>
     <errorDisplayField>Grade_Inconsistency_Approved_Reason__c</errorDisplayField>
     <errorMessage>Enter a Grade Approved Reason when the Grade Inconsistency decision is &quot;Exception made&quot;.</errorMessage>

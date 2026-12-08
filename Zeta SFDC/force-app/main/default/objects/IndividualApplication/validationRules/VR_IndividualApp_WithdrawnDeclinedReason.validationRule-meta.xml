@@ -4,7 +4,8 @@
     <active>true</active>
     <errorConditionFormula>AND(
   ISPICKVAL(Status, &quot;Withdrawn/Declined&quot;),    
-  ISPICKVAL(Withdrawn_Declined_Reason_Picklist__c, &quot;&quot;)
+  ISPICKVAL(Withdrawn_Declined_Reason_Picklist__c, &quot;&quot;),
+  $User.Bypass_Validations__c = false
 )</errorConditionFormula>
     <errorDisplayField>Withdrawn_Declined_Reason_Picklist__c</errorDisplayField>
     <errorMessage>Withdrawn/Declined Reason is required when Status is Withdrawn/Declined.</errorMessage>

@@ -546,7 +546,10 @@ Used to prevent duplicate CCR creation.</description>
     ISNEW(),
     ISCHANGED({!$Record.Primary_Guardian__c}),
     ISCHANGED({!$Record.Secondary_Guardian__c})
-  )
+  ),
+{!$User.FirstName} != &quot;Zoho&quot;,
+{!$User.LastName} != &quot;Integration User&quot;
+
 )</filterFormula>
         <object>Account</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>

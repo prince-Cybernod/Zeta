@@ -12,6 +12,9 @@
                         <valueListItems>
                             <value>Edit</value>
                         </valueListItems>
+                        <valueListItems>
+                            <value>Delete</value>
+                        </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -108,18 +111,14 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Dashboard_School_Name__c</fieldItem>
-                <identifier>RecordDashboard_School_Name__cField</identifier>
+                <fieldItem>Record.Student_OSIS_Number__c</fieldItem>
+                <identifier>RecordStudent_OSIS_Number__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.Market__c</fieldItem>
-                <identifier>RecordMarket__cField</identifier>
+                <fieldItem>Record.SchoolRunner_Student_Id__c</fieldItem>
+                <identifier>RecordSchoolRunner_Student_Id__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-07e17b64-2f96-473f-b626-c697fce3dc00</name>
@@ -627,6 +626,16 @@
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>displayOption</name>
+                    <value>BOTH</value>
+                </componentInstanceProperties>
+                <componentName>runtime_sales_merge:mergeCandidatesPreviewCard</componentName>
+                <identifier>runtime_sales_merge_mergeCandidatesPreviewCard</identifier>
+            </componentInstance>
+        </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>

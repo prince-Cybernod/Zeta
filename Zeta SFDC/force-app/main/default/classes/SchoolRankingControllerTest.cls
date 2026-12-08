@@ -292,10 +292,12 @@ private class SchoolRankingControllerTest {
   }
 
   // --- withdrawSchoolApplication --------------------------------------------
-  // withdrawSchoolApplication queries the AcademicInterest FIRST, then the User
-  // (getLoggedInContactId) — the reverse of ApplicationDashboardController — so
-  // the queryWithBinds mock returns are enqueued interests-then-users. The parent
-  // IndividualApplication is a relationship field that the SObject constructor
+  // withdrawSchoolApplication queries the AcademicInterest FIRST, then the User.
+  // A portal caller adds a second User query (the guardian contact lookup), so
+  // returns are enqueued interests, users, users; an internal caller (no
+  // ContactId) stops after the first User query. The reverse of
+  // ApplicationDashboardController, which queries the User first.
+  // The parent IndividualApplication is a relationship field that the SObject constructor
   // can't set, so we deserialize a JSON shape (the module convention; see
   // ApplicationDashboardControllerTest / ZetaApplicationControllerQueryTest).
   // AppliedDate is left null (draft) unless a test needs the regeneration branch,
@@ -348,10 +350,11 @@ private class SchoolRankingControllerTest {
 
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds())
       .thenReturn(new List<AcademicInterest>{ ai })
+      .thenReturn(users)
       .thenReturn(users);
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
 
-    SchoolRankingController.withdrawSchoolApplication(aiId, 'Relocation', null);
+    SchoolRankingController.withdrawSchoolApplication(appId, aiId, 'Relocation', null);
 
     List<Map<String, Object>> calls = DATABASE_REPO_MOCK.getCalls(
       DATABASE_REPO_MOCK.method.updateSObjects()
@@ -385,10 +388,11 @@ private class SchoolRankingControllerTest {
 
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds())
       .thenReturn(new List<AcademicInterest>{ ai })
+      .thenReturn(users)
       .thenReturn(users);
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
 
-    SchoolRankingController.withdrawSchoolApplication(aiId, 'Other', 'we moved');
+    SchoolRankingController.withdrawSchoolApplication(appId, aiId, 'Other', 'we moved');
 
     List<Map<String, Object>> calls = DATABASE_REPO_MOCK.getCalls(
       DATABASE_REPO_MOCK.method.updateSObjects()
@@ -420,11 +424,12 @@ private class SchoolRankingControllerTest {
 
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds())
       .thenReturn(new List<AcademicInterest>{ ai })
+      .thenReturn(users)
       .thenReturn(users);
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
 
     try {
-      SchoolRankingController.withdrawSchoolApplication(aiId, 'Relocation', null);
+      SchoolRankingController.withdrawSchoolApplication(appId, aiId, 'Relocation', null);
       Assert.fail('Expected an exception when withdrawing another family\'s school');
     } catch (Exception e) {
       Assert.isTrue(
@@ -437,6 +442,96 @@ private class SchoolRankingControllerTest {
       0,
       DATABASE_REPO_MOCK.getCalls(DATABASE_REPO_MOCK.method.updateSObjects()).size(),
       'A failed ownership check must not update the record'
+    );
+  }
+
+  @IsTest
+  private static void withdrawSchoolApplication_internalCaller_withdrawsOnItsApplication() {
+    DATABASE_REPO_MOCK.reset();
+    EVENT_BUS_REPO_MOCK.reset();
+
+    Id submitterId = SObjectIds.generateFakeId(Schema.Contact.SObjectType);
+    Id aiId = SObjectIds.generateFakeId(Schema.AcademicInterest.SObjectType);
+    Id appId = SObjectIds.generateFakeId(Schema.IndividualApplication.SObjectType);
+
+    AcademicInterest ai = buildInterest(aiId, appId, 'Applied', submitterId);
+    List<User> users = new List<User>{ new User(Id = UserInfo.getUserId()) };
+
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds())
+      .thenReturn(new List<AcademicInterest>{ ai })
+      .thenReturn(users);
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
+
+    SchoolRankingController.withdrawSchoolApplication(appId, aiId, 'Relocation', null);
+
+    List<Map<String, Object>> calls = DATABASE_REPO_MOCK.getCalls(
+      DATABASE_REPO_MOCK.method.updateSObjects()
+    );
+    Assert.areEqual(1, calls.size(), 'Internal caller should withdraw without an ownership match');
+    List<SObject> updated = (List<SObject>) calls[0].get('sobjects');
+    Assert.areEqual('Withdrawn/Declined', (String) updated[0].get('Status'));
+    Assert.areEqual('Relocation', (String) updated[0].get('Withdrawn_Declined_Reason_Picklist__c'));
+  }
+
+  @IsTest
+  private static void withdrawSchoolApplication_internalCaller_otherApplication_throws() {
+    DATABASE_REPO_MOCK.reset();
+    EVENT_BUS_REPO_MOCK.reset();
+
+    Id submitterId = SObjectIds.generateFakeId(Schema.Contact.SObjectType);
+    Id aiId = SObjectIds.generateFakeId(Schema.AcademicInterest.SObjectType);
+    Id appId = SObjectIds.generateFakeId(Schema.IndividualApplication.SObjectType);
+    Id otherAppId = SObjectIds.generateFakeId(Schema.IndividualApplication.SObjectType);
+
+    AcademicInterest ai = buildInterest(aiId, appId, 'Applied', submitterId);
+    List<User> users = new List<User>{ new User(Id = UserInfo.getUserId()) };
+
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds())
+      .thenReturn(new List<AcademicInterest>{ ai })
+      .thenReturn(users);
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
+
+    try {
+      SchoolRankingController.withdrawSchoolApplication(otherAppId, aiId, 'Relocation', null);
+      Assert.fail('Expected an exception when the school belongs to a different application');
+    } catch (Exception e) {
+      Assert.isTrue(
+        e.getMessage().contains('not found'),
+        'A mismatched application should report the school as not found: ' + e.getMessage()
+      );
+    }
+
+    Assert.areEqual(
+      0,
+      DATABASE_REPO_MOCK.getCalls(DATABASE_REPO_MOCK.method.updateSObjects()).size(),
+      'A mismatched application must not update the record'
+    );
+  }
+
+  @IsTest
+  private static void withdrawSchoolApplication_portalCaller_withoutApplicationId_withdraws() {
+    DATABASE_REPO_MOCK.reset();
+    EVENT_BUS_REPO_MOCK.reset();
+
+    Id contactId = SObjectIds.generateFakeId(Schema.Contact.SObjectType);
+    Id aiId = SObjectIds.generateFakeId(Schema.AcademicInterest.SObjectType);
+    Id appId = SObjectIds.generateFakeId(Schema.IndividualApplication.SObjectType);
+
+    AcademicInterest ai = buildInterest(aiId, appId, 'Applied', contactId);
+    List<User> users = new List<User>{ new User(Id = UserInfo.getUserId(), ContactId = contactId) };
+
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds())
+      .thenReturn(new List<AcademicInterest>{ ai })
+      .thenReturn(users)
+      .thenReturn(users);
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
+
+    SchoolRankingController.withdrawSchoolApplication(null, aiId, 'Relocation', null);
+
+    Assert.areEqual(
+      1,
+      DATABASE_REPO_MOCK.getCalls(DATABASE_REPO_MOCK.method.updateSObjects()).size(),
+      'Omitting the application id must still withdraw for the owning parent'
     );
   }
 
@@ -456,11 +551,12 @@ private class SchoolRankingControllerTest {
 
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds())
       .thenReturn(new List<AcademicInterest>{ ai })
+      .thenReturn(users)
       .thenReturn(users);
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
 
     try {
-      SchoolRankingController.withdrawSchoolApplication(aiId, 'Relocation', null);
+      SchoolRankingController.withdrawSchoolApplication(appId, aiId, 'Relocation', null);
       Assert.fail('Expected an exception when re-withdrawing a withdrawn school');
     } catch (Exception e) {
       Assert.isTrue(
@@ -482,10 +578,11 @@ private class SchoolRankingControllerTest {
     EVENT_BUS_REPO_MOCK.reset();
 
     Id aiId = SObjectIds.generateFakeId(Schema.AcademicInterest.SObjectType);
+    Id appId = SObjectIds.generateFakeId(Schema.IndividualApplication.SObjectType);
 
     // checkNotBlank fires before any query, so no repo mocking is needed.
     try {
-      SchoolRankingController.withdrawSchoolApplication(aiId, '', null);
+      SchoolRankingController.withdrawSchoolApplication(appId, aiId, '', null);
       Assert.fail('Expected an exception for a blank withdrawal reason');
     } catch (Exception e) {
       Assert.isTrue(
@@ -509,12 +606,13 @@ private class SchoolRankingControllerTest {
 
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds())
       .thenReturn(new List<AcademicInterest>{ ai })
+      .thenReturn(users)
       .thenReturn(users);
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
     EVENT_BUS_REPO_MOCK.when(EVENT_BUS_REPO_MOCK.method.publishSingle()).thenReturn(null);
 
     Integer queueablesBefore = Limits.getQueueableJobs();
-    SchoolRankingController.withdrawSchoolApplication(aiId, 'Relocation', null);
+    SchoolRankingController.withdrawSchoolApplication(appId, aiId, 'Relocation', null);
 
     Assert.areEqual(
       appId,
@@ -543,10 +641,11 @@ private class SchoolRankingControllerTest {
 
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds())
       .thenReturn(new List<AcademicInterest>{ ai })
+      .thenReturn(users)
       .thenReturn(users);
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
 
-    SchoolRankingController.withdrawSchoolApplication(aiId, 'Relocation', null);
+    SchoolRankingController.withdrawSchoolApplication(appId, aiId, 'Relocation', null);
 
     EVENT_BUS_REPO_MOCK.never(EVENT_BUS_REPO_MOCK.method.publishSingle());
   }

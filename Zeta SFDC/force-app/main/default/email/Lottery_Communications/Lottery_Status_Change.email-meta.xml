@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>64.0</apiVersion>
+    <available>true</available>
+    <description>Prototype: tells the primary guardian a school application status changed and lists every school application with its status.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Lottery Status Change</name>
+    <style>none</style>
+    <subject>Update on {!relatedTo.fxApplicant_First_Name__c}&apos;s school applications</subject>
+    <type>visualforce</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

@@ -153,6 +153,306 @@ private class WaitlistRecalcIntegrationTest {
     Assert.isTrue(toRescind.isEmpty(), 'Should return empty list when no Pre-Offer records');
   }
 
+  /**
+   * Five one-seat grades whose queues open with 0 to 4 students who already hold a better-ranked
+   * offer elsewhere, so each refill pass releases the next seat and carries one grade fewer.
+   */
+  @IsTest
+  private static void execute_refillChain_staysWithinLimitsBudget() {
+    ApplicationTimeline timeline = new ApplicationTimeline(Name = 'Refill budget');
+    insert timeline;
+    ProgramTermApplnTimeline programTimeline = new ProgramTermApplnTimeline(
+      ApplicationTimelineId = timeline.Id
+    );
+    insert programTimeline;
+
+    List<Lottery_Capacity__c> capacities = new List<Lottery_Capacity__c>();
+    for (Integer i = 0; i <= 5; i++) {
+      capacities.add(
+        new Lottery_Capacity__c(
+          Grade__c = 'K',
+          Program_Term_Application_Timeline__c = programTimeline.Id,
+          Total_Available_Seats__c = i == 0 ? 20 : 1
+        )
+      );
+    }
+    insert capacities;
+    Lottery_Capacity__c holder = capacities.remove(0);
+
+    List<IndividualApplication> applications = new List<IndividualApplication>();
+    for (Integer i = 0; i < 15; i++) {
+      applications.add(
+        new IndividualApplication(
+          Application_Timeline__c = timeline.Id,
+          Grade_Applying_To__c = 'K',
+          Status = 'Applied',
+          Category = 'Education'
+        )
+      );
+    }
+    insert applications;
+
+    Long sortKey = Math.mod(Math.abs(Crypto.getRandomLong()), 1000000000000L) + 1000000000000L;
+    List<AcademicInterest> choices = new List<AcademicInterest>();
+    Map<Id, Id> backupAppByCapacity = new Map<Id, Id>();
+    Set<Id> chainedAppIds = new Set<Id>();
+    Integer appIndex = 0;
+    for (Integer grade = 0; grade < 5; grade++) {
+      Lottery_Capacity__c capacity = capacities[grade];
+      for (Integer position = 1; position <= grade + 1; position++) {
+        Id applicationId = applications[appIndex++].Id;
+        Boolean chained = position <= grade;
+        choices.add(
+          new AcademicInterest(
+            IndividualApplicationId = applicationId,
+            Lottery_Capacity__c = capacity.Id,
+            Status = LotteryConstants.STATUS_WAITLISTED,
+            Waitlist_Position__c = position,
+            School_Rank__c = chained ? 2 : 1,
+            Current_Priority_Group__c = 3,
+            Original_Priority_Group__c = 3,
+            Randomized_Sort_Key__c = sortKey++
+          )
+        );
+        if (chained) {
+          chainedAppIds.add(applicationId);
+          choices.add(
+            new AcademicInterest(
+              IndividualApplicationId = applicationId,
+              Lottery_Capacity__c = holder.Id,
+              Status = LotteryConstants.STATUS_SEAT_OFFERED,
+              School_Rank__c = 1,
+              Current_Priority_Group__c = 3,
+              Original_Priority_Group__c = 3,
+              Randomized_Sort_Key__c = sortKey++
+            )
+          );
+        } else {
+          backupAppByCapacity.put(capacity.Id, applicationId);
+        }
+      }
+    }
+    insert choices;
+
+    Set<Id> capacityIds = new Map<Id, Lottery_Capacity__c>(capacities).keySet();
+    Test.startTest();
+    new WaitlistRecalcQueueable(capacityIds).execute(null);
+    Test.stopTest();
+
+    for (Lottery_Capacity__c capacity : [
+      SELECT Name, Last_Recalculation_Status__c, Last_Recalculation_Error__c
+      FROM Lottery_Capacity__c
+      WHERE Id IN :capacityIds
+    ]) {
+      Assert.areEqual(
+        'Completed',
+        capacity.Last_Recalculation_Status__c,
+        capacity.Name + ': ' + capacity.Last_Recalculation_Error__c
+      );
+    }
+    for (AcademicInterest choice : [
+      SELECT IndividualApplicationId, Lottery_Capacity__c, Status
+      FROM AcademicInterest
+      WHERE Lottery_Capacity__c IN :capacityIds
+    ]) {
+      if (chainedAppIds.contains(choice.IndividualApplicationId)) {
+        Assert.areEqual(LotteryConstants.STATUS_RESCINDED_OPTIMIZATION, choice.Status);
+      } else {
+        Assert.areEqual(
+          backupAppByCapacity.get(choice.Lottery_Capacity__c),
+          choice.IndividualApplicationId
+        );
+        Assert.areEqual(LotteryConstants.STATUS_SEAT_OFFERED, choice.Status);
+      }
+    }
+
+    List<WaitlistRecalcQueueable.LimitsUsage> passCosts = WaitlistRecalcQueueable.refillPassCosts;
+    WaitlistRecalcQueueable.LimitsUsage beforeFinalize = WaitlistRecalcQueueable.usageBeforeFinalize;
+    System.debug(
+      LoggingLevel.ERROR,
+      'REFILL PASS COSTS ' +
+        JSON.serialize(passCosts) +
+        ' BEFORE FINALIZE ' +
+        JSON.serialize(beforeFinalize)
+    );
+    Assert.areEqual(4, passCosts.size(), 'One refill pass per link in the longest chain');
+    Assert.isTrue(beforeFinalize.queries <= Limits.getLimitQueries() / 2, 'SOQL past half');
+    Assert.isTrue(
+      beforeFinalize.dmlStatements <= Limits.getLimitDmlStatements() / 2,
+      'DML statements past half'
+    );
+    for (WaitlistRecalcQueueable.LimitsUsage passCost : passCosts) {
+      Assert.areEqual(passCosts[0].queries, passCost.queries, 'SOQL per pass should not grow');
+      Assert.isTrue(
+        passCost.dmlStatements <= passCosts[0].dmlStatements,
+        'DML statements per pass should not grow'
+      );
+    }
+    Assert.isTrue(passCosts[1].dmlRows < passCosts[0].dmlRows, 'Pass 2 should write fewer rows');
+    Assert.areEqual(
+      passCosts[0].dmlStatements,
+      passCosts[1].dmlStatements,
+      'DML statements should not scale with rows written'
+    );
+  }
+
+  @IsTest
+  private static void bulkByGrade_kOfferLiftsOlderSiblingBeforeGrade1() {
+    ApplicationTimeline timeline = new ApplicationTimeline(Name = 'Bulk by grade');
+    insert timeline;
+    ProgramTermApplnTimeline programTimeline = new ProgramTermApplnTimeline(
+      ApplicationTimelineId = timeline.Id
+    );
+    insert programTimeline;
+    Lottery_Capacity__c kindergarten = new Lottery_Capacity__c(
+      Grade__c = 'K',
+      Program_Term_Application_Timeline__c = programTimeline.Id,
+      Total_Available_Seats__c = 1
+    );
+    Lottery_Capacity__c gradeOne = new Lottery_Capacity__c(
+      Grade__c = '1',
+      Program_Term_Application_Timeline__c = programTimeline.Id,
+      Total_Available_Seats__c = 0
+    );
+    insert new List<Lottery_Capacity__c>{ kindergarten, gradeOne };
+
+    IndividualApplication younger = newApplication(timeline.Id, 'K');
+    IndividualApplication olderSibling = newApplication(timeline.Id, '1');
+    IndividualApplication nonSibling = newApplication(timeline.Id, '1');
+    insert new List<IndividualApplication>{ younger, olderSibling, nonSibling };
+    Priority_Item__c siblingItem = new Priority_Item__c(
+      Related_Application__c = olderSibling.Id,
+      Sibling_Application__c = younger.Id,
+      Priority_Type__c = PriorityItemConstants.PRIORITY_TYPE_SIBLING_APPLYING,
+      Review_Status__c = PriorityItemConstants.REVIEW_STATUS_APPROVED,
+      Validated_By__c = UserInfo.getUserId(),
+      Validated_On__c = Datetime.now()
+    );
+    insert siblingItem;
+
+    Long sortKey = Math.mod(Math.abs(Crypto.getRandomLong()), 1000000000000L) + 1000000000000L;
+    AcademicInterest youngerChoice = newWaitlisted(younger.Id, kindergarten.Id, 1, sortKey);
+    AcademicInterest nonSiblingChoice = newWaitlisted(nonSibling.Id, gradeOne.Id, 1, sortKey + 1);
+    AcademicInterest siblingChoice = newWaitlisted(olderSibling.Id, gradeOne.Id, 2, sortKey + 2);
+    insert new List<AcademicInterest>{ youngerChoice, nonSiblingChoice, siblingChoice };
+
+    RecordingEnqueuer enqueuer = new RecordingEnqueuer();
+    Test.startTest();
+    new WaitlistRecalculationEventHandler(new SystemModeDatabaseRepo(), enqueuer)
+      .onAfterInsert(
+        new List<Waitlist_Recalculation_Event__e>{
+          new Waitlist_Recalculation_Event__e(
+            Lottery_Capacity_Id__c = gradeOne.Id,
+            Process_By_Grade__c = true
+          ),
+          new Waitlist_Recalculation_Event__e(
+            Lottery_Capacity_Id__c = kindergarten.Id,
+            Process_By_Grade__c = true
+          )
+        }
+      );
+    Integer jobsRun = enqueuer.runAll();
+    Test.stopTest();
+
+    Map<Id, AcademicInterest> choices = new Map<Id, AcademicInterest>(
+      [
+        SELECT Status, Waitlist_Position__c, Current_Priority_Group__c
+        FROM AcademicInterest
+        WHERE Id IN :new List<Id>{ youngerChoice.Id, nonSiblingChoice.Id, siblingChoice.Id }
+      ]
+    );
+    Assert.areEqual(
+      LotteryConstants.STATUS_SEAT_OFFERED,
+      choices.get(youngerChoice.Id).Status,
+      'The K applicant should get the K seat'
+    );
+    Assert.areEqual(
+      PriorityItemConstants.PRIORITY_TYPE_SIBLING_ATTENDING,
+      [SELECT Priority_Type__c FROM Priority_Item__c WHERE Id = :siblingItem.Id].Priority_Type__c,
+      'The K offer should lift the older sibling to Sibling Attending'
+    );
+    Assert.areEqual(
+      1,
+      choices.get(siblingChoice.Id).Waitlist_Position__c,
+      'Grade 1 should rank the lifted sibling first'
+    );
+    Assert.areEqual(
+      2,
+      choices.get(nonSiblingChoice.Id).Waitlist_Position__c,
+      'The non-sibling who was ahead should drop behind the lifted sibling'
+    );
+    Assert.areEqual(2, jobsRun, 'The run should take one job per grade');
+    for (Lottery_Capacity__c capacity : [
+      SELECT Grade__c, Last_Recalculation_Status__c, Last_Recalculation_Error__c
+      FROM Lottery_Capacity__c
+      WHERE Id IN :new List<Id>{ kindergarten.Id, gradeOne.Id }
+    ]) {
+      Assert.areEqual(
+        'Completed',
+        capacity.Last_Recalculation_Status__c,
+        capacity.Grade__c + ': ' + capacity.Last_Recalculation_Error__c
+      );
+    }
+  }
+
+  @IsTest
+  private static void secondPress_withSeatCountFromBeforeTheFirstRun_offersNoSecondSeat() {
+    ApplicationTimeline timeline = new ApplicationTimeline(Name = 'Second press');
+    insert timeline;
+    ProgramTermApplnTimeline programTimeline = new ProgramTermApplnTimeline(
+      ApplicationTimelineId = timeline.Id
+    );
+    insert programTimeline;
+    Lottery_Capacity__c kindergarten = new Lottery_Capacity__c(
+      Grade__c = 'K',
+      Program_Term_Application_Timeline__c = programTimeline.Id,
+      Total_Available_Seats__c = 1
+    );
+    insert kindergarten;
+
+    List<IndividualApplication> applications = new List<IndividualApplication>{
+      newApplication(timeline.Id, 'K'),
+      newApplication(timeline.Id, 'K'),
+      newApplication(timeline.Id, 'K')
+    };
+    insert applications;
+    Long sortKey = Math.mod(Math.abs(Crypto.getRandomLong()), 1000000000000L) + 1000000000000L;
+    List<AcademicInterest> choices = new List<AcademicInterest>();
+    for (Integer i = 0; i < applications.size(); i++) {
+      choices.add(newWaitlisted(applications[i].Id, kindergarten.Id, i + 1, sortKey + i));
+    }
+    insert choices;
+
+    RecordingEnqueuer enqueuer = new RecordingEnqueuer();
+    WaitlistRecalculationEventHandler handler = new WaitlistRecalculationEventHandler(
+      new SystemModeDatabaseRepo(),
+      enqueuer
+    );
+    Test.startTest();
+    for (Integer press = 0; press < 2; press++) {
+      handler.onAfterInsert(
+        new List<Waitlist_Recalculation_Event__e>{
+          new Waitlist_Recalculation_Event__e(
+            Lottery_Capacity_Id__c = kindergarten.Id,
+            Process_By_Grade__c = true,
+            Seats_Override__c = 1
+          )
+        }
+      );
+    }
+    enqueuer.runAll();
+    Test.stopTest();
+
+    Integer offers = [
+      SELECT COUNT()
+      FROM AcademicInterest
+      WHERE
+        Id IN :choices
+        AND Status IN (:LotteryConstants.STATUS_PRE_OFFER, :LotteryConstants.STATUS_SEAT_OFFERED)
+    ];
+    Assert.areEqual(1, offers, 'Two presses on a one-seat grade should still make one offer');
+  }
+
   // Helper methods
 
   private static AcademicInterest createRecord(
@@ -202,5 +502,55 @@ private class WaitlistRecalcIntegrationTest {
       }
     }
     return null;
+  }
+
+  private static IndividualApplication newApplication(Id timelineId, String grade) {
+    return new IndividualApplication(
+      Application_Timeline__c = timelineId,
+      Grade_Applying_To__c = grade,
+      Status = 'Applied',
+      Category = 'Education'
+    );
+  }
+
+  private static AcademicInterest newWaitlisted(
+    Id applicationId,
+    Id capacityId,
+    Integer position,
+    Long sortKey
+  ) {
+    return new AcademicInterest(
+      IndividualApplicationId = applicationId,
+      Lottery_Capacity__c = capacityId,
+      Status = LotteryConstants.STATUS_WAITLISTED,
+      Waitlist_Position__c = position,
+      School_Rank__c = 1,
+      Current_Priority_Group__c = 4,
+      Original_Priority_Group__c = 4,
+      Randomized_Sort_Key__c = sortKey
+    );
+  }
+
+  /**
+   * Runs each enqueued job in order, including the jobs those jobs enqueue.
+   */
+  private class RecordingEnqueuer implements QueueableEnqueuer {
+    private final List<Queueable> jobs = new List<Queueable>();
+
+    public void enqueue(Queueable job) {
+      jobs.add(job);
+    }
+
+    public void attachFinalizer(Finalizer finalizer) {
+    }
+
+    private Integer runAll() {
+      Integer run = 0;
+      while (!jobs.isEmpty()) {
+        jobs.remove(0).execute(null);
+        run++;
+      }
+      return run;
+    }
   }
 }

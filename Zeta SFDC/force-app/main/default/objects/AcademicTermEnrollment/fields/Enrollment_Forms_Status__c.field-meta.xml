@@ -10,97 +10,98 @@ Started = student is New and at least one required document has been started or 
 Not Started = no progress on required enrollment forms.</description>
     <externalId>false</externalId>
     <formula>IF(
-TEXT(LearnerAccount.Student_Type__c) = &quot;Returning&quot;,
+TEXT(Student_Type__c) = &quot;Returning&quot;,
 &quot;N/A&quot;,
-
 IF(
 AND(
-TEXT(Birth_Certificate__c)=&quot;V&quot;,
-TEXT(Immunization_Records__c)=&quot;V&quot;,
-TEXT(Physical_Upload__c)=&quot;V&quot;,
+CONTAINS(TEXT(Birth_Certificate__c), &quot;Verified&quot;),
+CONTAINS(TEXT(Immunization_Records__c), &quot;Verified&quot;),
+CONTAINS(TEXT(Physical_Upload__c), &quot;Verified&quot;),
 OR(
-TEXT(Pre_K_Flu_Shot_Form__c)=&quot;Y&quot;,
-TEXT(Pre_K_Flu_Shot_Form__c)=&quot;A&quot;
+TEXT(Pre_K_Flu_Shot_Form__c) = &quot;Yes&quot;,
+CONTAINS(TEXT(Pre_K_Flu_Shot_Form__c), &quot;N/A&quot;)
 ),
-TEXT(Parent_Contract__c)=&quot;V&quot;,
-TEXT(Student_Info_Contact_Form__c)=&quot;V&quot;,
+CONTAINS(TEXT(Parent_Contract__c), &quot;Verified&quot;),
+CONTAINS(TEXT(Student_Info_Contact_Form__c), &quot;Verified&quot;),
 OR(
-TEXT(Uploaded_IEP__c)=&quot;V&quot;,
-TEXT(Uploaded_IEP__c)=&quot;A&quot;
-),
-OR(
-TEXT(MAF_Upload__c)=&quot;V&quot;,
-TEXT(MAF_Upload__c)=&quot;A&quot;
-),
-TEXT(Housing_Questionnaire__c)=&quot;V&quot;,
-CONTAINS(Housing_ATS_Code__c,&quot;(&quot;),
-TEXT(FERPA_Directory_Info_Notice__c)=&quot;V&quot;,
-OR(
-TEXT(Overnight_Trip_Form__c)=&quot;V&quot;,
-TEXT(Overnight_Trip_Form__c)=&quot;A&quot;
-),
-TEXT(TELA_Fee_Verification__c)=&quot;V&quot;,
-OR(
-TEXT(Proof_of_NYS_Residency_1__c)=&quot;V&quot;,
-TEXT(Proof_of_NYS_Residency_1__c)=&quot;A&quot;
+CONTAINS(TEXT(Uploaded_IEP__c), &quot;Verified&quot;),
+CONTAINS(TEXT(Uploaded_IEP__c), &quot;N/A&quot;)
 ),
 OR(
-TEXT(Proof_of_NYS_Residency_2__c)=&quot;V&quot;,
-TEXT(Proof_of_NYS_Residency_2__c)=&quot;A&quot;
+CONTAINS(TEXT(MAF_Upload__c), &quot;Verified&quot;),
+CONTAINS(TEXT(MAF_Upload__c), &quot;N/A&quot;)
+),
+CONTAINS(TEXT(Housing_Questionnaire__c), &quot;Verified&quot;),
+CONTAINS(TEXT(Housing_ATS_Code__c), &quot;(&quot;),
+CONTAINS(TEXT(FERPA_Directory_Info_Notice__c), &quot;Verified&quot;),
+OR(
+CONTAINS(TEXT(Overnight_Trip_Form__c), &quot;Verified&quot;),
+CONTAINS(TEXT(Overnight_Trip_Form__c), &quot;N/A&quot;)
+),
+CONTAINS(TEXT(TELA_Fee_Verification__c), &quot;Verified&quot;),
+OR(
+CONTAINS(TEXT(Proof_of_NYS_Residency_1__c), &quot;Verified&quot;),
+CONTAINS(TEXT(Proof_of_NYS_Residency_1__c), &quot;N/A&quot;)
 ),
 OR(
-TEXT(Proof_of_NYS_Residency_3__c)=&quot;V&quot;,
-TEXT(Proof_of_NYS_Residency_3__c)=&quot;A&quot;
+CONTAINS(TEXT(Proof_of_NYS_Residency_2__c), &quot;Verified&quot;),
+CONTAINS(TEXT(Proof_of_NYS_Residency_2__c), &quot;N/A&quot;)
 ),
-TEXT(Home_Language_Questionnaire__c)=&quot;V&quot;,
+OR(
+CONTAINS(TEXT(Proof_of_NYS_Residency_3__c), &quot;Verified&quot;),
+CONTAINS(TEXT(Proof_of_NYS_Residency_3__c), &quot;N/A&quot;)
+),
+CONTAINS(TEXT(Home_Language_Questionnaire__c), &quot;Verified&quot;),
 NOT(ISBLANK(Language_s_on_HLQ__c)),
-TEXT(Activities_Field_Trip_Consent_Form__c)=&quot;V&quot;,
-TEXT(Consent_to_Release_Student_Records__c)=&quot;V&quot;,
-TEXT(Computer_Tablet_Use_Consent_Form__c)=&quot;V&quot;,
-TEXT(Laptop_Tablet_Agreement__c)=&quot;V&quot;,
-TEXT(Ethnic_Identification_Form__c)=&quot;V&quot;,
+CONTAINS(TEXT(Activities_Field_Trip_Consent_Form__c), &quot;Verified&quot;),
 OR(
-TEXT(Ethnicity_Answer__c)=&quot;H&quot;,
-TEXT(Ethnicity_Answer__c)=&quot;N&quot;
+CONTAINS(TEXT(Consent_to_Release_Student_Records__c), &quot;Verified&quot;),
+CONTAINS(TEXT(Consent_to_Release_Student_Records__c), &quot;N/A&quot;)
 ),
-TEXT(DEPRECATED_Race_Answers__c) &lt;&gt; &quot;N/A, returning student&quot;,
-TEXT(Media_Photo_Release__c)=&quot;V&quot;
+CONTAINS(TEXT(Computer_Tablet_Use_Consent_Form__c), &quot;Verified&quot;),
+CONTAINS(TEXT(Ethnic_Identification_Form__c), &quot;Verified&quot;),
+OR(
+CONTAINS(TEXT(Ethnicity_Answer__c), &quot;Yes&quot;),
+CONTAINS(TEXT(Ethnicity_Answer__c), &quot;No&quot;)
+),
+NOT(INCLUDES(Race_Answers__c, &quot;N/A, returning student&quot;)),
+CONTAINS(TEXT(Media_Photo_Release__c), &quot;Verified&quot;)
 ),
 &quot;Complete&quot;,
-
 IF(
 AND(
-TEXT(LearnerAccount.Student_Type__c)=&quot;N&quot;,
+TEXT(Student_Type__c) = &quot;New&quot;,
 OR(
-TEXT(Birth_Certificate__c)&lt;&gt;&quot;N&quot;,
-TEXT(Immunization_Records__c)&lt;&gt;&quot;N&quot;,
-TEXT(Physical_Upload__c)&lt;&gt;&quot;N&quot;,
-TEXT(Parent_Contract__c)&lt;&gt;&quot;N&quot;,
-TEXT(Student_Info_Contact_Form__c)&lt;&gt;&quot;N&quot;,
-TEXT(Uploaded_IEP__c)&lt;&gt;&quot;unk&quot;,
-TEXT(MAF_Upload__c)&lt;&gt;&quot;unk&quot;,
-TEXT(Housing_Questionnaire__c)&lt;&gt;&quot;N&quot;,
-CONTAINS(Housing_ATS_Code__c,&quot;(&quot;),
-TEXT(FERPA_Directory_Info_Notice__c)&lt;&gt;&quot;N&quot;,
-AND(TEXT(Overnight_Trip_Form__c)&lt;&gt;&quot;yet&quot;, TEXT(Overnight_Trip_Form__c)&lt;&gt;&quot;/&quot;),
-TEXT(TELA_Fee_Verification__c)&lt;&gt;&quot;N&quot;,
-TEXT(Proof_of_NYS_Residency_1__c)&lt;&gt;&quot;yet&quot;,
-TEXT(Proof_of_NYS_Residency_2__c)&lt;&gt;&quot;yet&quot;,
-TEXT(Proof_of_NYS_Residency_3__c)&lt;&gt;&quot;yet&quot;,
-TEXT(Home_Language_Questionnaire__c)&lt;&gt;&quot;N&quot;,
+TEXT(Birth_Certificate__c) &lt;&gt; &quot;Not yet uploaded&quot;,
+TEXT(Immunization_Records__c) &lt;&gt; &quot;Not yet uploaded&quot;,
+TEXT(Physical_Upload__c) &lt;&gt; &quot;Not yet uploaded&quot;,
+TEXT(Parent_Contract__c) &lt;&gt; &quot;Not yet done&quot;,
+TEXT(Student_Info_Contact_Form__c) &lt;&gt; &quot;Not yet done&quot;,
+TEXT(Uploaded_IEP__c) &lt;&gt; &quot;Not yet uploaded/unknown if applicable&quot;,
+TEXT(MAF_Upload__c) &lt;&gt; &quot;Not yet uploaded/unknown if applicable&quot;,
+TEXT(Housing_Questionnaire__c) &lt;&gt; &quot;Not yet done&quot;,
+CONTAINS(TEXT(Housing_ATS_Code__c), &quot;(&quot;),
+TEXT(FERPA_Directory_Info_Notice__c) &lt;&gt; &quot;Not yet done&quot;,
+TEXT(Overnight_Trip_Form__c) &lt;&gt; &quot;Not yet done&quot;,
+TEXT(TELA_Fee_Verification__c) &lt;&gt; &quot;Not yet done&quot;,
+TEXT(Proof_of_NYS_Residency_1__c) &lt;&gt; &quot;Not yet uploaded&quot;,
+TEXT(Proof_of_NYS_Residency_2__c) &lt;&gt; &quot;Not yet uploaded&quot;,
+TEXT(Proof_of_NYS_Residency_3__c) &lt;&gt; &quot;Not yet uploaded&quot;,
+TEXT(Home_Language_Questionnaire__c) &lt;&gt; &quot;Not yet done&quot;,
+AND(
 NOT(ISBLANK(Language_s_on_HLQ__c)),
-TEXT(Activities_Field_Trip_Consent_Form__c)&lt;&gt;&quot;N&quot;,
-TEXT(Consent_to_Release_Student_Records__c)&lt;&gt;&quot;N&quot;,
-TEXT(Computer_Tablet_Use_Consent_Form__c)&lt;&gt;&quot;N&quot;,
-TEXT(Laptop_Tablet_Agreement__c)&lt;&gt;&quot;N&quot;,
-TEXT(TELA_Fee_Form__c)&lt;&gt;&quot;N&quot;,
-TEXT(Ethnic_Identification_Form__c)&lt;&gt;&quot;N&quot;,
-TEXT(DEPRECATED_Race_Answers__c) &lt;&gt; &quot;N/A, returning student&quot;,
-OR(
-TEXT(Ethnicity_Answer__c)=&quot;H&quot;,
-TEXT(Ethnicity_Answer__c)=&quot;N&quot;
+NOT(INCLUDES(Language_s_on_HLQ__c, &quot;Not yet done&quot;))
 ),
-TEXT(Media_Photo_Release__c)&lt;&gt;&quot;N&quot;
+TEXT(Activities_Field_Trip_Consent_Form__c) &lt;&gt; &quot;Not yet done&quot;,
+TEXT(Consent_to_Release_Student_Records__c) &lt;&gt; &quot;Not yet done&quot;,
+TEXT(Computer_Tablet_Use_Consent_Form__c) &lt;&gt; &quot;Not yet done&quot;,
+TEXT(Ethnic_Identification_Form__c) &lt;&gt; &quot;Not yet done&quot;,
+NOT(INCLUDES(Race_Answers__c, &quot;N/A, returning student&quot;)),
+OR(
+CONTAINS(TEXT(Ethnicity_Answer__c), &quot;Yes&quot;),
+CONTAINS(TEXT(Ethnicity_Answer__c), &quot;No&quot;)
+),
+TEXT(Media_Photo_Release__c) &lt;&gt; &quot;Not yet done&quot;
 )
 ),
 &quot;Started&quot;,

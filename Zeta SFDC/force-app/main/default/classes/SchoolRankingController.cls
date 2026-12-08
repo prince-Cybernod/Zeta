@@ -91,12 +91,17 @@ public without sharing class SchoolRankingController {
    * 'Withdrawn/Declined' and records the reason; the AcademicInterest trigger
    * then frees the seat (sibling-priority downgrade + lottery-capacity rollups).
    *
+   * A portal caller must own the application; an internal caller is gated by
+   * class access.
+   *
+   * @param applicationId      optional; when given, the school must belong to it
    * @param academicInterestId the school choice to withdraw
    * @param picklistReason     the selected Withdrawn/Declined reason
    * @param reason             free-text detail (only when the reason is 'Other')
    */
   @AuraEnabled
   public static void withdrawSchoolApplication(
+    Id applicationId,
     Id academicInterestId,
     String picklistReason,
     String reason
@@ -115,11 +120,15 @@ public without sharing class SchoolRankingController {
       'School application not found: ' + academicInterestId
     );
     AcademicInterest ai = interests[0];
-
-    // Ownership: a parent may only withdraw schools on their own application.
-    Id contactId = getLoggedInContactId();
     Preconditions.checkArgument(
-      contactId != null && ai.IndividualApplication.SubmittedByContactId == contactId,
+      applicationId == null || ai.IndividualApplicationId == applicationId,
+      'School application not found: ' + academicInterestId
+    );
+
+    SchoolApplicationDecisionController.requireCallerOwns(
+      databaseRepo,
+      ai.IndividualApplicationId,
+      ai.IndividualApplication.SubmittedByContactId,
       'You can only withdraw your own school applications.'
     );
 
@@ -143,9 +152,5 @@ public without sharing class SchoolRankingController {
         new Application_Submitted_Event__e(Application_Id__c = ai.IndividualApplicationId)
       );
     }
-  }
-
-  private static Id getLoggedInContactId() {
-    return ApplicationContext.resolveGuardianContactId(databaseRepo, null);
   }
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>mockstar__Recipe_Type__c</fullName>
+    <deprecated>false</deprecated>
+    <description>The Type of the related Recipe Version.</description>
+    <externalId>false</externalId>
+    <formula>TEXT(mockstar__Recipe_Version__r.mockstar__Type__c)</formula>
+    <label>Recipe Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

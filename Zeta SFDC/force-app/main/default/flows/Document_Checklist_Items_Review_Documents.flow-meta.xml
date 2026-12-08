@@ -262,13 +262,15 @@ Created By: Elevation Solutions</description>
         <description>Returns the value to populate the corresponding Doc Checklist Item Status field with. This will depend on the Doc Type displayed on the screen</description>
         <name>fx_DocChecklistItemStatus</name>
         <dataType>String</dataType>
-        <expression>IF({!fx_SelectedDocTypeName}=&apos;Activities Field Trip Consent&apos;, TEXT({!var_rec_AcademicTermEnrollment.Activities_Field_Trip_Consent_Form__c}), IF({!fx_SelectedDocTypeName}=&apos;Birth Certificate&apos;, TEXT({!var_rec_AcademicTermEnrollment.Birth_Certificate__c}), IF({!fx_SelectedDocTypeName}=&apos;Computer Tablet Use Consent Form&apos;, TEXT({!var_rec_AcademicTermEnrollment.Computer_Tablet_Use_Consent_Form__c}),IF({!fx_SelectedDocTypeName}=&apos;Consent to Release Student Information&apos;, TEXT({!var_rec_AcademicTermEnrollment.Consent_to_Release_Student_Records__c}),
+        <expression>IF({!fx_SelectedDocTypeName}=&apos;Activities Field Trip Consent&apos;, TEXT({!var_rec_AcademicTermEnrollment.Activities_Field_Trip_Consent_Form__c}),
+IF({!fx_SelectedDocTypeName}=&apos;Birth Certificate&apos;, TEXT({!var_rec_AcademicTermEnrollment.Birth_Certificate__c}),
+IF({!fx_SelectedDocTypeName}=&apos;Computer Tablet Use Consent Form&apos;, TEXT({!var_rec_AcademicTermEnrollment.Computer_Tablet_Use_Consent_Form__c}),
+IF({!fx_SelectedDocTypeName}=&apos;Consent to Release Student Information&apos;, TEXT({!var_rec_AcademicTermEnrollment.Consent_to_Release_Student_Records__c}),
 IF({!fx_SelectedDocTypeName}=&apos;Ethnic Identification Form&apos;, TEXT({!var_rec_AcademicTermEnrollment.Ethnic_Identification_Form__c}),
 IF({!fx_SelectedDocTypeName}=&apos;FERPA Directory Info Notice&apos;, TEXT({!var_rec_AcademicTermEnrollment.FERPA_Directory_Info_Notice__c}),
 IF({!fx_SelectedDocTypeName}=&apos;Home Language Questionnaire&apos;, TEXT({!var_rec_AcademicTermEnrollment.Home_Language_Questionnaire__c}),
 IF({!fx_SelectedDocTypeName}=&apos;Housing Questionnaire&apos;, TEXT({!var_rec_AcademicTermEnrollment.Housing_Questionnaire__c}),
 IF({!fx_SelectedDocTypeName}=&apos;IEP Form&apos;, TEXT({!var_rec_AcademicTermEnrollment.Uploaded_IEP__c}),
-IF({!fx_SelectedDocTypeName}=&apos;Laptop Tablet Agreement&apos;, TEXT({!var_rec_AcademicTermEnrollment.Laptop_Tablet_Agreement__c}),
 IF({!fx_SelectedDocTypeName}=&apos;Media Photo Release&apos;, TEXT({!var_rec_AcademicTermEnrollment.Media_Photo_Release__c}),
 IF({!fx_SelectedDocTypeName}=&apos;Medical Authorization Form&apos;, TEXT({!var_rec_AcademicTermEnrollment.MAF_Upload__c}),
 IF({!fx_SelectedDocTypeName}=&apos;Overnight Trip Form&apos;, TEXT({!var_rec_AcademicTermEnrollment.Overnight_Trip_Form__c}),
@@ -279,7 +281,7 @@ IF({!fx_SelectedDocTypeName}=&apos;Proof of NYS Residency 1&apos;, TEXT({!var_re
 IF({!fx_SelectedDocTypeName}=&apos;Proof of NYS Residency 2&apos;, TEXT({!var_rec_AcademicTermEnrollment.Proof_of_NYS_Residency_2__c}),
 IF({!fx_SelectedDocTypeName}=&apos;Proof of NYS Residency 3&apos;, TEXT({!var_rec_AcademicTermEnrollment.Proof_of_NYS_Residency_3__c}),
 IF({!fx_SelectedDocTypeName}=&apos;Student Info Contact Form&apos;, TEXT({!var_rec_AcademicTermEnrollment.Student_Info_Contact_Form__c}),
-IF({!fx_SelectedDocTypeName}=&apos;TELA Fee Form&apos;, TEXT({!var_rec_AcademicTermEnrollment.TELA_Fee_Verification__c}),&apos;&apos;)))))))))))))))))))))</expression>
+IF({!fx_SelectedDocTypeName}=&apos;TELA Fee Form&apos;, TEXT({!var_rec_AcademicTermEnrollment.TELA_Fee_Verification__c}),&apos;&apos;))))))))))))))))))))</expression>
     </formulas>
     <formulas>
         <name>fx_SelectedDocTypeName</name>
@@ -797,30 +799,6 @@ IF({!fx_SelectedDocTypeName}=&apos;TELA Fee Form&apos;, TEXT({!var_rec_AcademicT
                     <fieldType>ObjectProvided</fieldType>
                     <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
                     <isRequired>false</isRequired>
-                    <objectFieldReference>var_rec_AcademicTermEnrollment.Laptop_Tablet_Agreement__c</objectFieldReference>
-                    <styleProperties>
-                        <verticalAlignment>
-                            <stringValue>top</stringValue>
-                        </verticalAlignment>
-                        <width>
-                            <stringValue>12</stringValue>
-                        </width>
-                    </styleProperties>
-                    <visibilityRule>
-                        <conditionLogic>and</conditionLogic>
-                        <conditions>
-                            <leftValueReference>fx_SelectedDocTypeName</leftValueReference>
-                            <operator>EqualTo</operator>
-                            <rightValue>
-                                <stringValue>Laptop Tablet Agreement</stringValue>
-                            </rightValue>
-                        </conditions>
-                    </visibilityRule>
-                </fields>
-                <fields>
-                    <fieldType>ObjectProvided</fieldType>
-                    <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-                    <isRequired>false</isRequired>
                     <objectFieldReference>var_rec_AcademicTermEnrollment.Media_Photo_Release__c</objectFieldReference>
                     <styleProperties>
                         <verticalAlignment>
@@ -1235,7 +1213,7 @@ IF({!fx_SelectedDocTypeName}=&apos;TELA Fee Form&apos;, TEXT({!var_rec_AcademicT
                     <fieldType>ObjectProvided</fieldType>
                     <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
                     <isRequired>false</isRequired>
-                    <objectFieldReference>var_rec_AcademicTermEnrollment.DEPRECATED_Race_Answers__c</objectFieldReference>
+                    <objectFieldReference>var_rec_AcademicTermEnrollment.Race_Answers__c</objectFieldReference>
                     <styleProperties>
                         <verticalAlignment>
                             <stringValue>top</stringValue>

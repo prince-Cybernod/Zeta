@@ -1,0 +1,240 @@
+/*
+ * Every design token lives here — no hex values, font sizes or spacing appear
+ * below it, so a palette or type change is a single edit to this block.
+ *
+ * Fonts are self-hosted via the zetaEventFonts static resource (loaded in
+ * eventPageHeader.js) so Experience Cloud CSP never has to allow an external
+ * font host.
+ */
+:host {
+  --color-ink: #252340;
+  --color-white: #fff;
+  --color-hero-bg: #3d3a66;
+  --color-hero-eyebrow: #9edfff;
+  --color-hero-subtext: #d6d9f0;
+  --color-hero-dot: rgb(255 255 255 / 45%);
+  --color-hero-dot-active: var(--color-white);
+  --color-hero-toggle-text: var(--color-white);
+  --font-size-hero-eyebrow: 12px;
+  --font-size-hero-title: 52px;
+  --font-size-hero-title-md: 42px;
+  --font-size-hero-title-sm: 32px;
+  --font-size-hero-subtext: 16px;
+  --font-size-toggle: 13px;
+  --radius-md: 6px;
+  --radius-circle: 50%;
+  --ratio-hero-photo: 7 / 5;
+  --size-hero-photo: 420px;
+  --size-hero-dot: 8px;
+  --size-tap-target: 24px;
+  --focus-outline-width: 2px;
+  --focus-outline-offset: 2px;
+  --space-8: 8px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-56: 56px;
+  --space-64: 64px;
+  --font-body:
+    'Inter', -apple-system, blinkmacsystemfont, 'Segoe UI', sans-serif;
+  --font-display: 'Sentinel SSm', georgia, 'Times New Roman', serif;
+
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-family: var(--font-body);
+  color: var(--color-ink);
+}
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-48);
+  overflow: hidden;
+  background-color: var(--color-hero-bg);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  padding: var(--space-56) var(--space-48) var(--space-64) var(--space-48);
+}
+
+.hero-content {
+  position: relative;
+}
+
+.hero-eyebrow {
+  margin: 0 0 var(--space-14);
+  font-size: var(--font-size-hero-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-hero-eyebrow);
+}
+
+.hero-title {
+  margin: 0 0 var(--space-18);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--font-size-hero-title);
+  line-height: 1.08;
+  color: var(--color-white);
+}
+
+.hero-subtext {
+  margin: 0;
+  font-size: var(--font-size-hero-subtext);
+  color: var(--color-hero-subtext);
+}
+
+.hero-title--loading {
+  visibility: hidden;
+}
+
+.hero--photos .hero-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.hero-photo {
+  flex: 0 0 var(--size-hero-photo);
+  width: var(--size-hero-photo);
+  min-width: 0;
+}
+
+.hero-photo-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ratio-hero-photo);
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.hero-rotator {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ratio-hero-photo);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.hero-rotator-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.hero-rotator-image--active {
+  opacity: 1;
+}
+
+.hero-rotator-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  margin-top: var(--space-14);
+}
+
+.hero-rotator-dots {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.hero-rotator-dot {
+  position: relative;
+  width: var(--size-tap-target);
+  height: var(--size-tap-target);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-circle);
+  background: none;
+  cursor: pointer;
+}
+
+/* The visible dot is smaller than the button so the tap target still meets
+   WCAG 2.5.8 without the dot itself looking oversized. */
+.hero-rotator-dot::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--size-hero-dot);
+  height: var(--size-hero-dot);
+  border-radius: var(--radius-circle);
+  background: var(--color-hero-dot);
+  transform: translate(-50%, -50%);
+}
+
+.hero-rotator-dot--active::before {
+  background: var(--color-hero-dot-active);
+}
+
+.hero-rotator-toggle {
+  font: inherit;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: var(--font-size-toggle);
+  font-weight: 600;
+  color: var(--color-hero-toggle-text);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.hero-rotator-dot:focus-visible,
+.hero-rotator-toggle:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-white);
+  outline-offset: var(--focus-outline-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rotator-image {
+    transition: none;
+  }
+}
+
+@media (width <= 1024px) {
+  .hero--photos {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-32);
+  }
+
+  .hero--photos .hero-photo {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: var(--size-hero-photo);
+  }
+}
+
+@media (width <= 768px) {
+  .hero {
+    padding: var(--space-32) var(--space-28) var(--space-48);
+  }
+
+  .hero-title {
+    font-size: var(--font-size-hero-title-md);
+  }
+}
+
+@media (width <= 480px) {
+  .hero {
+    padding: var(--space-32) var(--space-16) var(--space-48);
+  }
+
+  .hero-title {
+    font-size: var(--font-size-hero-title-sm);
+  }
+}

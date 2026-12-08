@@ -217,6 +217,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>AcademicTerm.Term_Short_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>AcademicTermEnrollment.ATS_Administrator__c</field>
         <readable>true</readable>
@@ -458,11 +463,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>AcademicTermEnrollment.DEPRECATED_Race_Answers__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>AcademicTermEnrollment.Date_moved_to_ATS_Phase__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -494,6 +494,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>AcademicTermEnrollment.Does_this_child_s_OSIS_have_an_IEP_on_SE__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>AcademicTermEnrollment.Does_your_child_have_an_IEP__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -612,6 +617,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>AcademicTermEnrollment.External_Term_Enrollment_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>AcademicTermEnrollment.FERPA_Directory_Info_Notice__c</field>
         <readable>true</readable>
@@ -703,6 +713,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>AcademicTermEnrollment.IEP_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>AcademicTermEnrollment.Immunization_Records__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -773,11 +788,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>AcademicTermEnrollment.Laptop_Tablet_Agreement__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>AcademicTermEnrollment.Last_Active_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -789,6 +799,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>AcademicTermEnrollment.Learning_Program__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>AcademicTermEnrollment.Legacy_ATS_Administrator__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>AcademicTermEnrollment.Legacy_Assessment_Approver__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -998,6 +1018,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>AcademicTermEnrollment.Race_Answers__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>AcademicTermEnrollment.Race_Codes_On_ATS__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1007,7 +1032,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>AcademicTermEnrollment.Registration_Deadline__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1018,7 +1043,17 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>AcademicTermEnrollment.Rescinded_Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>AcademicTermEnrollment.Retell__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>AcademicTermEnrollment.Revisions_Made__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1078,6 +1113,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>AcademicTermEnrollment.Student_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>AcademicTermEnrollment.Student_able_to_complete_Assessment__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1089,11 +1129,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>AcademicTermEnrollment.TELA_Fee_Assistance_Requested__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>AcademicTermEnrollment.TELA_Fee_Form__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1193,6 +1228,16 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>AcademicTermEnrollment.dep_Registration_Deadline__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>AcademicTermEnrollment.fxRegistration_Deadline__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>AcademicTermEnrollment.fxStudent_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1212,16 +1257,6 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
-        <field>Contact.Applicant_Lifecycle_Status__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Contact.Application_Count__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
         <editable>true</editable>
         <field>Contact.Language_Preference__c</field>
         <readable>true</readable>
@@ -1233,7 +1268,12 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Contact.Record_Type_Name__c</field>
+        <field>Contact.SchoolRunner_Student_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Contact.Student_OSIS_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1242,7 +1282,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>IndividualApplication.AcademicTerm</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1262,12 +1302,12 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>IndividualApplication.ApplicantEmail</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>IndividualApplication.ApplicantPhone</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1298,11 +1338,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>IndividualApplication.Current_Priority_Group__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>IndividualApplication.Current_School_Offer__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1312,12 +1347,12 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>IndividualApplication.DecisionReleaseDate</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>IndividualApplication.DueDate</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1407,7 +1442,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>IndividualApplication.LearningProgram</field>
         <readable>true</readable>
     </fieldPermissions>

@@ -162,7 +162,7 @@ private class LotteryEligibilityComparatorTest {
   }
 
   @IsTest
-  private static void compare_bothLotteryNumbersNull_usesCreatedDateTieBreaker() {
+  private static void compare_bothLotteryNumbersAndSubmittedDatesNull_usesCreatedDateTieBreaker() {
     Datetime earlier = Datetime.newInstance(2025, 1, 1, 10, 0, 0);
     Datetime later = Datetime.newInstance(2025, 1, 1, 12, 0, 0);
 
@@ -208,6 +208,120 @@ private class LotteryEligibilityComparatorTest {
     );
   }
 
+  @IsTest
+  private static void compare_bothLotteryNumbersNull_sortsBySubmittedDate() {
+    Datetime oldest = Datetime.newInstance(2025, 1, 1, 10, 0, 0);
+    Datetime middle = Datetime.newInstance(2025, 1, 1, 11, 0, 0);
+    Datetime newest = Datetime.newInstance(2025, 1, 1, 12, 0, 0);
+
+    List<AcademicInterest> records = new List<AcademicInterest>{
+      createPostLotteryRecord(1, 1, oldest, middle, oldest),
+      createPostLotteryRecord(1, 1, middle, newest, middle),
+      createPostLotteryRecord(1, 1, newest, oldest, newest)
+    };
+
+    List<AcademicInterest> result = sortRecords(records);
+
+    Assert.areEqual(oldest, result[0].Application_Submitted_Date__c, 'First should be oldest');
+    Assert.areEqual(middle, result[1].Application_Submitted_Date__c, 'Second should be middle');
+    Assert.areEqual(newest, result[2].Application_Submitted_Date__c, 'Third should be newest');
+  }
+
+  @IsTest
+  private static void compare_createdLaterSubmittedEarlier_ranksAhead() {
+    Datetime earlier = Datetime.newInstance(2025, 1, 1, 10, 0, 0);
+    Datetime later = Datetime.newInstance(2025, 1, 1, 12, 0, 0);
+
+    List<AcademicInterest> records = new List<AcademicInterest>{
+      createPostLotteryRecord(1, 1, earlier, later, earlier),
+      createPostLotteryRecord(1, 1, later, earlier, later)
+    };
+
+    List<AcademicInterest> result = sortRecords(records);
+
+    Assert.areEqual(
+      earlier,
+      result[0].Application_Submitted_Date__c,
+      'Earlier submitted date should rank first even though the record was created later'
+    );
+    Assert.areEqual(later, result[0].CreatedDate, 'Later created record should rank first');
+  }
+
+  @IsTest
+  private static void compare_nullKeyInOriginalGroup_ranksAheadOfBumpedNullKey() {
+    Datetime earlier = Datetime.newInstance(2025, 1, 1, 10, 0, 0);
+    Datetime later = Datetime.newInstance(2025, 1, 1, 12, 0, 0);
+
+    List<AcademicInterest> records = new List<AcademicInterest>{
+      createPostLotteryRecord(2, 3, earlier, earlier, earlier),
+      createPostLotteryRecord(2, 2, later, later, later)
+    };
+
+    List<AcademicInterest> result = sortRecords(records);
+
+    Assert.areEqual(
+      2,
+      result[0].Original_Priority_Group__c,
+      'Applicant still in original group should rank first'
+    );
+    Assert.areEqual(
+      3,
+      result[1].Original_Priority_Group__c,
+      'Applicant bumped from another group should rank after'
+    );
+  }
+
+  @IsTest
+  private static void compare_bumpedNullKeys_sortByPriorityChangeDate() {
+    Datetime oldest = Datetime.newInstance(2025, 1, 1, 10, 0, 0);
+    Datetime middle = Datetime.newInstance(2025, 1, 1, 11, 0, 0);
+    Datetime newest = Datetime.newInstance(2025, 1, 1, 12, 0, 0);
+
+    List<AcademicInterest> records = new List<AcademicInterest>{
+      createPostLotteryRecord(1, 2, newest, oldest, oldest),
+      createPostLotteryRecord(1, 2, oldest, newest, newest),
+      createPostLotteryRecord(1, 3, middle, middle, middle)
+    };
+
+    List<AcademicInterest> result = sortRecords(records);
+
+    Assert.areEqual(oldest, result[0].Date_of_Current_Priority_Change__c);
+    Assert.areEqual(middle, result[1].Date_of_Current_Priority_Change__c);
+    Assert.areEqual(newest, result[2].Date_of_Current_Priority_Change__c);
+  }
+
+  @IsTest
+  private static void compare_lotteryParticipant_ranksAheadOfNewEligible() {
+    Datetime earlier = Datetime.newInstance(2025, 1, 1, 10, 0, 0);
+    Datetime later = Datetime.newInstance(2025, 1, 1, 12, 0, 0);
+
+    AcademicInterest lotteryParticipant = createRecordWithCreatedDate(1, null, 500, later);
+    AcademicInterest newEligible = createPostLotteryRecord(1, 1, earlier, earlier, earlier);
+
+    List<AcademicInterest> result = sortRecords(
+      new List<AcademicInterest>{ newEligible, lotteryParticipant }
+    );
+
+    Assert.areEqual(lotteryParticipant, result[0]);
+    Assert.areEqual(newEligible, result[1], 'New Eligible should rank behind lottery participants');
+  }
+
+  @IsTest
+  private static void compare_nullSubmittedDate_sortsLast() {
+    Datetime earlier = Datetime.newInstance(2025, 1, 1, 10, 0, 0);
+    Datetime later = Datetime.newInstance(2025, 1, 1, 12, 0, 0);
+
+    List<AcademicInterest> records = new List<AcademicInterest>{
+      createPostLotteryRecord(1, 1, earlier, null, earlier),
+      createPostLotteryRecord(1, 1, later, later, later)
+    };
+
+    List<AcademicInterest> result = sortRecords(records);
+
+    Assert.areEqual(later, result[0].Application_Submitted_Date__c);
+    Assert.isNull(result[1].Application_Submitted_Date__c, 'Blank submitted date should be last');
+  }
+
   // ============================================================
   // Helper methods
   // ============================================================
@@ -251,5 +365,26 @@ private class LotteryEligibilityComparatorTest {
       );
     }
     return ai;
+  }
+
+  private static AcademicInterest createPostLotteryRecord(
+    Decimal currentGroup,
+    Decimal originalGroup,
+    Datetime priorityChangeDate,
+    Datetime submittedDate,
+    Datetime createdDate
+  ) {
+    AcademicInterest ai = new AcademicInterest(
+      Current_Priority_Group__c = currentGroup,
+      Original_Priority_Group__c = originalGroup,
+      Date_of_Current_Priority_Change__c = priorityChangeDate
+    );
+    return (AcademicInterest) ReadOnlySObject.create(
+      ai,
+      new Map<String, Object>{
+        'Application_Submitted_Date__c' => submittedDate,
+        'CreatedDate' => createdDate
+      }
+    );
   }
 }

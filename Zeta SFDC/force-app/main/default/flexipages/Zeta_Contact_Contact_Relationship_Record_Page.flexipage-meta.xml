@@ -31,6 +31,10 @@
                     <value>false</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
+                    <name>hideSlackAction</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
                     <name>numVisibleActions</name>
                     <value>5</value>
                 </componentInstanceProperties>
@@ -82,6 +86,16 @@
                 <identifier>RecordRelatedInverseRecordIdField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.External_Relationship_Id__c</fieldItem>
+                <identifier>RecordExternal_Relationship_Id_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-ee5fc6d9-6400-4288-9959-08f8a6be47e1</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -124,6 +138,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.IsActive</fieldItem>
                 <identifier>RecordIsActiveField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LastModifiedById</fieldItem>
+                <identifier>RecordLastModifiedByIdField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-c6170476-d592-434b-8371-bfc8e9a53a58</name>

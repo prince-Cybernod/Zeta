@@ -5,6 +5,124 @@
     <compactLayoutAssignment>Zeta_Compact_Layout</compactLayoutAssignment>
     <label>Event</label>
     <picklistValues>
+        <picklist>Audience__c</picklist>
+        <values>
+            <fullName>Current Families</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Prospective Families</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Borough__c</picklist>
+        <values>
+            <fullName>Bronx</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Manhattan</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Queens</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Event_Image_Focus__c</picklist>
+        <values>
+            <fullName>Bottom</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Center</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Top</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Grade_Band__c</picklist>
+        <values>
+            <fullName>Elementary School</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>High School</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Middle School</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Grade__c</picklist>
+        <values>
+            <fullName>1</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>10</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>3</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>4</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>5</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>6</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>7</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>8</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>9</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>K</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>PK</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Is_This_Event_Held_at_a_Zeta_School__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Status</picklist>
         <values>
             <fullName>Not Yet Online</fullName>
@@ -104,12 +222,67 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>School Open House</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>School Tours</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Webinar</fullName>
-            <default>true</default>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Zeta_School__c</picklist>
+        <values>
+            <fullName>Zeta Bronx Middle School</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Zeta Bronx Mount Eden Middle School</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Zeta Bronx Tremont Park Elementary School</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Zeta Bronx Tremont Park Middle School</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Zeta High School</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Zeta Inwood Elementary School</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Zeta Manhattan Middle School</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Zeta Mount Eden Early Childhood %2F Elementary School</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Zeta Queens Elmhurst Elementary School</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Zeta Queens Flushing Elementary School</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Zeta Queens Jamaica Elementary School</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Zeta South Bronx Elementary School</fullName>
+            <default>false</default>
         </values>
     </picklistValues>
 </RecordType>

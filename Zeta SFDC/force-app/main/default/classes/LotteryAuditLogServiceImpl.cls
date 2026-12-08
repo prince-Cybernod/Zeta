@@ -13,15 +13,22 @@
  * - Publishing runs
  */
 public with sharing class LotteryAuditLogServiceImpl implements LotteryAuditLogService {
+  private static final Integer STALE_REFILL_MINUTES = 30;
+
   private final DatabaseRepo databaseRepo;
+  private final DynamicSiblingPriorityService siblingPriorityService;
 
   public LotteryAuditLogServiceImpl() {
-    this(new SystemModeDatabaseRepo());
+    this(new SystemModeDatabaseRepo(), new DynamicSiblingPriorityServiceImpl());
   }
 
   @TestVisible
-  private LotteryAuditLogServiceImpl(DatabaseRepo databaseRepo) {
+  private LotteryAuditLogServiceImpl(
+    DatabaseRepo databaseRepo,
+    DynamicSiblingPriorityService siblingPriorityService
+  ) {
     this.databaseRepo = databaseRepo;
+    this.siblingPriorityService = siblingPriorityService;
   }
 
   public Id createLotteryRunLog(Id applicationTimelineId) {
@@ -114,17 +121,73 @@ public with sharing class LotteryAuditLogServiceImpl implements LotteryAuditLogS
         '.'
     );
 
+    assertNoRefillBlockingPublish(runLogId);
+
     Datetime publishTime = Datetime.now();
-    Date expirationDate = Date.today().addDays(LotteryConstants.OFFER_EXPIRATION_DAYS);
 
     Lottery_Run_Log__c runLog = runLogs[0];
     runLog.Status__c = LotteryConstants.LOTTERY_RUN_STATUS_PUBLISHED;
     runLog.Lottery_Publish_Date__c = publishTime;
     databaseRepo.updateSObjects(runLogs);
 
-    System.enqueueJob(
-      new LotteryPublishStampOffersQueueable(runLogId, publishTime, expirationDate)
+    System.enqueueJob(new LotteryPublishStampOffersQueueable(runLogId, publishTime));
+  }
+
+  /**
+   * Refuses to publish while a waitlist refill is still running on one of the run's capacities,
+   * or when one failed or stalled and so cannot be trusted to have settled.
+   */
+  private void assertNoRefillBlockingPublish(Id runLogId) {
+    String query =
+      'SELECT Id, Name, Last_Recalculation_Status__c, Last_Recalculation_Date__c ' +
+      'FROM Lottery_Capacity__c WHERE Lottery_Run_Log__c = :runLogId';
+    List<Lottery_Capacity__c> capacities = (List<Lottery_Capacity__c>) databaseRepo.queryWithBinds(
+      query,
+      new Map<String, Object>{ 'runLogId' => runLogId }
     );
+
+    Datetime staleBefore = Datetime.now().addMinutes(-STALE_REFILL_MINUTES);
+    List<String> running = new List<String>();
+    List<String> needsRerun = new List<String>();
+    for (Lottery_Capacity__c capacity : capacities) {
+      String status = capacity.Last_Recalculation_Status__c;
+      if (status == LotteryConstants.RECALCULATION_STATUS_FAILED) {
+        needsRerun.add(capacity.Name);
+      } else if (
+        status == LotteryConstants.RECALCULATION_STATUS_QUEUED ||
+        status == LotteryConstants.RECALCULATION_STATUS_PROCESSING
+      ) {
+        if (
+          capacity.Last_Recalculation_Date__c != null &&
+          capacity.Last_Recalculation_Date__c < staleBefore
+        ) {
+          needsRerun.add(capacity.Name);
+        } else {
+          running.add(capacity.Name);
+        }
+      }
+    }
+
+    List<String> problems = new List<String>();
+    if (!running.isEmpty()) {
+      problems.add(
+        'The waitlist refill is still running for ' +
+          String.join(running, ', ') +
+          '. Try Publish again shortly.'
+      );
+    }
+    if (!needsRerun.isEmpty()) {
+      problems.add(
+        'The waitlist refill failed or stalled for ' +
+          String.join(needsRerun, ', ') +
+          '. Re-run the waitlist pull for ' +
+          (needsRerun.size() == 1 ? 'that grade' : 'those grades') +
+          ' before publishing.'
+      );
+    }
+    if (!problems.isEmpty()) {
+      throw new RunLotteryException('Cannot publish yet. ' + String.join(problems, ' '));
+    }
   }
 
   public LotteryRollbackResult rollbackLotteryRun(Id runLogId) {
@@ -291,6 +354,24 @@ public with sharing class LotteryAuditLogServiceImpl implements LotteryAuditLogS
       result.runResultsDeleted = runResults.size();
     }
 
+    // Clear the staff priority flag, run and order before the run log is deleted.
+    // A SetNull on delete (Staff_Priority_Removed_Run__c) fires no trigger, so the
+    // clear has to be explicit here.
+    String staffPriorityQuery = 'SELECT Id FROM AcademicInterest WHERE Staff_Priority_Removed_Run__c = :runLogId';
+    List<AcademicInterest> staffPriorityRemovals = (List<AcademicInterest>) databaseRepo.queryWithBinds(
+      staffPriorityQuery,
+      new Map<String, Object>{ 'runLogId' => runLogId }
+    );
+    if (!staffPriorityRemovals.isEmpty()) {
+      for (AcademicInterest academicInterest : staffPriorityRemovals) {
+        academicInterest.Staff_Priority_Removed__c = false;
+        academicInterest.Staff_Priority_Removed_Run__c = null;
+        academicInterest.Staff_Priority_Removal_Order__c = null;
+      }
+      databaseRepo.updateSObjects(staffPriorityRemovals);
+      result.staffPriorityRestored = staffPriorityRemovals.size();
+    }
+
     // Delete run log
     databaseRepo.deleteSObjects(runLogs);
 
@@ -326,6 +407,7 @@ public with sharing class LotteryAuditLogServiceImpl implements LotteryAuditLogS
       return result;
     }
 
+    Savepoint beforeReset;
     try {
       Set<String> statusesToReset = new Set<String>{
         LotteryConstants.STATUS_PRE_OFFER,
@@ -335,7 +417,8 @@ public with sharing class LotteryAuditLogServiceImpl implements LotteryAuditLogS
 
       // Build query with keyset pagination
       String query =
-        'SELECT Id, Status, Randomized_Sort_Key__c, Waitlist_Position__c, Original_Priority_Group__c ' +
+        'SELECT Id, Status, IndividualApplicationId, Randomized_Sort_Key__c, Waitlist_Position__c, ' +
+        'Original_Priority_Group__c ' +
         'FROM AcademicInterest ' +
         'WHERE Lottery_Capacity__c IN :capacityIds ' +
         'AND Status IN :statusesToReset';
@@ -365,11 +448,25 @@ public with sharing class LotteryAuditLogServiceImpl implements LotteryAuditLogS
       }
 
       // Reset the records
+      Set<Id> offerResetApplicationIds = new Set<Id>();
       for (AcademicInterest ai : academicInterests) {
+        Boolean heldOffer =
+          ai.Status == LotteryConstants.STATUS_PRE_OFFER ||
+          ai.Status == LotteryConstants.STATUS_RESCINDED_OPTIMIZATION;
+        if (heldOffer && ai.IndividualApplicationId != null) {
+          offerResetApplicationIds.add(ai.IndividualApplicationId);
+        }
         ai.Status = LotteryConstants.STATUS_ELIGIBLE;
         ai.Randomized_Sort_Key__c = null;
         ai.Waitlist_Position__c = null;
         ai.Original_Priority_Group__c = null;
+        // A downgrade in an earlier batch stamps this on a row it recalculates before the row is reset.
+        ai.Date_of_Current_Priority_Change__c = null;
+      }
+
+      // A batch's reset and its sibling downgrade land together or not at all.
+      if (!offerResetApplicationIds.isEmpty()) {
+        beforeReset = databaseRepo.setSavepoint();
       }
 
       if (!academicInterests.isEmpty()) {
@@ -384,7 +481,15 @@ public with sharing class LotteryAuditLogServiceImpl implements LotteryAuditLogS
         result.resetCount = academicInterests.size();
         result.lastRecordId = academicInterests[academicInterests.size() - 1].Id;
       }
+
+      // Undoes the sibling upgrades the run made, so a rerun starts from the original groups.
+      if (!offerResetApplicationIds.isEmpty()) {
+        siblingPriorityService.handleDowngrade(offerResetApplicationIds);
+      }
     } catch (Exception e) {
+      if (beforeReset != null) {
+        databaseRepo.rollback(beforeReset);
+      }
       result.isSuccess = false;
       result.errorMessage = e.getMessage();
     }

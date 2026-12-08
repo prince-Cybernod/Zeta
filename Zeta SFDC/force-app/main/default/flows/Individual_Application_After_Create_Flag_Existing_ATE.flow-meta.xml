@@ -98,6 +98,7 @@ On create of an Individual Application, checks whether the student already has a
         <connector>
             <targetReference>Get_ATE</targetReference>
         </connector>
+        <filterFormula>NOT({!$Permission.Bypass_Validation})</filterFormula>
         <object>IndividualApplication</object>
         <recordTriggerType>Create</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>

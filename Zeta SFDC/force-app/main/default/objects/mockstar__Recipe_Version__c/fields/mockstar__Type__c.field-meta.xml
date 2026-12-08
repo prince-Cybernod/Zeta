@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>mockstar__Type__c</fullName>
+    <deprecated>false</deprecated>
+    <description>Type of the Recipe.</description>
+    <label>Type</label>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>csvFile</fullName>
+                <default>false</default>
+                <label>CSV File</label>
+            </value>
+            <value>
+                <fullName>dataGeneration</fullName>
+                <default>false</default>
+                <label>Data Generation</label>
+            </value>
+            <value>
+                <fullName>bulkDML</fullName>
+                <default>false</default>
+                <label>Bulk Data Actions</label>
+            </value>
+            <value>
+                <fullName>dataAggregation</fullName>
+                <default>false</default>
+                <label>Data Aggregation</label>
+            </value>
+            <value>
+                <fullName>subrecipe</fullName>
+                <default>false</default>
+                <label>Subrecipe</label>
+            </value>
+            <value>
+                <fullName>json</fullName>
+                <default>false</default>
+                <label>JSON</label>
+            </value>
+            <value>
+                <fullName>excel</fullName>
+                <default>false</default>
+                <label>Excel</label>
+            </value>
+            <value>
+                <fullName>ndjson</fullName>
+                <default>false</default>
+                <label>NDJSON</label>
+            </value>
+            <value>
+                <fullName>unknown</fullName>
+                <default>false</default>
+                <label>Unknown</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

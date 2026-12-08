@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>mockstar__Stack_Trace__c</fullName>
+    <deprecated>false</deprecated>
+    <description>Normally a stack trace is stored in Log__c in context. In case of an uncatcheable exception or a bug, it can happen 
+        that this is not possible. In these cases, and only in these cases, the stack trace will be stored in this field
+        for troubleshooting purposes.</description>
+    <label>Stack Trace</label>
+    <length>32768</length>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
+</CustomField>

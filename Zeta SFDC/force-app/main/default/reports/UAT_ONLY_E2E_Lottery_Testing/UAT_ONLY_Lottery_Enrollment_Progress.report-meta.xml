@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>FK_NAME</field>
+    </columns>
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>FK_std5</field>
+    </columns>
+    <columns>
+        <field>FK_$AcademicTermEnrollment.Learning_Program__c</field>
+    </columns>
+    <columns>
+        <field>FK_$AcademicTermEnrollment.School_Application__c</field>
+    </columns>
+    <columns>
+        <field>FK_$AcademicTermEnrollment.dep_Registration_Deadline__c</field>
+    </columns>
+    <columns>
+        <field>ActionPlan__c.Task_Status_Formula__c</field>
+    </columns>
+    <columns>
+        <field>ActionPlan__c.Completed__c</field>
+    </columns>
+    <columns>
+        <field>ActionPlan__c.Total__c</field>
+    </columns>
+    <description>Zeta full sandbox E2E lottery testing only. Do not deploy to production. Filtered to staged test records.</description>
+    <filter>
+        <criteriaItems>
+            <column>FK_$AcademicTermEnrollment.Learning_Program__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>contains</operator>
+            <value>[LOTTERY-E2E-TEST]</value>
+        </criteriaItems>
+        <language>en_US</language>
+    </filter>
+    <format>Tabular</format>
+    <name>UAT ONLY - Lottery Enrollment Progress</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CustomEntity$ActionPlan__c@ActionPlan__c.Academic_Term_Enrollment__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>false</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>CUST_CREATED_DATE</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>

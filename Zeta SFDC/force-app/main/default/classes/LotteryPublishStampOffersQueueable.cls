@@ -5,7 +5,6 @@
  * For each student with a Pre-Offer:
  * - Current_School_Offer__c: Highest-ranked school offer (lowest School_Rank__c)
  * - Date_of_First_Offer__c: Only if not already set (preserves original offer date)
- * - Offer_Expiration_Date__c: Configured days from publish
  *
  * After stamping, chains to {@link LotteryPublishTransitionQueueable} to transition
  * Pre-Offer AcademicInterests to Seat Offered.
@@ -13,30 +12,23 @@
 public with sharing class LotteryPublishStampOffersQueueable implements Queueable {
   private final Id runLogId;
   private final Datetime publishTime;
-  private final Date expirationDate;
   private final DatabaseRepo databaseRepo;
 
   @TestVisible
   private static Boolean chainToTransition = true;
 
-  public LotteryPublishStampOffersQueueable(
-    Id runLogId,
-    Datetime publishTime,
-    Date expirationDate
-  ) {
-    this(runLogId, publishTime, expirationDate, new SystemModeDatabaseRepo());
+  public LotteryPublishStampOffersQueueable(Id runLogId, Datetime publishTime) {
+    this(runLogId, publishTime, new SystemModeDatabaseRepo());
   }
 
   @TestVisible
   private LotteryPublishStampOffersQueueable(
     Id runLogId,
     Datetime publishTime,
-    Date expirationDate,
     DatabaseRepo databaseRepo
   ) {
     this.runLogId = runLogId;
     this.publishTime = publishTime;
-    this.expirationDate = expirationDate;
     this.databaseRepo = databaseRepo;
   }
 
@@ -92,7 +84,6 @@ public with sharing class LotteryPublishStampOffersQueueable implements Queueabl
 
     for (IndividualApplication app : applications) {
       app.Current_School_Offer__c = bestOfferByApplication.get(app.Id);
-      app.Offer_Expiration_Date__c = expirationDate;
       // Only stamp first offer date if not already set
       if (app.Date_of_First_Offer__c == null) {
         app.Date_of_First_Offer__c = publishTime;

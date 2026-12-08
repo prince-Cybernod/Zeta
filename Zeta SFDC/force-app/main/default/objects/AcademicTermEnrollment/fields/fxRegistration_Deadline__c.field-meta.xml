@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>fxRegistration_Deadline__c</fullName>
+    <description>Calculates the deadline by which the student must complete registration requirements.</description>
+    <formula>Registration_Deadline__c</formula>
+    <inlineHelpText>Automatically calculated registration deadline. If the Learning Program&apos;s MYP date has passed, the deadline is 15 business days after the offer date. Otherwise, offers made April 1–May 31 have a deadline of the last business day of the following month; all other offers have a deadline one month after the offer date, adjusted for weekends. Business days exclude weekends but not holidays.</inlineHelpText>
+    <label>Registration Deadline</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Date</type>
+</CustomField>

@@ -1,0 +1,336 @@
+/*
+ * Every design token lives here — no hex values, font sizes, radii, shadows
+ * or spacing appear below it, so a palette or type change is a single edit
+ * to this block. Unlike the card grid, this page is never nested inside
+ * c-event-catalog, so it cannot inherit that component's :host tokens — the
+ * values below are duplicated from eventCatalog.css on purpose, kept in
+ * sync by hand.
+ */
+:host {
+  --color-ink: #252340;
+  --color-brand: #4f497a;
+  --color-white: #fff;
+  --color-body: #4b5160;
+  --color-muted: #6b7280;
+  --color-ink-hover: #1e1c33;
+  --color-border-light: #e2e4ea;
+  --color-label: #6b7280;
+  --color-accent: #3fb6db;
+  --color-accent-hover: #068ed5;
+  --color-full-bg: #fbeaea;
+  --color-full-text: #c0392b;
+  --color-registered-bg: #eaf6ee;
+  --color-registered-text: #2e8b57;
+  --color-card-eyebrow: #0a6b8c;
+  --color-tile-tour-bg: #adf1fe;
+  --color-tile-webinar-bg: #ffebc4;
+  --color-tile-community-bg: #b2e8d0;
+  --color-error-bg: #fbeaea;
+  --color-error-text: #c0392b;
+  --font-body:
+    'Inter', -apple-system, blinkmacsystemfont, 'Segoe UI', sans-serif;
+  --font-heading:
+    'DM Sans', -apple-system, blinkmacsystemfont, 'Segoe UI', sans-serif;
+  --font-size-heading-lg: 30px;
+  --font-size-heading-md-sm: 22px;
+  --font-size-filter-control: 16px;
+  --font-size-filter-label: 10px;
+  --font-size-card-description: 16px;
+  --font-size-event-type-label: 10px;
+  --font-size-btn: 13px;
+  --radius-pill: 999px;
+  --radius-md: 6px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --size-spinner: 28px;
+  --ratio-detail-image: 16 / 9;
+  --size-detail-illustration-icon: 48px;
+  --border-width-spinner: 3px;
+  --color-focus-ring: var(--color-ink);
+  --focus-outline-width: 2px;
+  --focus-outline-offset: 2px;
+
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-family: var(--font-body);
+  color: var(--color-ink);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* LOADING / NOT FOUND */
+.state-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-64) var(--space-48);
+  text-align: center;
+  font-size: var(--font-size-card-description);
+  color: var(--color-muted);
+}
+
+.state-panel--not-found {
+  gap: var(--space-8);
+}
+
+.state-panel--error {
+  color: var(--color-error-text);
+  background: var(--color-error-bg);
+}
+
+.retry-button {
+  padding: var(--space-6) var(--space-14);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: var(--font-size-btn);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.spinner {
+  width: var(--size-spinner);
+  height: var(--size-spinner);
+  border: var(--border-width-spinner) solid var(--color-border-light);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: eventdetail-spin 0.8s linear infinite;
+}
+
+@keyframes eventdetail-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+/* EVENT DETAIL */
+.detail {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-48) var(--space-48) var(--space-64);
+  box-sizing: border-box;
+}
+
+.detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-bottom: var(--space-24);
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: var(--font-size-filter-control);
+  font-weight: 600;
+  color: var(--color-accent);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.detail-back:hover {
+  color: var(--color-accent-hover);
+}
+
+.detail-layout {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: var(--space-32);
+}
+
+.detail-layout--stacked {
+  grid-template-columns: 1fr;
+}
+
+.detail-image-wrap {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-20);
+}
+
+.detail-illustration {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ratio-detail-image);
+
+  --art-glyph-size: var(--size-detail-illustration-icon);
+  --art-color: var(--color-brand);
+  --art-tour-bg: var(--color-tile-tour-bg);
+  --art-webinar-bg: var(--color-tile-webinar-bg);
+  --art-community-bg: var(--color-tile-community-bg);
+}
+
+.detail-image {
+  width: 100%;
+  aspect-ratio: var(--ratio-detail-image);
+  object-fit: cover;
+  display: block;
+}
+
+.detail-illustration svg {
+  width: var(--size-detail-illustration-icon);
+  height: var(--size-detail-illustration-icon);
+}
+
+.event-type-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin-bottom: var(--space-8);
+}
+
+.event-type-icon {
+  flex-shrink: 0;
+  color: var(--color-card-eyebrow);
+}
+
+.event-type-label {
+  font-size: var(--font-size-event-type-label);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-card-eyebrow);
+}
+
+.detail-title {
+  margin: var(--space-16) 0 var(--space-16);
+  font-family: var(--font-heading);
+  font-weight: 580;
+  font-size: var(--font-size-heading-lg);
+  color: var(--color-ink);
+}
+
+.detail-description {
+  display: block;
+  margin: 0;
+  font-size: var(--font-size-card-description);
+  line-height: 1.5;
+  color: var(--color-body);
+}
+
+.detail-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.detail-info-block {
+  padding-bottom: var(--space-16);
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.detail-info-label {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-filter-label);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+
+.detail-info-value {
+  margin: 0;
+  font-size: var(--font-size-filter-control);
+  color: var(--color-ink);
+}
+
+.detail-address-link {
+  display: inline-block;
+  margin-bottom: var(--space-12);
+  font-size: var(--font-size-filter-control);
+  color: var(--color-accent);
+}
+
+.detail-address-link:hover {
+  color: var(--color-accent-hover);
+}
+
+.detail-register {
+  margin-top: var(--space-8);
+}
+
+.detail-message {
+  margin: 0;
+}
+
+.detail-message--sold-out {
+  margin-top: var(--space-12);
+  margin-bottom: var(--space-16);
+  font-size: var(--font-size-card-description);
+  color: var(--color-body);
+}
+
+.detail-message-link {
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.detail-message-link:hover {
+  color: var(--color-accent-hover);
+}
+
+@media (width <= 768px) {
+  .detail {
+    padding-left: var(--space-28);
+    padding-right: var(--space-28);
+  }
+
+  .detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* lightning-map's iframe has an intrinsic width wider than a phone column */
+  .detail-map-block {
+    overflow: hidden;
+  }
+}
+
+@media (width <= 480px) {
+  .detail {
+    padding-left: var(--space-16);
+    padding-right: var(--space-16);
+  }
+
+  .detail-title {
+    font-size: var(--font-size-heading-md-sm);
+  }
+}

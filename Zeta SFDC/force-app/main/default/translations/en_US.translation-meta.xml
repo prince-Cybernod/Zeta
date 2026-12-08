@@ -1,14 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Translations xmlns="http://soap.sforce.com/2006/04/metadata">
     <customApplications>
-        <label><!-- Action Plans --></label>
-        <name>Action_Plans</name>
-    </customApplications>
-    <customApplications>
-        <label><!-- Action Plans --></label>
-        <name>Action_Plans_Lightning</name>
-    </customApplications>
-    <customApplications>
         <label><!-- Application Submission --></label>
         <name>Application_Submission</name>
     </customApplications>
@@ -21,44 +13,12 @@
         <name>Learning_Home</name>
     </customApplications>
     <customApplications>
-        <label><!-- Nebula Logger --></label>
-        <name>LoggerConsole</name>
-    </customApplications>
-    <customApplications>
-        <label><!-- MogliSMS --></label>
-        <name>Mogli_SMS__MogliSMS</name>
-    </customApplications>
-    <customApplications>
-        <label><!-- MogliSMS Lightning --></label>
-        <name>Mogli_SMS__Mogli_SMS_Lightning</name>
-    </customApplications>
-    <customApplications>
-        <label><!-- Lightning --></label>
-        <name>Mogli_SMS__Sales</name>
-    </customApplications>
-    <customApplications>
         <label><!-- Outreach &amp; Enrollment --></label>
         <name>Outreach_Enrollment</name>
     </customApplications>
     <customApplications>
         <label><!-- ReEnrollment --></label>
         <name>ReEnrollment</name>
-    </customApplications>
-    <customApplications>
-        <label><!-- Zoom Admin for Lightning --></label>
-        <name>ZVC__Zoom_Admin_for_Lightning</name>
-    </customApplications>
-    <customApplications>
-        <label><!-- OmniStudio --></label>
-        <name>omnistudio__Vlocity_Digital_Studio</name>
-    </customApplications>
-    <customApplications>
-        <label><!-- FormAssembly Classic --></label>
-        <name>tfa__FormAssembly</name>
-    </customApplications>
-    <customApplications>
-        <label><!-- FormAssembly Lightning --></label>
-        <name>tfa__FormAssembly_Lightning</name>
     </customApplications>
     <customLabels>
         <label><!-- Button Complete Form --></label>
@@ -391,6 +351,14 @@
     <customLabels>
         <label><!-- Button label to add an attending sibling not in the detected list --></label>
         <name>AppUI_AddAttendingSiblingNotListed</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Add Schools button on a submitted application (SFR-216) --></label>
+        <name>AppUI_AddSchools</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Shown when every school for the grade is already on the application (SFR-216) --></label>
+        <name>AppUI_AddSchoolsNone</name>
     </customLabels>
     <customLabels>
         <label><!-- Add a sibling button (shared, simplified label) --></label>
@@ -845,6 +813,10 @@
         <name>AppUI_NoSchoolsSelected</name>
     </customLabels>
     <customLabels>
+        <label><!-- Error when accepting an offer after its deadline --></label>
+        <name>AppUI_OfferExpired</name>
+    </customLabels>
+    <customLabels>
         <label><!-- One school selected summary --></label>
         <name>AppUI_OneSchoolSelected</name>
     </customLabels>
@@ -1165,12 +1137,208 @@
         <name>Default_App_Timeline</name>
     </customLabels>
     <customLabels>
+        <label><!-- Event detail sidebar heading above the map --></label>
+        <name>Events_AddressHeading</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Default &quot;all&quot; option text for the borough filter --></label>
+        <name>Events_AllBoroughsFilter</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Catalog date filter button text when no date range is set --></label>
+        <name>Events_AllDatesFilter</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Heading above the catalog&apos;s full event grid --></label>
+        <name>Events_AllEventsHeading</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Default &quot;all&quot; option text for the grade filter and grade-band display --></label>
+        <name>Events_AllGradesFilter</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Default &quot;all&quot; option text for the Zeta School filter --></label>
+        <name>Events_AllSchoolsFilter</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Default &quot;all&quot; option text for the event type filter --></label>
+        <name>Events_AllTypesFilter</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Link back to the events catalog --></label>
+        <name>Events_BackToEvents</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Catalog filter bar label for the borough filter --></label>
+        <name>Events_BoroughFilterLabel</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Label for the My Registrations button that starts cancelling a reservation --></label>
+        <name>Events_CancelReservation</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Inline confirmation question on My Registrations; {0} is the event name --></label>
+        <name>Events_CancelReservationConfirm</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Shown on a My Registrations item when cancelling the reservation fails --></label>
+        <name>Events_CancelReservationError</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Label for the My Registrations button that dismisses the cancel confirmation --></label>
+        <name>Events_CancelReservationKeep</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Label for the My Registrations button that confirms cancelling a reservation --></label>
+        <name>Events_CancelReservationYes</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Accessible label for a hero carousel dot, e.g. &quot;Show photo 2 of 3&quot; --></label>
+        <name>Events_CarouselDotAriaLabel</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Alternative text for each photo in the catalog hero&apos;s carousel --></label>
+        <name>Events_CarouselImageAlt</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Label for the hero carousel&apos;s pause control while it is auto-advancing --></label>
+        <name>Events_CarouselPause</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Label for the hero carousel&apos;s play control while it is paused --></label>
+        <name>Events_CarouselPlay</name>
+    </customLabels>
+    <customLabels>
         <label><!-- Loading message on the events catalog page --></label>
         <name>Events_CatalogLoading</name>
     </customLabels>
     <customLabels>
+        <label><!-- Eyebrow above the catalog&apos;s Explore Events heading --></label>
+        <name>Events_ChooseYourExperience</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Link that resets every catalog filter --></label>
+        <name>Events_ClearAllFilters</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Aria-label for the button clearing the borough filter --></label>
+        <name>Events_ClearBoroughFilter</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Aria-label for the button clearing the date filter --></label>
+        <name>Events_ClearDateFilter</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Aria-label for the button clearing the grade filter --></label>
+        <name>Events_ClearGradeFilter</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Aria-label for the button clearing the Zeta School filter --></label>
+        <name>Events_ClearSchoolFilter</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Aria-label for the button clearing the search field --></label>
+        <name>Events_ClearSearchFilter</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Aria-label for the button clearing the event type filter --></label>
+        <name>Events_ClearTypeFilter</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Category label for a Community-type event --></label>
+        <name>Events_CommunityCategory</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Aria-label for the Community Events explore tile --></label>
+        <name>Events_CommunityTileAriaLabel</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Description on the Community Events explore tile --></label>
+        <name>Events_CommunityTileDescription</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Eyebrow on the Community Events explore tile --></label>
+        <name>Events_CommunityTileEyebrow</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Title on the Community Events explore tile --></label>
+        <name>Events_CommunityTileTitle</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Link text to the portal&apos;s contact support page --></label>
+        <name>Events_ContactUsLink</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Catalog filter bar label for the date filter --></label>
+        <name>Events_DateFilterLabel</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Button clearing the date range popover --></label>
+        <name>Events_DateRangeClear</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Aria-label for the date range popover dialog --></label>
+        <name>Events_DateRangeDialogLabel</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Label for the date range&apos;s start date input --></label>
+        <name>Events_DateRangeFrom</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Label for the date range&apos;s end date input --></label>
+        <name>Events_DateRangeTo</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Event detail sidebar label for the date and time --></label>
+        <name>Events_DateTimeLabel</name>
+    </customLabels>
+    <customLabels>
         <label><!-- Loading message on the event detail page --></label>
         <name>Events_DetailLoading</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Empty state when active filters exclude every event --></label>
+        <name>Events_EmptyFiltered</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Empty state when there are no published events at all --></label>
+        <name>Events_EmptyNone</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Catalog filter bar label for the event type filter --></label>
+        <name>Events_EventTypeFilterLabel</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Link text to the portal&apos;s events page --></label>
+        <name>Events_EventsPageLink</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Heading above the catalog&apos;s three experience tiles --></label>
+        <name>Events_ExploreEventsHeading</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Event detail sidebar label for the grade band --></label>
+        <name>Events_GradeBandLabel</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Catalog filter bar label for the grade filter --></label>
+        <name>Events_GradeFilterLabel</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Shown when the events catalog or detail page fails to load --></label>
+        <name>Events_LoadError</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Event detail sidebar label for the location --></label>
+        <name>Events_LocationLabel</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Empty state when the visitor has no upcoming registrations --></label>
+        <name>Events_MyRegistrationsEmpty</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Page heading for the logged-in parent&apos;s registrations list --></label>
+        <name>Events_MyRegistrationsHeading</name>
     </customLabels>
     <customLabels>
         <label><!-- Loading message on the my-registrations page --></label>
@@ -1179,6 +1347,114 @@
     <customLabels>
         <label><!-- Shown when the event detail page&apos;s id does not resolve --></label>
         <name>Events_NotFound</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Screen-reader suffix on a link that opens in a new tab --></label>
+        <name>Events_OpensInNewTab</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Shown when the event detail page&apos;s id is a past event; {0} is a link --></label>
+        <name>Events_PastEventMessage</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Register button/link text --></label>
+        <name>Events_Register</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Aria-label for the Register link --></label>
+        <name>Events_RegisterFor</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Shown when the visitor has already registered --></label>
+        <name>Events_Registered</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Shown when registration has passed its cutoff date --></label>
+        <name>Events_RegistrationClosed</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Count of events matching the catalog&apos;s filters, plural --></label>
+        <name>Events_ResultsCountMany</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Count of events matching the catalog&apos;s filters, singular --></label>
+        <name>Events_ResultsCountOne</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Catalog filter bar label for the Zeta School filter --></label>
+        <name>Events_SchoolFilterLabel</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Catalog filter bar label for the search field --></label>
+        <name>Events_SearchFilterLabel</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Placeholder text for the catalog search field --></label>
+        <name>Events_SearchPlaceholder</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Shown when an event is full --></label>
+        <name>Events_SoldOut</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Shown under Sold Out on the event detail page; {0} and {1} are links --></label>
+        <name>Events_SoldOutMessage</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Ticket count line on a registered event in the my-registrations list --></label>
+        <name>Events_TicketsCount</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Category label for a Tour-type event --></label>
+        <name>Events_TourCategory</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Aria-label for the School Tours explore tile --></label>
+        <name>Events_TourTileAriaLabel</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Description on the School Tours explore tile --></label>
+        <name>Events_TourTileDescription</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Eyebrow on the School Tours explore tile --></label>
+        <name>Events_TourTileEyebrow</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Title on the School Tours explore tile --></label>
+        <name>Events_TourTileTitle</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Retry button on a load-failure panel --></label>
+        <name>Events_TryAgain</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Link text to an event&apos;s detail page --></label>
+        <name>Events_ViewDetails</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Aria-label for a card&apos;s View Details link --></label>
+        <name>Events_ViewDetailsFor</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Category label for a Webinar-type event --></label>
+        <name>Events_WebinarCategory</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Aria-label for the Webinars explore tile --></label>
+        <name>Events_WebinarTileAriaLabel</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Description on the Webinars explore tile --></label>
+        <name>Events_WebinarTileDescription</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Eyebrow on the Webinars explore tile --></label>
+        <name>Events_WebinarTileEyebrow</name>
+    </customLabels>
+    <customLabels>
+        <label><!-- Title on the Webinars explore tile --></label>
+        <name>Events_WebinarTileTitle</name>
     </customLabels>
     <customLabels>
         <label><!-- Checkbox label asking whether the student lives with Guardian 1 --></label>
@@ -18492,18 +18768,6 @@
         <label><!-- wizItemLabelMissingError --></label>
         <name>omnistudio__wizItemLabelMissingError</name>
     </customLabels>
-    <customPageWebLinks>
-        <label><!-- FormAssembly Configuration --></label>
-        <name>tfa__FormAssembly_Configuration</name>
-    </customPageWebLinks>
-    <customTabs>
-        <label><!-- Action Plans Home --></label>
-        <name>Action_Plans_Home</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Import Action Plan Template --></label>
-        <name>Action_Plans_Template_Import</name>
-    </customTabs>
     <customTabs>
         <label><!-- Application Question Prototype --></label>
         <name>Application_Question_Prototype</name>
@@ -18517,58 +18781,6 @@
         <name>Learning_Application_Details_Page</name>
     </customTabs>
     <customTabs>
-        <label><!-- Log Batch Purge --></label>
-        <name>LogBatchPurge</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Log Entry Event Stream --></label>
-        <name>LogEntryEventStream</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Logger Settings --></label>
-        <name>LoggerSettings</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Bulk SMS Lightning --></label>
-        <name>Mogli_SMS__Bulk_SMS_Lightning</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- In Person Form --></label>
-        <name>Mogli_SMS__In_Person_Form</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- MogliSMS Notification Settings --></label>
-        <name>Mogli_SMS__MogliSMS_Notification_Settings</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Mogli Hub --></label>
-        <name>Mogli_SMS__Mogli_Hub</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Mogli Inbox --></label>
-        <name>Mogli_SMS__Mogli_Inbox</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Mogli Settings --></label>
-        <name>Mogli_SMS__Mogli_Settings</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Notification Settings --></label>
-        <name>Mogli_SMS__Notification_Settings</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Notification Settings Page --></label>
-        <name>Mogli_SMS__Notification_Settings_Page</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Bulk SMS --></label>
-        <name>Mogli_SMS__SendSMS</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Setup MogliSMS --></label>
-        <name>Mogli_SMS__Setup_MogliSMS</name>
-    </customTabs>
-    <customTabs>
         <label><!-- Run Lottery --></label>
         <name>Run_Lottery</name>
     </customTabs>
@@ -18580,102 +18792,10 @@
         <label><!-- Vlocity Flex Card Home --></label>
         <name>Vlocity_Flex_Card_Home</name>
     </customTabs>
-    <customTabs>
-        <label><!-- External Zoom Meeting --></label>
-        <name>ZVC__External_Zoom_Meeting</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Unlinked Zoom Call Logs --></label>
-        <name>ZVC__Unlinked_Zoom_Call_Logs</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Zoom Settings --></label>
-        <name>ZVC__Zoom_Settings</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Zoom User Config --></label>
-        <name>ZVC__Zoom_User_Config</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Zoom for Lightning --></label>
-        <name>ZVC__Zoom_for_Lightning</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- OmniStudio DataPacks --></label>
-        <name>omnistudio__DataPacks</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Omnistudio Data Mappers --></label>
-        <name>omnistudio__DataRaptor</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Document Template Designer --></label>
-        <name>omnistudio__DocumentTemplate</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- OmniStudio FlexCards --></label>
-        <name>omnistudio__FlexCards</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- OmniStudio Integration Procedures --></label>
-        <name>omnistudio__IntegrationProcedureHome</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Document Generation 2.0 Notification --></label>
-        <name>omnistudio__LegalBannerSetup</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Omnistudio OmniScripts --></label>
-        <name>omnistudio__OmniScriptHome</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- OmniScript Workbench --></label>
-        <name>omnistudio__OmniScriptWorkbench</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- OmniStudio DocuSign Setup --></label>
-        <name>omnistudio__VlocityDocuSignSetup</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- About FormAssembly.com --></label>
-        <name>tfa__AboutFormAssemblycom</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- About --></label>
-        <name>tfa__About_FormAssembly</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Web Forms --></label>
-        <name>tfa__FormAssembly</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- FormAssembly Home --></label>
-        <name>tfa__FormAssembly_Home</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Getting Started --></label>
-        <name>tfa__Getting_Started</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Manage Web Forms --></label>
-        <name>tfa__ManageWebForms</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Setup --></label>
-        <name>tfa__Setup</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Support --></label>
-        <name>tfa__Support</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- View Responses --></label>
-        <name>tfa__ViewResponses</name>
-    </customTabs>
-    <customTabs>
-        <label><!-- Your Account --></label>
-        <name>tfa__YourAccount</name>
-    </customTabs>
+    <flowDefinitions>
+        <flows/>
+        <fullName>ATE_Update_After_Save_Student_cannot_complete_assessment</fullName>
+    </flowDefinitions>
     <flowDefinitions>
         <flows/>
         <fullName>Academic_Term_Enrollment_After_Save_Returning_Student_ATE_Creation</fullName>
@@ -18687,6 +18807,10 @@
     <flowDefinitions>
         <flows/>
         <fullName>Academic_Term_Enrollment_Before_Save_Update_Learner_Contact_to_match_Learner_Acc</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>Academic_Term_Enrollment_Rescinded_Updates_School_Application</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
@@ -18802,19 +18926,11 @@
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
-        <fullName>Account_Create_Create_Consent_Status_Opt_In</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
         <fullName>Account_Needs_Geocoding_True</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
         <fullName>Account_Needs_Geocoding_True_Scheduled</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
-        <fullName>Account_Update_Create_Contact_Request</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
@@ -19069,6 +19185,42 @@
         <fullName>Application_Timeline_Screenflow_Auto_Set_Eligible</fullName>
     </flowDefinitions>
     <flowDefinitions>
+        <flows>
+            <screens>
+                <fields>
+                    <name>dt_wait</name>
+                </fields>
+                <name>Did_not_schedule</name>
+            </screens>
+            <screens>
+                <fields>
+                    <inputParameters>
+                        <name>calendlyLink</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>containerStyles</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>email</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>salesforceUuid</name>
+                        <value/>
+                    </inputParameters>
+                    <name>schedule</name>
+                </fields>
+                <fields>
+                    <name>test_taskID</name>
+                </fields>
+                <name>calendly</name>
+            </screens>
+        </flows>
+        <fullName>Assessment_Calendly_POC</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
         <flows/>
         <fullName>Autolaunched_Evaluate_Potential_Age_Restriction</fullName>
     </flowDefinitions>
@@ -19078,7 +19230,27 @@
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
+        <fullName>Autolaunched_Find_and_Update_Schedule_Assessment_Task_if_Appt_Cancelled</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
         <fullName>Autolaunched_Populate_CBO_on_Individual_Application</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>Calculate_Business_Day_Deadline</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>Calendly_Action_Async_Create_Event</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>Calendly_Action_Async_Event_Cancelled</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>Calendly_Link_After_Save_Populate_Calendly_CalendlyLink_c_on_User</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
@@ -19090,15 +19262,50 @@
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
-        <fullName>Campaign_Member_Campaign_Sold_Out</fullName>
+        <fullName>Campaign_Member_Campaign_Open_Sold_Out_When_Cancelled</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
-        <fullName>Campaign_Record_Triggered_Set_Campaign_Name</fullName>
+        <fullName>Campaign_Member_Campaign_Sold_Out</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows>
+            <textTemplates>
+                <name>QR_Code_tt_URL</name>
+            </textTemplates>
+            <textTemplates>
+                <name>tt_email_body</name>
+            </textTemplates>
+        </flows>
+        <fullName>Campaign_Member_One_Day_Reminder</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows>
+            <textTemplates>
+                <name>tt_email_body</name>
+            </textTemplates>
+        </flows>
+        <fullName>Campaign_Member_Send_Confirmation_Email</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>Campaign_Member_Set_Last_Tour_Attended</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>Campaign_Set_File_URL_for_Event_Image</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>Campaign_Set_Tickets_Available_on_Open_Date_Scheduled</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
         <fullName>Case_After_Save_Update_Case_Owner_to_Lead_Owner</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>Case_Before_Save_Auto_Close_Matching_Emails</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
@@ -19130,7 +19337,7 @@
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
-        <fullName>Contact_Create_Create_Email_Consent</fullName>
+        <fullName>Contact_Contact_Relationship_Before_Create_Update_Set_External_Relationship_Id</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows>
@@ -19364,6 +19571,23 @@
             </screens>
         </flows>
         <fullName>Create_AccountContactRelationship</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows>
+            <screens>
+                <fields>
+                    <name>Account_Name</name>
+                </fields>
+                <fields>
+                    <name>GetStartedHelperText</name>
+                </fields>
+                <fields>
+                    <name>Your_Name</name>
+                </fields>
+                <name>Create_Account</name>
+            </screens>
+        </flows>
+        <fullName>Create_Account_Flow</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows>
@@ -20097,9 +20321,6 @@
                     <name>el_3</name>
                 </fields>
                 <fields>
-                    <name>el_30</name>
-                </fields>
-                <fields>
                     <name>el_4</name>
                 </fields>
                 <fields>
@@ -20714,6 +20935,14 @@
         <fullName>EmailMessage_Update_Lead_Bounce_Status</fullName>
     </flowDefinitions>
     <flowDefinitions>
+        <flows/>
+        <fullName>Event_Create_After_Save_Populate_Scheduled_Assessment_Date_on_ATE</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>IEP_After_Save_Sync_IEP_Status_with_IEP_Status_on_related_ATE</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
         <flows>
             <customErrorMessages>
                 <developerName>Error_Another_Active_IEP_Exists</developerName>
@@ -20751,6 +20980,10 @@
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
+        <fullName>Individual_Application_After_Save_Create_Priority_Items_Integrated</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
         <fullName>Individual_Application_After_Save_Send_Submission_Email</fullName>
     </flowDefinitions>
     <flowDefinitions>
@@ -20764,6 +20997,10 @@
     <flowDefinitions>
         <flows/>
         <fullName>Individual_Application_After_Save_Sync_Eligible_to_School_Applications</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>Individual_Application_After_Save_Sync_Guardians_to_Student</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
@@ -20787,6 +21024,10 @@
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
+        <fullName>Individual_Application_After_Save_Upsert_Guardians_on_Application</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
         <fullName>Individual_Application_After_Saved_Guardians_Guardian_Student_Relationship</fullName>
     </flowDefinitions>
     <flowDefinitions>
@@ -20804,6 +21045,14 @@
     <flowDefinitions>
         <flows/>
         <fullName>Individual_Application_Before_Save_Update_Contact_Id</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>Individual_Application_Create_School_Apps_from_Test_Individual_Applications</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>Individual_Application_Create_School_Apps_from_Test_Individual_Applications_Sche</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
@@ -21281,10 +21530,6 @@
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
-        <fullName>Lead_After_Save_Set_Owner_From_Entered_By</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
         <fullName>Lead_After_Save_Update_Geocode_and_District</fullName>
     </flowDefinitions>
     <flowDefinitions>
@@ -21306,10 +21551,6 @@
     <flowDefinitions>
         <flows/>
         <fullName>Lead_Create_Before_Save_Populate_Default_Gateway</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
-        <fullName>Lead_Create_Create_Email_Consent</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
@@ -21336,6 +21577,42 @@
                     <name>Need_Birthdate</name>
                 </fields>
                 <name>Birthdate_Warning</name>
+            </screens>
+            <screens>
+                <fields>
+                    <name>Date_of_Birth</name>
+                    <validationRule/>
+                </fields>
+                <fields>
+                    <name>Display_Text</name>
+                </fields>
+                <fields>
+                    <name>First_Name</name>
+                </fields>
+                <fields>
+                    <name>Guardian_First_Name</name>
+                    <validationRule/>
+                </fields>
+                <fields>
+                    <name>Guardian_Last_Name</name>
+                    <validationRule/>
+                </fields>
+                <fields>
+                    <name>Last_Name</name>
+                </fields>
+                <name>Confirm_Name_and_DOB</name>
+            </screens>
+            <screens>
+                <fields>
+                    <name>Error_Message</name>
+                </fields>
+                <name>Error_Screen</name>
+            </screens>
+            <screens>
+                <fields>
+                    <name>Display_Text_Ready_to_Convert</name>
+                </fields>
+                <name>Ready_to_Convert</name>
             </screens>
             <screens>
                 <fields>
@@ -21373,14 +21650,6 @@
     <flowDefinitions>
         <flows/>
         <fullName>Lottery_Capacity_Naming_Convention_Scheduled</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
-        <fullName>MC_FY27_Applicant_Campaign_HS_Rolling_Flow</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
-        <fullName>MC_FY27_Applicant_Campaign_MS_Rolling_Flow</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
@@ -21677,10 +21946,6 @@
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
-        <fullName>Mogli_Person_Account_Populate_Mogli_Number</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
         <fullName>Mogli_Person_Account_Populate_Mogli_Number_with_PersonMobilePhone</fullName>
     </flowDefinitions>
     <flowDefinitions>
@@ -21689,163 +21954,501 @@
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
-        <fullName>Mogli_SMS__Execute_GenAI_action_for_SMS_Collection</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows>
-            <screens>
-                <fields>
-                    <name>ErrorMessage</name>
-                </fields>
-                <fields>
-                    <name>SuccessMessage</name>
-                </fields>
-                <name>Result_Screen</name>
-            </screens>
-        </flows>
-        <fullName>Mogli_SMS__Mogli_API_Authorization</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
-        <fullName>Mogli_SMS__Mogli_Contact_Populate_Mogli_Number</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
-        <fullName>Mogli_SMS__Mogli_Lead_Populate_Mogli_Number</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
-        <fullName>Mogli_SMS__SMS_Processor</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
-        <fullName>Mogli_SMS__SMS_Retriever_and_Processor_Wrapper</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows>
-            <screens>
-                <fields>
-                    <name>Complete_Text</name>
-                </fields>
-                <fields>
-                    <name>Final_step_prompt_0</name>
-                </fields>
-                <name>End_Flow</name>
-            </screens>
-            <screens>
-                <fields>
-                    <name>Complete_Text_0</name>
-                </fields>
-                <fields>
-                    <name>Final_step_prompt_0_0</name>
-                </fields>
-                <name>End_Flow_Failure</name>
-            </screens>
-            <screens>
-                <fields>
-                    <name>Complete_Text_0_0</name>
-                </fields>
-                <fields>
-                    <name>Final_step_prompt_nosave</name>
-                </fields>
-                <name>End_Flow_No_save</name>
-            </screens>
-            <screens>
-                <fields>
-                    <name>Instructions</name>
-                </fields>
-                <fields>
-                    <name>Key_Outputs</name>
-                </fields>
-                <fields>
-                    <inputParameters>
-                        <name>width</name>
-                        <value/>
-                    </inputParameters>
-                    <name>Key_Outputs_Column1</name>
-                </fields>
-                <fields>
-                    <inputParameters>
-                        <name>width</name>
-                        <value/>
-                    </inputParameters>
-                    <name>Key_Outputs_Column2</name>
-                </fields>
-                <fields>
-                    <name>Log_Summary_in_new_record</name>
-                </fields>
-                <fields>
-                    <name>Max_of_last_Messages</name>
-                    <validationRule/>
-                </fields>
-                <fields>
-                    <name>Prompt_to_Use</name>
-                </fields>
-                <fields>
-                    <name>Prompt_to_click_next</name>
-                </fields>
-                <fields>
-                    <name>Set_Summary_Window_Section1</name>
-                </fields>
-                <fields>
-                    <inputParameters>
-                        <name>width</name>
-                        <value/>
-                    </inputParameters>
-                    <name>Set_Summary_Window_Section1_Column1</name>
-                </fields>
-                <fields>
-                    <inputParameters>
-                        <name>width</name>
-                        <value/>
-                    </inputParameters>
-                    <name>Set_Summary_Window_Section1_Column2</name>
-                </fields>
-                <fields>
-                    <name>Summary_Window_End</name>
-                </fields>
-                <fields>
-                    <name>Summary_Window_Start</name>
-                </fields>
-                <fields>
-                    <name>Update_current_record_fields</name>
-                </fields>
-                <name>Set_Summary_Window</name>
-            </screens>
-            <screens>
-                <fields>
-                    <name>Final_step_prompt</name>
-                </fields>
-                <fields>
-                    <name>ManualEdit</name>
-                </fields>
-                <fields>
-                    <name>SummaryReadout</name>
-                </fields>
-                <name>Show_Summary</name>
-            </screens>
-        </flows>
-        <fullName>Mogli_SMS__Screen_GenAI_Convo_Summarization</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
-        <fullName>Mogli_SMS__Update_Webhook</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
-        <fullName>Mogli_SMS__helper_Send_SMS_for_Record</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
-        <fullName>OptimizationActionDispatcher</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
         <fullName>PC_Vibe_Check</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows>
+            <screens>
+                <fields>
+                    <inputParameters>
+                        <name>columns</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>label</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>maxRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>minRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>selectionMode</name>
+                        <value/>
+                    </inputParameters>
+                    <name>ConfirmSeatAccepted</name>
+                </fields>
+                <fields>
+                    <name>Confirmation_Accept</name>
+                </fields>
+                <fields>
+                    <name>dt_acceptedSeatwarning</name>
+                </fields>
+                <name>Acceptance_Confirmation</name>
+            </screens>
+            <screens>
+                <fields>
+                    <name>Copy_1_of_Error</name>
+                </fields>
+                <fields>
+                    <name>Copy_1_of_Error_Message</name>
+                </fields>
+                <name>Copy_1_of_Fault</name>
+            </screens>
+            <screens>
+                <fields>
+                    <inputParameters>
+                        <name>columns</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>label</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>maxRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>minRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>selectionMode</name>
+                        <value/>
+                    </inputParameters>
+                    <name>ConfirmSeatDeclined</name>
+                </fields>
+                <fields>
+                    <name>Confirmation_Decline</name>
+                </fields>
+                <fields>
+                    <name>Decline_Reason</name>
+                </fields>
+                <name>Decline_Confirmation</name>
+            </screens>
+            <screens>
+                <fields>
+                    <name>NoApps</name>
+                </fields>
+                <name>No_Applications_Found</name>
+            </screens>
+            <screens>
+                <fields>
+                    <inputParameters>
+                        <name>actionMode</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>alignment</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>buttons</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>orientation</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>showLines</name>
+                        <value/>
+                    </inputParameters>
+                    <name>Accept_Decline_Seat</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>color</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>marginBottom</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>marginTop</name>
+                        <value/>
+                    </inputParameters>
+                    <name>AcceptedApps</name>
+                </fields>
+                <fields>
+                    <name>Accepted_Offers</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>width</name>
+                        <value/>
+                    </inputParameters>
+                    <name>Accepted_Offers_Column1</name>
+                </fields>
+                <fields>
+                    <name>ContactUs</name>
+                </fields>
+                <fields>
+                    <name>LowerRankedOffers</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>width</name>
+                        <value/>
+                    </inputParameters>
+                    <name>LowerRankedOffers_Column1</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>actionMode</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>alignment</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>buttons</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>orientation</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>showLines</name>
+                        <value/>
+                    </inputParameters>
+                    <name>Rank_or_Withdraw</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>color</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>marginBottom</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>marginTop</name>
+                        <value/>
+                    </inputParameters>
+                    <name>SeatOffers</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>columns</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>label</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>maxRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>minRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>selectionMode</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>tableData</name>
+                        <value/>
+                    </inputParameters>
+                    <name>SeatOffersforReview</name>
+                </fields>
+                <fields>
+                    <name>Seat_Offers</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>width</name>
+                        <value/>
+                    </inputParameters>
+                    <name>Seat_Offers_Column1</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>columns</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>label</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>maxRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>minRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>selectionMode</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>tableData</name>
+                        <value/>
+                    </inputParameters>
+                    <name>SeatsAcceptedTable</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>color</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>marginBottom</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>marginTop</name>
+                        <value/>
+                    </inputParameters>
+                    <name>SubmittedApps</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>columns</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>label</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>minRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>selectionMode</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>tableData</name>
+                        <value/>
+                    </inputParameters>
+                    <name>SubmittedAppstoReview</name>
+                </fields>
+                <fields>
+                    <name>Submitted_Applications</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>width</name>
+                        <value/>
+                    </inputParameters>
+                    <name>Submitted_Applications_Column1</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>columns</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>label</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>maxRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>minRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>selectionMode</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>tableData</name>
+                        <value/>
+                    </inputParameters>
+                    <name>Withdrawn</name>
+                </fields>
+                <fields>
+                    <name>Withdrawn_Applications</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>width</name>
+                        <value/>
+                    </inputParameters>
+                    <name>Withdrawn_Applications_Column1</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>columns</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>label</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>maxRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>minRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>selectionMode</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>tableData</name>
+                        <value/>
+                    </inputParameters>
+                    <name>dt_loweroffers</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>actionMode</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>alignment</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>buttons</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>orientation</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>showLines</name>
+                        <value/>
+                    </inputParameters>
+                    <name>fbb_AcceptDecline_LRO</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>color</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>marginBottom</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>marginTop</name>
+                        <value/>
+                    </inputParameters>
+                    <name>line_LRO</name>
+                </fields>
+                <name>Portal_Display</name>
+            </screens>
+            <screens>
+                <fields>
+                    <inputParameters>
+                        <name>columns</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>label</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>minRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>selectionMode</name>
+                        <value/>
+                    </inputParameters>
+                    <name>ConfirmRanking</name>
+                </fields>
+                <fields>
+                    <name>Confirmation_Ranking</name>
+                </fields>
+                <name>Ranking_Update</name>
+            </screens>
+            <screens>
+                <fields>
+                    <name>dt_success</name>
+                </fields>
+                <name>Seat_Accept_Success</name>
+            </screens>
+            <screens>
+                <fields>
+                    <name>dt_Unable2Accept</name>
+                </fields>
+                <name>Unable_to_Accept_this_Seat_Zeta_Intervention</name>
+            </screens>
+            <screens>
+                <fields>
+                    <name>Unique_Required</name>
+                </fields>
+                <name>Unique_Ranking_Screen</name>
+            </screens>
+            <screens>
+                <fields>
+                    <inputParameters>
+                        <name>columns</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>label</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>maxRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>minRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>selectionMode</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>tableData</name>
+                        <value/>
+                    </inputParameters>
+                    <name>Copy_2_of_Copy_1_of_ConfirmSeatAccepted</name>
+                </fields>
+                <fields>
+                    <name>Copy_2_of_Copy_1_of_Confirmation_Accept</name>
+                </fields>
+                <fields>
+                    <name>Withdraw_Reason</name>
+                </fields>
+                <name>Withdraw_Confirmation</name>
+            </screens>
+        </flows>
+        <fullName>Parent_Portal_Application_Decision_Updates_Screen_Flow</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
         <fullName>Platform_Event_Send_Email</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows>
+            <screens>
+                <fields>
+                    <name>display</name>
+                </fields>
+                <name>User_Settings_Link</name>
+            </screens>
+        </flows>
+        <fullName>Portal_My_Account_Settings_Screenflow</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows>
@@ -22169,7 +22772,22 @@
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
+        <fullName>Rescind_School_Applications_Autolaunched</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
         <fullName>Run_Alumni_Profile_Management_Job</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows>
+            <textTemplates>
+                <name>ttSMS_OfferRescindedOptimization</name>
+            </textTemplates>
+            <textTemplates>
+                <name>ttSMS_SeatOffered</name>
+            </textTemplates>
+        </flows>
+        <fullName>School_Application_After_Save</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
@@ -22181,7 +22799,19 @@
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
+        <fullName>School_Application_After_Save_Send_Lottery_Status_Email</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
         <fullName>School_Application_After_Save_Sync_Individual_Application_Status</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>School_Application_After_Save_Update_Call_Dates_for_Outreach</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>School_Application_After_Save_Update_Individual_Application_Accepted_Offer</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
@@ -22197,11 +22827,180 @@
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
+        <fullName>School_Application_Before_Save_Populate_Seat_Offer_Date</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
         <fullName>School_Application_Before_Save_Stamp_Original_Priority_Group</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
         <fullName>School_Application_Before_Save_Update_School_Lookup</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows>
+            <customErrorMessages>
+                <developerName>Error_Invalid_Transition_Submitted</developerName>
+                <field>Status</field>
+            </customErrorMessages>
+            <customErrorMessages>
+                <developerName>Error_Invalid_Transition_Waitlisted</developerName>
+                <field>Status</field>
+            </customErrorMessages>
+            <customErrorMessages>
+                <developerName>Error_Invalid_Transition_Withdrawn_Declined</developerName>
+                <field>Status</field>
+            </customErrorMessages>
+            <customErrorMessages>
+                <developerName>Error_Unauthorized_Move_to_Seat_Offered</developerName>
+            </customErrorMessages>
+            <customErrorMessages>
+                <developerName>Error_Invalid_Transition_Seat_Offered</developerName>
+                <field>Status</field>
+            </customErrorMessages>
+            <customErrorMessages>
+                <developerName>Error_Invalid_Transition_Pre_Offer</developerName>
+                <field>Status</field>
+            </customErrorMessages>
+            <customErrorMessages>
+                <developerName>Error_Invalid_Transition_Rescinded</developerName>
+                <field>Status</field>
+            </customErrorMessages>
+            <customErrorMessages>
+                <developerName>Error_Invalid_Transition_Seat_Accepted</developerName>
+                <field>Status</field>
+            </customErrorMessages>
+            <customErrorMessages>
+                <developerName>Error_Invalid_Transition_Applied</developerName>
+                <field>Status</field>
+            </customErrorMessages>
+            <customErrorMessages>
+                <developerName>Error_Invalid_Transition_Draft</developerName>
+                <field>Status</field>
+            </customErrorMessages>
+            <customErrorMessages>
+                <developerName>Error_Invalid_Transition_Eligible</developerName>
+                <field>Status</field>
+            </customErrorMessages>
+            <customErrorMessages>
+                <developerName>Error_Invalid_Transition_Offer_Rescinded_Due_to_Optimization</developerName>
+                <field>Status</field>
+            </customErrorMessages>
+        </flows>
+        <fullName>School_Application_Before_Save_Validate_Status_Progression</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>School_Application_Waitlist_Recalculation</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows>
+            <screens>
+                <fields>
+                    <name>dt_no_apps</name>
+                </fields>
+                <name>No_School_Apps</name>
+            </screens>
+            <screens>
+                <fields>
+                    <name>Selection_Required</name>
+                </fields>
+                <name>Select_Records_Error</name>
+            </screens>
+            <screens>
+                <fields>
+                    <inputParameters>
+                        <name>columns</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>label</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>minRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>selectionMode</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>shouldDisplayLabel</name>
+                        <value/>
+                    </inputParameters>
+                    <name>Registration_Phase_Enrollments</name>
+                </fields>
+                <fields>
+                    <name>Rescind_Reason</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>columns</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>label</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>minRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>selectionMode</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>shouldDisplayLabel</name>
+                        <value/>
+                    </inputParameters>
+                    <name>Welcome_Phase_Enrollments</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>columns</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>isShowSearchBar</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>label</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>minRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>selectionMode</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>shouldDisplayLabel</name>
+                        <value/>
+                    </inputParameters>
+                    <name>data_SchoolApps</name>
+                </fields>
+                <fields>
+                    <name>dt_instructions</name>
+                </fields>
+                <name>Show_Possible_School_Apps_to_Rescind</name>
+            </screens>
+            <screens>
+                <fields>
+                    <name>Success_Message</name>
+                </fields>
+                <name>Success_Screen</name>
+            </screens>
+        </flows>
+        <fullName>Screen_Flow_Rescind_Offers</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>Seat_Acceptance_Review_Autolaunched</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows>
@@ -22477,15 +23276,15 @@
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
+        <fullName>Test_Data_Update_Individual_App_with_Primary_Guardian</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
         <fullName>UpdateActnPlnStsOfDci</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
         <fullName>UpdateActnPlnStsOfTsk</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
-        <fullName>UpdateCampaignPlan</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
@@ -23261,6 +24060,92 @@
         <fullName>Validate_Priorities_and_Eligibility_Sub_Screenflow_Verify_Sibling_Priority</fullName>
     </flowDefinitions>
     <flowDefinitions>
+        <flows/>
+        <fullName>Waitlist_Recalculation_Autolaunched</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows>
+            <screens>
+                <fields>
+                    <name>Lottery_Not_Run</name>
+                </fields>
+                <fields>
+                    <name>Seats_Available</name>
+                </fields>
+                <name>Confirmation</name>
+            </screens>
+            <screens>
+                <fields>
+                    <name>DisplayTxt</name>
+                </fields>
+                <fields>
+                    <inputParameters>
+                        <name>columns</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>label</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>minRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>selectionMode</name>
+                        <value/>
+                    </inputParameters>
+                    <name>Lottery_Capacities_from_AppTimeline2</name>
+                </fields>
+                <name>Lottery_Capacities_from_AppTimeline_Screen</name>
+            </screens>
+            <screens>
+                <fields>
+                    <inputParameters>
+                        <name>columns</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>label</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>minRowSelection</name>
+                        <value/>
+                    </inputParameters>
+                    <inputParameters>
+                        <name>selectionMode</name>
+                        <value/>
+                    </inputParameters>
+                    <name>Lottery_Capacities_from_PTAT</name>
+                </fields>
+                <fields>
+                    <name>displayTxtPTAT</name>
+                </fields>
+                <name>Lottery_Capacities_from_PTAT_Screen</name>
+            </screens>
+            <screens>
+                <fields>
+                    <name>No_Update</name>
+                </fields>
+                <name>No_Selected_Capacities</name>
+            </screens>
+            <screens>
+                <fields>
+                    <name>Copy_1_of_No_Update</name>
+                </fields>
+                <name>No_Selected_Capacities_PTAT</name>
+            </screens>
+            <screens>
+                <fields>
+                    <name>No_Authorization</name>
+                </fields>
+                <name>Not_Authorized</name>
+            </screens>
+        </flows>
+        <fullName>Waitlist_Recalculation_Screenflow</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
         <flows>
             <choices>
                 <name>chEmail</name>
@@ -23570,20 +24455,6 @@
     </flowDefinitions>
     <flowDefinitions>
         <flows>
-            <screens>
-                <fields>
-                    <name>header1</name>
-                </fields>
-                <fields>
-                    <name>memberList1</name>
-                </fields>
-                <name>Campaign_Member_List</name>
-            </screens>
-        </flows>
-        <fullName>cmm__Campaign_Member_Management_Quick_Entry</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows>
             <choices>
                 <name>S_4cece88f_16d2_4ed0_877a_36a1547ac47b</name>
             </choices>
@@ -23619,23 +24490,7 @@
     </flowDefinitions>
     <flowDefinitions>
         <flows/>
-        <fullName>flow_701cv00000cJ3cGAAS_1773343007455</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
-        <fullName>flow_701cv00000cJDOiAAO_1773343052874</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
-        <fullName>flow_701cv0000156JB8AAM_1785348289049</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
-        <fullName>flow_701cv000015AIQ9AAO_1785363321690</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
-        <fullName>flow_701cv000015BO0PAAW_1785364252495</fullName>
+        <fullName>elev8_Account_Reformat_Mobile_Number</fullName>
     </flowDefinitions>
     <flowDefinitions>
         <flows>
@@ -23656,10 +24511,6 @@
             </textTemplates>
         </flows>
         <fullName>net_promoter_score</fullName>
-    </flowDefinitions>
-    <flowDefinitions>
-        <flows/>
-        <fullName>tfa__Send_Notification</fullName>
     </flowDefinitions>
     <quickActions>
         <label><!-- Guest Community Case --></label>
@@ -24568,18 +25419,68 @@
         </sections>
     </reportTypes>
     <reportTypes>
-        <description><!-- Accounts with Individual and School Applications --></description>
-        <label><!-- Accounts with Individual and School Applications --></label>
-        <name>Accounts_with_Individual_Applications</name>
+        <description><!-- C - Academic Term Enrollment --></description>
+        <label><!-- C - Academic Term Enrollment --></label>
+        <name>C_Academic_Term_Enrollment</name>
         <sections>
+            <label><!-- Academic Term Enrollments --></label>
+            <name>Academic Term Enrollments</name>
+        </sections>
+    </reportTypes>
+    <reportTypes>
+        <description><!-- C - Campaigns and Campaign Members --></description>
+        <label><!-- C - Campaigns and Campaign Members --></label>
+        <name>C_Campaigns_and_Campaign_Members</name>
+        <sections>
+            <label><!-- Campaign Members --></label>
+            <name>Campaign Members</name>
+        </sections>
+        <sections>
+            <label><!-- CampaignMember-ContactOrLead --></label>
+            <name>CampaignMember-ContactOrLead</name>
+        </sections>
+        <sections>
+            <label><!-- Campaigns --></label>
+            <name>Campaigns</name>
+        </sections>
+        <sections>
+            <label><!-- Contact --></label>
+            <name>Contact</name>
+        </sections>
+        <sections>
+            <label><!-- Lead --></label>
+            <name>Lead</name>
+        </sections>
+    </reportTypes>
+    <reportTypes>
+        <description><!-- C - School Applications with Individual Applications and Accounts --></description>
+        <label><!-- C - School Applications with Individual Applications and Accounts --></label>
+        <name>C_School_Applications_with_Individual_Applications_and_Accounts</name>
+        <sections>
+            <columns>
+                <label><!-- Birthdate --></label>
+                <name>Birthdate</name>
+            </columns>
+            <columns>
+                <label><!-- Gender Identity --></label>
+                <name>Gender Identity</name>
+            </columns>
             <label><!-- Accounts --></label>
             <name>Accounts</name>
         </sections>
         <sections>
+            <columns>
+                <label><!-- Individual Application --></label>
+                <name>Individual Application</name>
+            </columns>
             <label><!-- Individual Applications --></label>
             <name>Individual Applications</name>
         </sections>
         <sections>
+            <columns>
+                <label><!-- School Application --></label>
+                <name>School Application</name>
+            </columns>
             <label><!-- School Applications --></label>
             <name>School Applications</name>
         </sections>
@@ -24607,66 +25508,6 @@
         </sections>
     </reportTypes>
     <reportTypes>
-        <description><!-- GenAIGatewayRequest with GenAIGeneration --></description>
-        <label><!-- GenAIGatewayRequest with GenAIGeneration --></label>
-        <name>GenAIGatewayRequest_with_GenAIGeneration</name>
-        <sections>
-            <label><!-- GenAIGatewayRequest (Data Cloud) --></label>
-            <name>GenAIGatewayRequest (Data Cloud)</name>
-        </sections>
-        <sections>
-            <label><!-- GenAIGatewayResponse (Data Cloud) --></label>
-            <name>GenAIGatewayResponse (Data Cloud)</name>
-        </sections>
-        <sections>
-            <label><!-- GenAIGeneration (Data Cloud) --></label>
-            <name>GenAIGeneration (Data Cloud)</name>
-        </sections>
-    </reportTypes>
-    <reportTypes>
-        <description><!-- GenAIGatewayResponse with GenAIContentCategory --></description>
-        <label><!-- GenAIGatewayResponse with GenAIContentCategory --></label>
-        <name>GenAIGatewayResponse_with_GenAIContentCategory</name>
-        <sections>
-            <label><!-- GenAIContentCategory (Data Cloud) --></label>
-            <name>GenAIContentCategory (Data Cloud)</name>
-        </sections>
-        <sections>
-            <label><!-- GenAIContentQuality (Data Cloud) --></label>
-            <name>GenAIContentQuality (Data Cloud)</name>
-        </sections>
-        <sections>
-            <label><!-- GenAIGatewayResponse (Data Cloud) --></label>
-            <name>GenAIGatewayResponse (Data Cloud)</name>
-        </sections>
-        <sections>
-            <label><!-- GenAIGeneration (Data Cloud) --></label>
-            <name>GenAIGeneration (Data Cloud)</name>
-        </sections>
-    </reportTypes>
-    <reportTypes>
-        <description><!-- Individual Applications --></description>
-        <label><!-- Individual Applications --></label>
-        <name>Individual_Applications</name>
-        <sections>
-            <label><!-- Individual Applications --></label>
-            <name>Individual Applications</name>
-        </sections>
-    </reportTypes>
-    <reportTypes>
-        <description><!-- Individual Applications with School Applications --></description>
-        <label><!-- Individual Applications with School Applications --></label>
-        <name>Individual_Applications_with_School_Applications</name>
-        <sections>
-            <label><!-- Individual Applications --></label>
-            <name>Individual Applications</name>
-        </sections>
-        <sections>
-            <label><!-- School Applications --></label>
-            <name>School Applications</name>
-        </sections>
-    </reportTypes>
-    <reportTypes>
         <description><!-- Partner Fund Requests and Partner Fund Claims --></description>
         <label><!-- Partner Fund Requests and Partner Fund Claims --></label>
         <name>MDF_Claim_Request_Crt</name>
@@ -24678,52 +25519,6 @@
             <label><!-- Partner Fund Requests --></label>
             <name>Partner Fund Requests</name>
         </sections>
-    </reportTypes>
-    <reportTypes>
-        <description><!-- Forms &amp; Question Responses --></description>
-        <label><!-- Forms &amp; Question Responses --></label>
-        <name>Mogli_SMS__Forms_Responses</name>
-    </reportTypes>
-    <reportTypes>
-        <description><!-- Gateways with SMS --></description>
-        <label><!-- Gateways with SMS --></label>
-        <name>Mogli_SMS__Gateways_with_SMS</name>
-    </reportTypes>
-    <reportTypes>
-        <description><!-- Mogli AI Evals --></description>
-        <label><!-- Mogli AI Evals --></label>
-        <name>Mogli_SMS__Mogli_AI_Evals</name>
-        <sections>
-            <columns>
-                <label><!-- Mogli AI Parameter Set --></label>
-                <name>Mogli AI Parameter Set</name>
-            </columns>
-            <name>GenAI Evals</name>
-        </sections>
-        <sections>
-            <columns>
-                <label><!-- Created By : Time Zone --></label>
-                <name>Created By : Time Zone</name>
-            </columns>
-            <columns>
-                <label><!-- Created By : Title --></label>
-                <name>Created By : Title</name>
-            </columns>
-            <columns>
-                <label><!-- Created By : Username --></label>
-                <name>Created By : Username</name>
-            </columns>
-            <columns>
-                <label><!-- Created By: Profile --></label>
-                <name>Created By: Profile</name>
-            </columns>
-            <name>User (Created By)</name>
-        </sections>
-    </reportTypes>
-    <reportTypes>
-        <description><!-- Mogli URLs with Engagement Info --></description>
-        <label><!-- Mogli URLs with Engagement Info --></label>
-        <name>Mogli_SMS__Mogli_URLs_with_Engagement_Info</name>
     </reportTypes>
     <reportTypes>
         <description><!-- Opportunities with Historical Trending --></description>
@@ -24806,10 +25601,6 @@
             <name>Primary Guardian Account</name>
         </sections>
         <sections>
-            <columns>
-                <label><!-- School Applications : School : School : Dashboard School Name --></label>
-                <name>School Applications : School : School : Dashboard School Name</name>
-            </columns>
             <label><!-- School Applications --></label>
             <name>School Applications</name>
         </sections>
@@ -24948,4 +25739,34 @@
             <name>Flow Interview Logs</name>
         </sections>
     </reportTypes>
+    <timelineObjectDefinitions>
+        <name>Benefit_Disbursements_Timeline</name>
+    </timelineObjectDefinitions>
+    <timelineObjectDefinitions>
+        <name>Enrollment_History</name>
+    </timelineObjectDefinitions>
+    <timelineObjectDefinitions>
+        <name>Student_Activities</name>
+    </timelineObjectDefinitions>
+    <timelineObjectDefinitions>
+        <name>Case_Enrollment_History</name>
+    </timelineObjectDefinitions>
+    <timelineObjectDefinitions>
+        <name>Case_Student_Activities</name>
+    </timelineObjectDefinitions>
+    <timelineObjectDefinitions>
+        <name>Alumni_Activities</name>
+    </timelineObjectDefinitions>
+    <timelineObjectDefinitions>
+        <name>Mentoring_Activities</name>
+    </timelineObjectDefinitions>
+    <timelineObjectDefinitions>
+        <name>HighTouchGivingAppTimeline</name>
+    </timelineObjectDefinitions>
+    <timelineObjectDefinitions>
+        <name>GiftCommitmentTimeline</name>
+    </timelineObjectDefinitions>
+    <timelineObjectDefinitions>
+        <name>Prospect_Activities</name>
+    </timelineObjectDefinitions>
 </Translations>

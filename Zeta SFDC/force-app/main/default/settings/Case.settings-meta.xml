@@ -25,45 +25,15 @@
         <enableNewToReadTriggers>false</enableNewToReadTriggers>
         <enableOnDemandEmailToCase>true</enableOnDemandEmailToCase>
         <enableThreadTokenInBody>true</enableThreadTokenInBody>
-        <enableThreadTokenInSubject>false</enableThreadTokenInSubject>
+        <enableThreadTokenInSubject>true</enableThreadTokenInSubject>
         <movingEmailEnabled>false</movingEmailEnabled>
         <notifyOwnerOnNewCaseEmail>false</notifyOwnerOnNewCaseEmail>
         <notifySenderE2CError>false</notifySenderE2CError>
-        <overEmailLimitAction>Requeue</overEmailLimitAction>
+        <overEmailLimitAction>Bounce</overEmailLimitAction>
         <preQuoteSignature>false</preQuoteSignature>
         <replyWithNewContentOnly>false</replyWithNewContentOnly>
-        <routingAddresses>
-            <addressType>EmailToCase</addressType>
-            <caseOrigin>Email</caseOrigin>
-            <caseOwner>Outreach_and_Enrollment_Queue</caseOwner>
-            <caseOwnerType>Queue</caseOwnerType>
-            <casePriority>Medium</casePriority>
-            <createTask>false</createTask>
-            <emailAddress>enroll@connect.zetaschools.org</emailAddress>
-            <emailServicesAddress>enroll@1goty8nne5p5fr4ciyefh8b2now43gouuoq5ng8nvstwn6abz.a5-1aa4bbea1.usa918.case.salesforce.com</emailServicesAddress>
-            <isPermsetControlled>false</isPermsetControlled>
-            <isVerified>true</isVerified>
-            <newEntityRecordType>Case.Parent_Inquiry</newEntityRecordType>
-            <routingName>Zeta Charter Schools Enrollment</routingName>
-            <saveEmailHeaders>false</saveEmailHeaders>
-        </routingAddresses>
-        <routingAddresses>
-            <addressType>EmailToCase</addressType>
-            <caseOrigin>Email</caseOrigin>
-            <caseOwner>Outreach_and_Enrollment_Queue</caseOwner>
-            <caseOwnerType>Queue</caseOwnerType>
-            <casePriority>Medium</casePriority>
-            <createTask>false</createTask>
-            <emailAddress>enroll@zetaschools.org</emailAddress>
-            <emailServicesAddress>enroll@2179jx63h7pv013gg28pgt3ja1ybskxnd9sm9ponnu1yych8wc.a5-1aa4bbea1.usa918.case.salesforce.com</emailServicesAddress>
-            <isPermsetControlled>false</isPermsetControlled>
-            <isVerified>true</isVerified>
-            <newEntityRecordType>Case.Parent_Inquiry</newEntityRecordType>
-            <routingName>Zeta Charter Schools Enrollment</routingName>
-            <saveEmailHeaders>false</saveEmailHeaders>
-        </routingAddresses>
         <showWordCountInComposer>false</showWordCountInComposer>
-        <unauthorizedSenderAction>Bounce</unauthorizedSenderAction>
+        <unauthorizedSenderAction>Discard</unauthorizedSenderAction>
         <useEmailHeadersForThreading>true</useEmailHeadersForThreading>
     </emailToCase>
     <enableCaseFeed>true</enableCaseFeed>
@@ -83,7 +53,7 @@
     <enableSolutionCategory>false</enableSolutionCategory>
     <enableSolutionInlineCategory>true</enableSolutionInlineCategory>
     <enableSolutionShortSummary>true</enableSolutionShortSummary>
-    <enableSuggestedSolutions>false</enableSuggestedSolutions>
+    <enableSuggestedSolutions>true</enableSuggestedSolutions>
     <escalateCaseBefore>false</escalateCaseBefore>
     <hidePublicInCaseComment>false</hidePublicInCaseComment>
     <keepRecordTypeOnAssignmentRule>true</keepRecordTypeOnAssignmentRule>
@@ -95,9 +65,9 @@
     <rtaCaseDescFieldAccess>false</rtaCaseDescFieldAccess>
     <showEmailAttachmentsInCaseAttachmentsRL>true</showEmailAttachmentsInCaseAttachmentsRL>
     <systemUserEmail>unicorn+zetacharterschools@elevation.solutions</systemUserEmail>
-    <useSystemEmailAddress>false</useSystemEmailAddress>
+    <useSystemEmailAddress>true</useSystemEmailAddress>
     <useSystemUserAsDefaultCaseUser>true</useSystemUserAsDefaultCaseUser>
-    <visibleInCssCheckbox>true</visibleInCssCheckbox>
+    <visibleInCssCheckbox>false</visibleInCssCheckbox>
     <webToCase>
         <enableWebToCase>false</enableWebToCase>
     </webToCase>

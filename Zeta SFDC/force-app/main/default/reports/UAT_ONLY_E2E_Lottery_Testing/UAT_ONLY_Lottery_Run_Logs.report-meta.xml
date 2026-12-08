@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>FK_NAME</field>
+    </columns>
+    <columns>
+        <field>Lottery_Run_Log__c.Status__c</field>
+    </columns>
+    <columns>
+        <field>Lottery_Run_Log__c.Lottery_Run_Date__c</field>
+    </columns>
+    <columns>
+        <field>Lottery_Run_Log__c.Lottery_Publish_Date__c</field>
+    </columns>
+    <columns>
+        <field>FK_$ApplicationTimeline.Test__c</field>
+    </columns>
+    <description>Zeta full sandbox E2E lottery testing only. Do not deploy to production. Filtered to staged test records.</description>
+    <filter>
+        <criteriaItems>
+            <column>FK_NAME</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>contains</operator>
+            <value>[LOTTERY-E2E-TEST]</value>
+        </criteriaItems>
+        <language>en_US</language>
+    </filter>
+    <format>Tabular</format>
+    <name>UAT ONLY - Lottery Run Logs</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CustomEntity$Lottery_Run_Log__c@Lottery_Run_Log__c.Application_Timeline__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>false</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>CUST_CREATED_DATE</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>

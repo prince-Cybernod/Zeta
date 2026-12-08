@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>mockstar__Status__c</fullName>
+    <deprecated>false</deprecated>
+    <description>The Bread status.</description>
+    <label>Status</label>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Cancelled</fullName>
+                <default>false</default>
+                <label>Cancelled</label>
+            </value>
+            <value>
+                <fullName>Done</fullName>
+                <default>false</default>
+                <label>Done</label>
+            </value>
+            <value>
+                <fullName>Failed</fullName>
+                <default>false</default>
+                <label>Failed</label>
+            </value>
+            <value>
+                <fullName>Failed Slices</fullName>
+                <default>false</default>
+                <label>Failed Slices</label>
+            </value>
+            <value>
+                <fullName>Loading</fullName>
+                <default>false</default>
+                <label>Loading</label>
+            </value>
+            <value>
+                <fullName>New</fullName>
+                <default>true</default>
+                <label>New</label>
+            </value>
+            <value>
+                <fullName>Paused</fullName>
+                <default>false</default>
+                <label>Paused</label>
+            </value>
+            <value>
+                <fullName>Ready To Load</fullName>
+                <default>false</default>
+                <label>Ready To Load</label>
+            </value>
+            <value>
+                <fullName>Restarting</fullName>
+                <default>false</default>
+                <label>Restarting</label>
+            </value>
+            <value>
+                <fullName>Slicing</fullName>
+                <default>false</default>
+                <label>Slicing</label>
+            </value>
+            <value>
+                <fullName>Start Loading</fullName>
+                <default>false</default>
+                <label>Start Loading</label>
+            </value>
+            <value>
+                <fullName>Start Restarting</fullName>
+                <default>false</default>
+                <label>Start Restarting</label>
+            </value>
+            <value>
+                <fullName>Start Slicing</fullName>
+                <default>false</default>
+                <label>Start Slicing</label>
+            </value>
+            <value>
+                <fullName>Transforming</fullName>
+                <default>false</default>
+                <label>Transforming</label>
+            </value>
+            <value>
+                <fullName>Start Processing</fullName>
+                <default>false</default>
+                <label>Start Processing</label>
+            </value>
+            <value>
+                <fullName>Start Discarding</fullName>
+                <default>false</default>
+                <label>Start Discarding</label>
+            </value>
+            <value>
+                <fullName>Discarding</fullName>
+                <default>false</default>
+                <label>Discarding</label>
+            </value>
+            <value>
+                <fullName>Deduplicating</fullName>
+                <default>false</default>
+                <label>Deduplicating</label>
+            </value>
+            <value>
+                <fullName>Downloading</fullName>
+                <default>false</default>
+                <label>Downloading</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,33 @@
+/*
+ * Sizing comes from the host: the grid slot and the detail slot differ, and
+ * both set their own height and glyph size on c-event-category-art.
+ */
+:host {
+  display: block;
+}
+
+.art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--art-color, #4f497a);
+}
+
+.art--tour {
+  background: var(--art-tour-bg, #adf1fe);
+}
+
+.art--webinar {
+  background: var(--art-webinar-bg, #ffebc4);
+}
+
+.art--community {
+  background: var(--art-community-bg, #b2e8d0);
+}
+
+.glyph {
+  width: var(--art-glyph-size, 56px);
+  height: var(--art-glyph-size, 56px);
+}

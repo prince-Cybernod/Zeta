@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>mockstar__Load_Execution_Mode__c</fullName>
+    <deprecated>false</deprecated>
+    <description>Parallel: slices are processed in queueables using the load batch size; Serial: slices are processed in batch apex using the load batch size; Immediate: slices are processed synchronously in the API trigger with a fixed batch size of 200.</description>
+    <label>Load Execution Mode</label>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>parallelBulk</fullName>
+                <default>true</default>
+                <label>Parallel</label>
+            </value>
+            <value>
+                <fullName>serialBulk</fullName>
+                <default>false</default>
+                <label>Serial</label>
+            </value>
+            <value>
+                <fullName>immediate</fullName>
+                <default>false</default>
+                <label>Immediate</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

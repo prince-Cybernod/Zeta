@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>mockstar__Action_Scope__c</fullName>
+    <deprecated>false</deprecated>
+    <description>Bread actions &quot;Rollback &amp; Restart&quot; and &quot;Start Processing&quot; are available for different scopes: All and Failed.
+        Which scope is relevant is stored in this field. This field only has meaning in combination with 
+        Status &quot;Start Processing&quot; or &quot;Start Restarting&quot;. This field should then also only be set in combination with
+        changing the Status.</description>
+    <label>Action Scope</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>All</fullName>
+                <default>false</default>
+                <label>All</label>
+            </value>
+            <value>
+                <fullName>Failed</fullName>
+                <default>false</default>
+                <label>Failed</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

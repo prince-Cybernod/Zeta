@@ -5,10 +5,12 @@
 private class LotteryAuditLogServiceImplTest {
   private static final LotteryAuditLogServiceImpl SERVICE;
   private static final DatabaseRepoMock DATABASE_REPO_MOCK;
+  private static final DynamicSiblingPriorityServiceMock SIBLING_MOCK;
 
   static {
     DATABASE_REPO_MOCK = new DatabaseRepoMock();
-    SERVICE = new LotteryAuditLogServiceImpl(DATABASE_REPO_MOCK);
+    SIBLING_MOCK = new DynamicSiblingPriorityServiceMock();
+    SERVICE = new LotteryAuditLogServiceImpl(DATABASE_REPO_MOCK, SIBLING_MOCK);
   }
 
   @IsTest
@@ -344,7 +346,8 @@ private class LotteryAuditLogServiceImplTest {
     Lottery_Run_Log__c runLog = new Lottery_Run_Log__c(Id = runLogId, Status__c = 'Not Published');
 
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds())
-      .thenReturn(new List<Lottery_Run_Log__c>{ runLog });
+      .thenReturn(new List<Lottery_Run_Log__c>{ runLog })
+      .thenReturn(new List<Lottery_Capacity__c>());
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
 
     LotteryPublishStampOffersQueueable.chainToTransition = false;
@@ -353,6 +356,95 @@ private class LotteryAuditLogServiceImplTest {
     DATABASE_REPO_MOCK.verify(DATABASE_REPO_MOCK.method.updateSObjects());
     Assert.areEqual('Published', runLog.Status__c, 'Should set status to Published');
     Assert.isNotNull(runLog.Lottery_Publish_Date__c, 'Should set publish date');
+  }
+
+  @IsTest
+  private static void publishLotteryRun_refillsDone_publishes() {
+    Id runLogId = SObjectIds.generateFakeId(Schema.Lottery_Run_Log__c.SObjectType);
+    Lottery_Run_Log__c runLog = new Lottery_Run_Log__c(Id = runLogId, Status__c = 'Not Published');
+    List<Lottery_Capacity__c> capacities = new List<Lottery_Capacity__c>{
+      new Lottery_Capacity__c(
+        Id = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType),
+        Name = 'Grade K',
+        Last_Recalculation_Status__c = 'Completed',
+        Last_Recalculation_Date__c = Datetime.now()
+      ),
+      new Lottery_Capacity__c(
+        Id = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType),
+        Name = 'Grade 1'
+      )
+    };
+
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds())
+      .thenReturn(new List<Lottery_Run_Log__c>{ runLog })
+      .thenReturn(capacities);
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
+
+    LotteryPublishStampOffersQueueable.chainToTransition = false;
+    SERVICE.publishLotteryRun(runLogId);
+
+    DATABASE_REPO_MOCK.verify(DATABASE_REPO_MOCK.method.updateSObjects());
+    Assert.areEqual('Published', runLog.Status__c, 'Should set status to Published');
+  }
+
+  @IsTest
+  private static void publishLotteryRun_whileRefillRunning_refuses() {
+    assertPublishRefused(
+      'Processing',
+      Datetime.now().addMinutes(-5),
+      'The waitlist refill is still running for Grade K. Try Publish again shortly.'
+    );
+  }
+
+  @IsTest
+  private static void publishLotteryRun_refillFailed_refuses() {
+    assertPublishRefused(
+      'Failed',
+      Datetime.now().addMinutes(-5),
+      'The waitlist refill failed or stalled for Grade K. Re-run the waitlist pull for that grade before publishing.'
+    );
+  }
+
+  @IsTest
+  private static void publishLotteryRun_staleRefill_refuses() {
+    assertPublishRefused(
+      'Queued',
+      Datetime.now().addMinutes(-45),
+      'The waitlist refill failed or stalled for Grade K. Re-run the waitlist pull for that grade before publishing.'
+    );
+  }
+
+  private static void assertPublishRefused(
+    String status,
+    Datetime recalculationDate,
+    String expectedFragment
+  ) {
+    Id runLogId = SObjectIds.generateFakeId(Schema.Lottery_Run_Log__c.SObjectType);
+    Lottery_Run_Log__c runLog = new Lottery_Run_Log__c(Id = runLogId, Status__c = 'Not Published');
+    Lottery_Capacity__c capacity = new Lottery_Capacity__c(
+      Id = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType),
+      Name = 'Grade K',
+      Last_Recalculation_Status__c = status,
+      Last_Recalculation_Date__c = recalculationDate
+    );
+
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds())
+      .thenReturn(new List<Lottery_Run_Log__c>{ runLog })
+      .thenReturn(new List<Lottery_Capacity__c>{ capacity });
+
+    try {
+      SERVICE.publishLotteryRun(runLogId);
+      Assert.fail('Expected RunLotteryException');
+    } catch (RunLotteryException e) {
+      Assert.isTrue(
+        e.getMessage().contains(expectedFragment),
+        'Unexpected message: ' + e.getMessage()
+      );
+    }
+
+    DATABASE_REPO_MOCK.never(DATABASE_REPO_MOCK.method.updateSObjects());
+    Assert.areEqual('Not Published', runLog.Status__c, 'Run should stay unpublished');
+    Assert.areEqual(0, Limits.getQueueableJobs(), 'Nothing should be enqueued');
   }
 
   @IsTest
@@ -997,7 +1089,8 @@ private class LotteryAuditLogServiceImplTest {
       .thenReturn(new List<ApplicationTimeline>{ timeline })
       .thenReturn(new List<Lottery_Capacity__c>{ capacity })
       .thenReturn(new List<Waitlist_Movement_History__c>{ history })
-      .thenReturn(new List<Lottery_Run_Result__c>{ runResult });
+      .thenReturn(new List<Lottery_Run_Result__c>{ runResult })
+      .thenReturn(new List<AcademicInterest>());
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.deleteSObjects())
       .thenReturnVoid() // delete histories
@@ -1036,7 +1129,8 @@ private class LotteryAuditLogServiceImplTest {
       .thenReturn(new List<ApplicationTimeline>{ timeline })
       .thenReturn(new List<Lottery_Capacity__c>())
       .thenReturn(new List<Waitlist_Movement_History__c>())
-      .thenReturn(new List<Lottery_Run_Result__c>());
+      .thenReturn(new List<Lottery_Run_Result__c>())
+      .thenReturn(new List<AcademicInterest>());
     DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.deleteSObjects()).thenReturnVoid();
 
     RollbackPrepareResult result = SERVICE.prepareRollback(runLogId);
@@ -1046,7 +1140,46 @@ private class LotteryAuditLogServiceImplTest {
     Assert.areEqual(0, result.waitlistHistoryDeleted, 'Should delete 0 histories');
     Assert.areEqual(0, result.runResultsDeleted, 'Should delete 0 results');
     Assert.areEqual(0, result.totalRecordsToReset, 'Should have 0 records to reset');
+    Assert.areEqual(0, result.staffPriorityRestored, 'Should restore 0 staff priority flags');
     Assert.isTrue(result.capacityIds.isEmpty(), 'Should have no capacity IDs');
+  }
+
+  @IsTest
+  private static void prepareRollback_restoresStaffPriorityFlagsBeforeDeletingRunLog() {
+    Id runLogId = SObjectIds.generateFakeId(Schema.Lottery_Run_Log__c.SObjectType);
+    Id timelineId = SObjectIds.generateFakeId(Schema.ApplicationTimeline.SObjectType);
+    Id interestId = SObjectIds.generateFakeId(Schema.AcademicInterest.SObjectType);
+
+    Lottery_Run_Log__c runLog = new Lottery_Run_Log__c(
+      Id = runLogId,
+      Status__c = LotteryConstants.LOTTERY_RUN_STATUS_DRAFT,
+      Application_Timeline__c = timelineId
+    );
+    ApplicationTimeline timeline = new ApplicationTimeline(Id = timelineId, Test__c = true);
+    AcademicInterest flaggedInterest = new AcademicInterest(
+      Id = interestId,
+      Staff_Priority_Removed__c = true,
+      Staff_Priority_Removed_Run__c = runLogId,
+      Staff_Priority_Removal_Order__c = 1
+    );
+
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds())
+      .thenReturn(new List<Lottery_Run_Log__c>{ runLog })
+      .thenReturn(new List<ApplicationTimeline>{ timeline })
+      .thenReturn(new List<Lottery_Capacity__c>())
+      .thenReturn(new List<Waitlist_Movement_History__c>())
+      .thenReturn(new List<Lottery_Run_Result__c>())
+      .thenReturn(new List<AcademicInterest>{ flaggedInterest });
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.deleteSObjects()).thenReturnVoid();
+
+    RollbackPrepareResult result = SERVICE.prepareRollback(runLogId);
+
+    Assert.isTrue(result.isSuccess, 'Should be successful');
+    Assert.areEqual(1, result.staffPriorityRestored, 'Should restore 1 flagged AcademicInterest');
+    Assert.isFalse(flaggedInterest.Staff_Priority_Removed__c, 'Flag should be cleared');
+    Assert.isNull(flaggedInterest.Staff_Priority_Removed_Run__c, 'Run lookup should be cleared');
+    Assert.isNull(flaggedInterest.Staff_Priority_Removal_Order__c, 'Order should be cleared');
   }
 
   @IsTest
@@ -1209,6 +1342,145 @@ private class LotteryAuditLogServiceImplTest {
   }
 
   @IsTest
+  private static void rollbackAcademicInterestsBatch_offerRows_downgradeTheirSiblings() {
+    Id capacityId = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
+    Id preOfferAppId = SObjectIds.generateFakeId(Schema.IndividualApplication.SObjectType);
+    Id rescindedAppId = SObjectIds.generateFakeId(Schema.IndividualApplication.SObjectType);
+    Id waitlistedAppId = SObjectIds.generateFakeId(Schema.IndividualApplication.SObjectType);
+    List<AcademicInterest> records = new List<AcademicInterest>{
+      new AcademicInterest(
+        Id = SObjectIds.generateFakeId(Schema.AcademicInterest.SObjectType),
+        IndividualApplicationId = preOfferAppId,
+        Status = LotteryConstants.STATUS_PRE_OFFER
+      ),
+      new AcademicInterest(
+        Id = SObjectIds.generateFakeId(Schema.AcademicInterest.SObjectType),
+        IndividualApplicationId = rescindedAppId,
+        Status = LotteryConstants.STATUS_RESCINDED_OPTIMIZATION
+      ),
+      new AcademicInterest(
+        Id = SObjectIds.generateFakeId(Schema.AcademicInterest.SObjectType),
+        IndividualApplicationId = waitlistedAppId,
+        Status = LotteryConstants.STATUS_WAITLISTED
+      )
+    };
+
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds()).thenReturn(records);
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.setSavepoint()).thenReturn(null);
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
+    SIBLING_MOCK.when(SIBLING_MOCK.method.handleDowngrade()).thenReturnVoid();
+
+    RollbackBatchResult result = SERVICE.rollbackAcademicInterestsBatch(
+      new Set<Id>{ capacityId },
+      null,
+      10
+    );
+
+    Assert.isTrue(result.isSuccess, 'Should be successful: ' + result.errorMessage);
+    SIBLING_MOCK.verify(SIBLING_MOCK.method.handleDowngrade());
+    Assert.areEqual(
+      new Set<Id>{ preOfferAppId, rescindedAppId },
+      SIBLING_MOCK.getCalls(SIBLING_MOCK.method.handleDowngrade())[0]
+        .get('individualApplicationIds'),
+      'Only applications whose offer was reset should be downgraded'
+    );
+  }
+
+  @IsTest
+  private static void rollbackAcademicInterestsBatch_noOfferRows_skipsDowngrade() {
+    Id capacityId = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
+    List<AcademicInterest> records = new List<AcademicInterest>{
+      new AcademicInterest(
+        Id = SObjectIds.generateFakeId(Schema.AcademicInterest.SObjectType),
+        IndividualApplicationId = SObjectIds.generateFakeId(
+          Schema.IndividualApplication.SObjectType
+        ),
+        Status = LotteryConstants.STATUS_WAITLISTED
+      )
+    };
+
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds()).thenReturn(records);
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
+
+    RollbackBatchResult result = SERVICE.rollbackAcademicInterestsBatch(
+      new Set<Id>{ capacityId },
+      null,
+      10
+    );
+
+    Assert.isTrue(result.isSuccess, 'Should be successful: ' + result.errorMessage);
+    SIBLING_MOCK.never(SIBLING_MOCK.method.handleDowngrade());
+  }
+
+  @IsTest
+  private static void rollbackAcademicInterestsBatch_downgradeThrows_rollsBackTheReset() {
+    Id capacityId = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
+    List<AcademicInterest> records = new List<AcademicInterest>{
+      new AcademicInterest(
+        Id = SObjectIds.generateFakeId(Schema.AcademicInterest.SObjectType),
+        IndividualApplicationId = SObjectIds.generateFakeId(
+          Schema.IndividualApplication.SObjectType
+        ),
+        Status = LotteryConstants.STATUS_PRE_OFFER
+      )
+    };
+
+    Savepoint beforeReset = Database.setSavepoint();
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds()).thenReturn(records);
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.setSavepoint()).thenReturn(beforeReset);
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.rollback()).thenReturnVoid();
+    SIBLING_MOCK.when(SIBLING_MOCK.method.handleDowngrade())
+      .thenThrow(new DmlException('sibling downgrade failed'));
+
+    RollbackBatchResult result = SERVICE.rollbackAcademicInterestsBatch(
+      new Set<Id>{ capacityId },
+      null,
+      10
+    );
+
+    Assert.isFalse(result.isSuccess, 'A failed downgrade should fail the batch');
+    Assert.isTrue(
+      result.errorMessage.contains('sibling downgrade failed'),
+      'The error should carry the downgrade failure: ' + result.errorMessage
+    );
+    Assert.areEqual(
+      beforeReset,
+      DATABASE_REPO_MOCK.getCalls(DATABASE_REPO_MOCK.method.rollback())[0].get('savepoint'),
+      'The reset should roll back to the savepoint set before it'
+    );
+  }
+
+  @IsTest
+  private static void rollbackAcademicInterestsBatch_siblingStampedByEarlierDowngrade_clearsChangeDate() {
+    Id capacityId = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
+    AcademicInterest olderSibling = new AcademicInterest(
+      Id = SObjectIds.generateFakeId(Schema.AcademicInterest.SObjectType),
+      Status = LotteryConstants.STATUS_WAITLISTED,
+      Randomized_Sort_Key__c = 100,
+      Original_Priority_Group__c = 1,
+      Current_Priority_Group__c = 4,
+      Date_of_Current_Priority_Change__c = Datetime.now()
+    );
+
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.queryWithBinds())
+      .thenReturn(new List<AcademicInterest>{ olderSibling });
+    DATABASE_REPO_MOCK.when(DATABASE_REPO_MOCK.method.updateSObjects()).thenReturnVoid();
+
+    RollbackBatchResult result = SERVICE.rollbackAcademicInterestsBatch(
+      new Set<Id>{ capacityId },
+      olderSibling.Id,
+      10
+    );
+
+    Assert.isTrue(result.isSuccess, 'Should be successful: ' + result.errorMessage);
+    Assert.isNull(
+      olderSibling.Date_of_Current_Priority_Change__c,
+      'A reset row should not keep a priority-change date, or the next run sorts it behind its group'
+    );
+  }
+
+  @IsTest
   private static void rollbackAcademicInterestsBatch_withNullCapacityIds_returnsEmpty() {
     RollbackBatchResult result = SERVICE.rollbackAcademicInterestsBatch(null, null, 100);
 
@@ -1219,11 +1491,7 @@ private class LotteryAuditLogServiceImplTest {
 
   @IsTest
   private static void rollbackAcademicInterestsBatch_withEmptyCapacityIds_returnsEmpty() {
-    RollbackBatchResult result = SERVICE.rollbackAcademicInterestsBatch(
-      new Set<Id>(),
-      null,
-      100
-    );
+    RollbackBatchResult result = SERVICE.rollbackAcademicInterestsBatch(new Set<Id>(), null, 100);
 
     Assert.isTrue(result.isSuccess, 'Should be successful');
     Assert.areEqual(0, result.resetCount, 'Should reset 0 records');

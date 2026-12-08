@@ -11,9 +11,9 @@
     <columns>LEAD.CREATED_DATE</columns>
     <filterScope>Everything</filterScope>
     <filters>
-        <field>Is_Open_Status__c</field>
+        <field>LEAD.CONVERTED</field>
         <operation>equals</operation>
-        <value>0</value>
+        <value>1</value>
     </filters>
     <label>All Closed Leads</label>
 </ListView>

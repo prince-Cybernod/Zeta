@@ -192,7 +192,7 @@ When a School Application status changes to Seat Offered or Offer Rescinded due 
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Obsolete</status>
+    <status>Draft</status>
     <textTemplates>
         <description>SMS body for offer canceled due to seat optimization.</description>
         <name>ttSMS_OfferRescindedOptimization</name>
@@ -204,4 +204,5 @@ When a School Application status changes to Seat Offered or Offer Rescinded due 
         <isViewedAsPlainText>true</isViewedAsPlainText>
         <text>You have a new seat offer for your student at Zeta. Please log into the enrollment portal to review the offer and next steps.</text>
     </textTemplates>
+    <triggerOrder>400</triggerOrder>
 </Flow>

@@ -59,14 +59,6 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>OE</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>PE</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Transfer</fullName>
             <default>false</default>
         </values>
@@ -86,7 +78,7 @@
         <picklist>Conversion_Type__c</picklist>
         <values>
             <fullName>Self-Converted %28No Team Call%29</fullName>
-            <default>false</default>
+            <default>true</default>
         </values>
         <values>
             <fullName>Team-Assisted Conversion</fullName>
@@ -101,6 +93,10 @@
         </values>
         <values>
             <fullName>10</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>11</fullName>
             <default>false</default>
         </values>
         <values>
@@ -147,6 +143,10 @@
             <fullName>PK</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>TK</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Employee_Priority_Guardian__c</picklist>
@@ -163,10 +163,6 @@
         <picklist>Grade_Applying_To__c</picklist>
         <values>
             <fullName>1</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>10</fullName>
             <default>false</default>
         </values>
         <values>
@@ -272,27 +268,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Call Campaign %E2%80%93 Former Rescinded</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Call Campaign %E2%80%93 Former Waitlisted</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Call Campaign %E2%80%93 Former Withdrawn%2FDeclined</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Email %E2%80%93 Contact Us Form</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Email %E2%80%93 Direct</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Enroll Phone Number Call or Voicemail</fullName>
             <default>false</default>
         </values>
         <values>
@@ -320,51 +300,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Outreach %E2%80%93 CBO Tabling</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Outreach %E2%80%93 Community Event %28We Attend%29</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Outreach %E2%80%93 Community Event %28We Host%29</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Outreach %E2%80%93 Hotspot</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Outreach %E2%80%93 Pizza Party</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Outreach %E2%80%93 School%2F After-School Dismissal</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Outreach %E2%80%93 Sign Up Sheet</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>Text</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>TikTok Form</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Webinar RSVP</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Website %E2%80%93 Lead Interest Form</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Website %E2%80%93 Text Me the Application Link Form</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -510,6 +450,28 @@
         </values>
         <values>
             <fullName>Guardian_2</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Sibling_Applying_Gender__c</picklist>
+        <values>
+            <fullName>F</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>M</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Sibling_Attending_Gender__c</picklist>
+        <values>
+            <fullName>F</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>M</fullName>
             <default>false</default>
         </values>
     </picklistValues>

@@ -4,7 +4,7 @@
     <description>Auto-assign the “Zeta System Admins” Permission Set Group when a user’s profile is System Administrator. Revoke the PSG if the profile changes.</description>
     <masterLabel>Zeta — Assign System Admin PSG</masterLabel>
     <order>1</order>
-    <status>Active</status>
+    <status>Design</status>
     <triggerType>CreateAndUpdate</triggerType>
     <userAccessPolicyActions>
         <action>Grant</action>
@@ -12,17 +12,17 @@
         <type>PermissionSetGroup</type>
     </userAccessPolicyActions>
     <userAccessPolicyFilters>
-        <operation>equals</operation>
-        <sortOrder>1</sortOrder>
-        <target>admin</target>
-        <type>Profile</type>
-    </userAccessPolicyFilters>
-    <userAccessPolicyFilters>
         <columnName>IsActive</columnName>
         <operation>equals</operation>
         <sortOrder>2</sortOrder>
         <target>User</target>
         <type>User</type>
         <value>TRUE</value>
+    </userAccessPolicyFilters>
+    <userAccessPolicyFilters>
+        <operation>equals</operation>
+        <sortOrder>1</sortOrder>
+        <target>Admin</target>
+        <type>Profile</type>
     </userAccessPolicyFilters>
 </UserAccessPolicy>

@@ -58,6 +58,27 @@ public with sharing class LotteryConstants {
     private set;
   }
 
+  public static final String RECALCULATION_STATUS_QUEUED {
+    get {
+      return 'Queued';
+    }
+    private set;
+  }
+
+  public static final String RECALCULATION_STATUS_PROCESSING {
+    get {
+      return 'Processing';
+    }
+    private set;
+  }
+
+  public static final String RECALCULATION_STATUS_FAILED {
+    get {
+      return 'Failed';
+    }
+    private set;
+  }
+
   public static final Integer OFFER_EXPIRATION_DAYS {
     get {
       return 14;
@@ -103,6 +124,20 @@ public with sharing class LotteryConstants {
   public static final String WITHDRAWN_REASON_SEAT_OFFER {
     get {
       return 'Withdrawn due to Seat Offer';
+    }
+    private set;
+  }
+
+  public static final String WITHDRAWN_REASON_PICKLIST_OTHER {
+    get {
+      return 'Other';
+    }
+    private set;
+  }
+
+  public static final String WITHDRAWN_REASON_PICKLIST_HIGHER_CHOICE {
+    get {
+      return 'Higher choice offered';
     }
     private set;
   }

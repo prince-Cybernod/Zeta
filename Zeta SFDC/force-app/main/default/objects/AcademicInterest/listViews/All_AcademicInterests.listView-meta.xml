@@ -9,5 +9,9 @@
     <columns>School_Rank__c</columns>
     <columns>Lottery_Capacity__c</columns>
     <filterScope>Everything</filterScope>
+    <filters>
+        <field>SchoolMint_Application_Id__c</field>
+        <operation>notEqual</operation>
+    </filters>
     <label>All School Applications</label>
 </ListView>

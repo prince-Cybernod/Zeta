@@ -105,6 +105,11 @@
             <div key={school.academicInterestId} class="school-row">
               <span class="school-rank">{school.rank}</span>
               <span class="school-name">{school.name}</span>
+              <template lwc:if={school.respondBy}>
+                <span class="respond-by"
+                  >{labels.respondByPrefix} {school.respondBy}</span
+                >
+              </template>
               <div class="row-actions">
                 <button
                   class="btn btn--secondary"
@@ -136,36 +141,34 @@
               <span class="badge-tag badge-tag--waitlisted"
                 >{school.status}</span
               >
-              <template lwc:if={isPortalTarget}>
-                <div class="menu-host">
-                  <button
-                    class="kebab"
-                    data-id={school.academicInterestId}
-                    onclick={handleKebabClick}
-                    aria-label={labels.moreActions}
-                    aria-haspopup="menu"
-                    aria-expanded={school.menuOpen}
-                  >
-                    &#8943;
-                  </button>
-                  <template lwc:if={school.menuOpen}>
-                    <div
-                      class="menu-backdrop"
-                      onclick={handleMenuBackdropClick}
-                    ></div>
-                    <div class="menu" role="menu">
-                      <button
-                        class="menu-item menu-item--danger"
-                        role="menuitem"
-                        data-id={school.academicInterestId}
-                        onclick={handleWithdrawClick}
-                      >
-                        {labels.withdrawApplicationMenuItem}
-                      </button>
-                    </div>
-                  </template>
-                </div>
-              </template>
+              <div class="menu-host">
+                <button
+                  class="kebab"
+                  data-id={school.academicInterestId}
+                  onclick={handleKebabClick}
+                  aria-label={labels.moreActions}
+                  aria-haspopup="menu"
+                  aria-expanded={school.menuOpen}
+                >
+                  &#8943;
+                </button>
+                <template lwc:if={school.menuOpen}>
+                  <div
+                    class="menu-backdrop"
+                    onclick={handleMenuBackdropClick}
+                  ></div>
+                  <div class="menu" role="menu">
+                    <button
+                      class="menu-item menu-item--danger"
+                      role="menuitem"
+                      data-id={school.academicInterestId}
+                      onclick={handleWithdrawClick}
+                    >
+                      {labels.withdrawApplicationMenuItem}
+                    </button>
+                  </div>
+                </template>
+              </div>
             </div>
           </template>
         </section>

@@ -3,6 +3,8 @@ public without sharing class SchoolApplicationDecisionController {
   private static DatabaseRepo databaseRepo = new SystemModeDatabaseRepo();
   @TestVisible
   private static EventBusRepo eventBusRepo = new EventBusRepoImpl();
+  @TestVisible
+  private static Datetime nowOverride;
 
   private static final Set<String> OFFER_STATUSES = new Set<String>{
     'Seat Offered',
@@ -15,7 +17,10 @@ public without sharing class SchoolApplicationDecisionController {
     'Submitted'
   };
   private static final String AUTO_CLOSED_REASON = 'Applicant accepted another offered seat';
-  private static final String WELCOME_PHASE = '1. Welcome Phase';
+  private static final Set<String> SWITCHABLE_PHASES = new Set<String>{
+    '1. Welcome Phase',
+    '2. Registration Phase'
+  };
 
   /**
    * Accepts an offer: the chosen AcademicInterest becomes Seat Accepted, every
@@ -35,6 +40,10 @@ public without sharing class SchoolApplicationDecisionController {
     Preconditions.checkArgument(
       OFFER_STATUSES.contains(target.Status),
       'This offer is no longer available to accept.'
+    );
+    Preconditions.checkArgument(
+      target.Acceptance_Deadline__c == null || todayInNewYork() <= target.Acceptance_Deadline__c,
+      System.Label.AppUI_OfferExpired
     );
 
     List<AcademicInterest> siblings = (List<AcademicInterest>) databaseRepo.queryWithBinds(
@@ -65,7 +74,7 @@ public without sharing class SchoolApplicationDecisionController {
     }
 
     if (priorAccepted != null) {
-      requireWelcomePhaseSwitch(priorAccepted.Id);
+      requireSwitchablePhase(priorAccepted.Id);
       toDecline.add(priorAccepted);
     }
 
@@ -152,7 +161,12 @@ public without sharing class SchoolApplicationDecisionController {
       new Map<String, Object>{ 'applicationId' => applicationId }
     );
     Preconditions.checkArgument(!apps.isEmpty(), 'Application not found: ' + applicationId);
-    requireCallerOwns(applicationId, apps[0].SubmittedByContactId);
+    requireCallerOwns(
+      databaseRepo,
+      applicationId,
+      apps[0].SubmittedByContactId,
+      'You can only respond to your own offers.'
+    );
 
     Account student = apps[0].Account;
     if (student == null) {
@@ -201,15 +215,17 @@ public without sharing class SchoolApplicationDecisionController {
       candidate.School_Rank__c < best.School_Rank__c);
   }
 
-  // Loads the target AcademicInterest and enforces ownership. A portal caller
-  // (one with a session Contact) must own the application via
-  // SubmittedByContactId, matching withdrawSchoolApplication's existing
-  // check. An internal/no-session caller skips that equality: many real
-  // applications have no SubmittedByContactId, so the internal view is
-  // gated by its own permission set's class access instead.
+  // Zeta's schools are in New York, so a deadline day ends at midnight Eastern
+  // whatever the caller's own time zone.
+  private static Date todayInNewYork() {
+    Datetime now = nowOverride ?? Datetime.now();
+    return Date.valueOf(now.format('yyyy-MM-dd', 'America/New_York'));
+  }
+
+  // Loads the target AcademicInterest and enforces ownership.
   private static AcademicInterest requireOwnedInterest(Id applicationId, Id academicInterestId) {
     List<AcademicInterest> interests = (List<AcademicInterest>) databaseRepo.queryWithBinds(
-      'SELECT Id, Status, School_Rank__c, IndividualApplicationId,' +
+      'SELECT Id, Status, School_Rank__c, Acceptance_Deadline__c, IndividualApplicationId,' +
         ' IndividualApplication.SubmittedByContactId,' +
         ' IndividualApplication.Current_School_Offer__c' +
         ' FROM AcademicInterest' +
@@ -225,26 +241,46 @@ public without sharing class SchoolApplicationDecisionController {
       'School application not found: ' + academicInterestId
     );
     AcademicInterest target = interests[0];
-    requireCallerOwns(applicationId, target.IndividualApplication.SubmittedByContactId);
+    requireCallerOwns(
+      databaseRepo,
+      applicationId,
+      target.IndividualApplication.SubmittedByContactId,
+      'You can only respond to your own offers.'
+    );
     return target;
   }
 
-  private static void requireCallerOwns(Id applicationId, Id submittedByContactId) {
-    if (isPortalCaller()) {
-      Id callerContactId = ApplicationContext.resolveGuardianContactId(databaseRepo, applicationId);
+  /**
+   * Enforces that a portal caller (one with a session Contact) owns the
+   * application via SubmittedByContactId. An internal/no-session caller skips
+   * that equality: many real applications have no SubmittedByContactId, so the
+   * internal view is gated by its own permission set's class access instead.
+   *
+   * @param repo                 repository used for the caller lookups
+   * @param applicationId        the application being acted on
+   * @param submittedByContactId the application's submitting Contact
+   * @param message              error raised when a portal caller does not own it
+   */
+  public static void requireCallerOwns(
+    DatabaseRepo repo,
+    Id applicationId,
+    Id submittedByContactId,
+    String message
+  ) {
+    if (isPortalCaller(repo)) {
+      Id callerContactId = ApplicationContext.resolveGuardianContactId(repo, applicationId);
       Preconditions.checkArgument(
         callerContactId != null && callerContactId == submittedByContactId,
-        'You can only respond to your own offers.'
+        message
       );
     }
   }
 
   // True when the running user has a Contact on their User record (a portal
-  // session). Internal/system users have none, so this is also how
-  // requireCallerOwns tells a staff caller apart from a parent's.
-  private static Boolean isPortalCaller() {
+  // session). Internal/system users have none.
+  private static Boolean isPortalCaller(DatabaseRepo repo) {
     Id userId = UserInfo.getUserId();
-    List<User> users = (List<User>) databaseRepo.queryWithBinds(
+    List<User> users = (List<User>) repo.queryWithBinds(
       'SELECT ContactId FROM User WHERE Id = :userId LIMIT 1',
       new Map<String, Object>{ 'userId' => userId }
     );
@@ -252,9 +288,9 @@ public without sharing class SchoolApplicationDecisionController {
   }
 
   // A parent may only switch away from an already-accepted seat while its
-  // enrollment is in Welcome Phase. No ATE row yet means nothing is
-  // enrolled to protect, so the switch is allowed.
-  private static void requireWelcomePhaseSwitch(Id priorAcceptedId) {
+  // enrollment is in Welcome or Registration Phase. No ATE row yet means
+  // nothing is enrolled to protect, so the switch is allowed.
+  private static void requireSwitchablePhase(Id priorAcceptedId) {
     List<AcademicTermEnrollment> enrollments = (List<AcademicTermEnrollment>) databaseRepo.queryWithBinds(
       'SELECT Id, EnrollmentStatus FROM AcademicTermEnrollment' +
       ' WHERE School_Application__c = :priorAcceptedId LIMIT 1',
@@ -264,7 +300,7 @@ public without sharing class SchoolApplicationDecisionController {
       return;
     }
     Preconditions.checkArgument(
-      enrollments[0].EnrollmentStatus == WELCOME_PHASE,
+      SWITCHABLE_PHASES.contains(enrollments[0].EnrollmentStatus),
       'This enrollment can no longer be switched; contact Zeta to transfer.'
     );
   }

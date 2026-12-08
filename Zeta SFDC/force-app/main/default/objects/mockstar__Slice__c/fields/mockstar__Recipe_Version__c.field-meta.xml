@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>mockstar__Recipe_Version__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <deprecated>false</deprecated>
+    <description>The related Recipe Version record that will orchestrate how this Slice flows through Extract, Transform and Load.</description>
+    <label>Recipe Version</label>
+    <referenceTo>mockstar__Recipe_Version__c</referenceTo>
+    <relationshipLabel>Slices</relationshipLabel>
+    <relationshipName>Slices</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Validate_Ticket_Date_Order</fullName>
+    <active>true</active>
+    <errorConditionFormula>OR(
+    AND(
+        NOT(ISBLANK(Ticket_Open_Date__c)),
+        NOT(ISBLANK(Ticket_Close_Date__c)),
+        Ticket_Close_Date__c &lt;= Ticket_Open_Date__c
+    ),
+    AND(
+        NOT(ISBLANK(Ticket_Open_Date__c)),
+        NOT(ISBLANK(Event_Date__c)),
+        Ticket_Open_Date__c &gt;= Event_Date__c
+    )
+)</errorConditionFormula>
+    <errorMessage>The ticket close date must be after the ticket open date, and the ticket open date must be before the event date.</errorMessage>
+</ValidationRule>

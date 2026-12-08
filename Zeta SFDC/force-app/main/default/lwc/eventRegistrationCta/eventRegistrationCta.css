@@ -1,0 +1,59 @@
+/*
+ * Design tokens are declared once on the catalog and inherit through every
+ * shadow boundary below it, so this bundle carries rules but no values.
+ */
+:host {
+  display: contents;
+}
+
+.btn {
+  flex: 1;
+  text-align: center;
+  padding: var(--space-12) var(--space-24);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: var(--font-size-btn);
+  font-weight: 600;
+  box-sizing: border-box;
+}
+
+button.btn {
+  border: none;
+  cursor: pointer;
+}
+
+a.btn {
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn[disabled] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.btn--primary {
+  color: var(--color-white);
+  background: var(--color-ink);
+}
+
+.btn--primary:hover:not([disabled]) {
+  background: var(--color-ink-hover);
+}
+
+.btn--registered {
+  color: var(--color-registered-text);
+  background: var(--color-registered-bg);
+}
+
+.btn--closed {
+  color: var(--color-full-text);
+  background: var(--color-full-bg);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-outline-offset);
+}

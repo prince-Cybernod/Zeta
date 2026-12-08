@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>64.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Public Event Detail</masterLabel>
+    <description>Guest-accessible, shareable detail page for a single published Zeta event, resolved from the campaign id in the URL.</description>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Default">
+            <property default="false" description="Hide the Register control in the sidebar." label="Hide registration details" name="hideRegistrationDetails" type="Boolean" />
+            <property default="false" description="Hide the event photo and list the details in a single column, so a registration form can sit beside them in a two-column section." label="Hide event image" name="hideImage" type="Boolean" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

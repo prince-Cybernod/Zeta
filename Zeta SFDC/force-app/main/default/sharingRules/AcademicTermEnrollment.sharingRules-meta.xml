@@ -1,6 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
     <sharingCriteriaRules>
+        <fullName>Network_Family_Wow</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Network Family Wow</label>
+        <sharedTo>
+            <group>Zeta_Network_Family_Wow</group>
+        </sharedTo>
+        <criteriaItems>
+            <field>CreatedById</field>
+            <operation>notEqual</operation>
+            <value></value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Network_Outreach_and_Enrollment</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Network Outreach and Enrollment</label>
+        <sharedTo>
+            <group>Zeta_Network_Outreach_Enrollment</group>
+        </sharedTo>
+        <criteriaItems>
+            <field>CreatedById</field>
+            <operation>notEqual</operation>
+            <value></value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Network_Read_Only</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>Network Read Only</label>
+        <sharedTo>
+            <group>Zeta_Network_Read_Only</group>
+        </sharedTo>
+        <criteriaItems>
+            <field>CreatedById</field>
+            <operation>notEqual</operation>
+            <value></value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Network_School_Managers</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Network School Managers</label>
+        <sharedTo>
+            <group>Zeta_Network_School_Managers</group>
+        </sharedTo>
+        <criteriaItems>
+            <field>CreatedById</field>
+            <operation>notEqual</operation>
+            <value></value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
         <fullName>Share_ATE_with_Zeta_Charter_School_Mount_Eden</fullName>
         <accessLevel>Edit</accessLevel>
         <label>Share ATE with Zeta Charter School – Mount Eden</label>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_Calendly_Publisher__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>TRUE for the User that should be returned as the Calendly Publisher in flow Calendly_Action_Async_Create_Event (see node Find_Publisher). Since multiples Users have the same Email address, further distinguishing the one that has appropriate permissions by having a single User with this field TRUE).</description>
+    <inlineHelpText>TRUE for the User that should be returned as the Calendly Publisher in flow Calendly_Action_Async_Create_Event (see node Find_Publisher). Since multiples Users have the same Email address, further distinguishing the one that has appropriate permissions by having a single User with this field TRUE).</inlineHelpText>
+    <label>Is Calendly Publisher</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

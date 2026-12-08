@@ -341,10 +341,16 @@
                 <fieldItem>Record.Sibling_Application__c</fieldItem>
                 <identifier>RecordSibling_Application__cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 OR 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Priority_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Sibling Applying</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Priority_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Sibling Attending</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>

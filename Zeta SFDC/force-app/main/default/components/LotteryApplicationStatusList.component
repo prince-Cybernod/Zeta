@@ -1,0 +1,10 @@
+<apex:component controller="LotteryStatusEmailController" access="global">
+  <apex:attribute access="global"
+    name="individualApplicationId"
+    type="Id"
+    assignTo="{!applicationId}"
+    required="true"
+    description="Individual Application whose school applications are listed."
+  />
+  <apex:outputText value="{!plainTextList}" escape="false" />
+</apex:component>

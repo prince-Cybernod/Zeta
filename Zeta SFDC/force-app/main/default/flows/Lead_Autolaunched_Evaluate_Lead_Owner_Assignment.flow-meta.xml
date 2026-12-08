@@ -1,36 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
-        <name>Pick_Queens_Lead_Owner</name>
-        <label>Pick Queens Lead Owner</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <actionName>LeadMarketRoundRobin</actionName>
-        <actionType>apex</actionType>
-        <connector>
-            <targetReference>Queens_Owner_Found</targetReference>
-        </connector>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>leadCap</name>
-            <value>
-                <elementReference>var_num_LeadCap</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>market</name>
-            <value>
-                <stringValue>Queens</stringValue>
-            </value>
-        </inputParameters>
-        <nameSegment>LeadMarketRoundRobin</nameSegment>
-        <offset>0</offset>
-        <outputParameters>
-            <assignToReference>var_UserID</assignToReference>
-            <name>ownerId</name>
-        </outputParameters>
-    </actionCalls>
-    <actionCalls>
         <name>Convert_Interested_Schools_picklist_to_text_collection_for_looping</name>
         <label>Convert &apos;Interested Schools&apos; picklist to text collection for looping</label>
         <locationX>0</locationX>
@@ -130,6 +100,36 @@
         <nameSegment>DedupeRecordCollection</nameSegment>
         <offset>0</offset>
         <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <actionCalls>
+        <name>Pick_Queens_Lead_Owner</name>
+        <label>Pick Queens Lead Owner</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>LeadMarketRoundRobin</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Queens_Owner_Found</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>leadCap</name>
+            <value>
+                <elementReference>var_num_LeadCap</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>market</name>
+            <value>
+                <stringValue>Queens</stringValue>
+            </value>
+        </inputParameters>
+        <nameSegment>LeadMarketRoundRobin</nameSegment>
+        <offset>0</offset>
+        <outputParameters>
+            <assignToReference>var_UserID</assignToReference>
+            <name>ownerId</name>
+        </outputParameters>
     </actionCalls>
     <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
@@ -701,57 +701,6 @@
         </sortOptions>
     </collectionProcessors>
     <decisions>
-        <name>Is_Text_Me_Link_Lead</name>
-        <label>Text Me the Application Link Lead?</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>Get_Broad_User_list</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Other Lead Sources</defaultConnectorLabel>
-        <rules>
-            <name>Text_Me_Link</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>input_Lead_rec.Lead_Source__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Website – Text Me the Application Link Form</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Pick_Queens_Lead_Owner</targetReference>
-            </connector>
-            <label>Text Me Link</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>Queens_Owner_Found</name>
-        <label>Queens Owner Found?</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>Get_Broad_User_list</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Nobody Within the Limit</defaultConnectorLabel>
-        <rules>
-            <name>Owner_Found</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>var_UserID</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <isGoTo>true</isGoTo>
-                <targetReference>Update_the_Owner_on_the_Input_Lead</targetReference>
-            </connector>
-            <label>Owner Found</label>
-        </rules>
-    </decisions>
-    <decisions>
         <description>If there are no Users who speak this language, assign to default Queue.</description>
         <name>Are_there_Users_who_speak_this_language</name>
         <label>Are there Users who speak this language?</label>
@@ -962,6 +911,31 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Is_Text_Me_Link_Lead</name>
+        <label>Text Me the Application Link Lead?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Get_Broad_User_list</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Other Lead Sources</defaultConnectorLabel>
+        <rules>
+            <name>Text_Me_Link</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>input_Lead_rec.Lead_Source__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Website – Text Me the Application Link Form</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Pick_Queens_Lead_Owner</targetReference>
+            </connector>
+            <label>Text Me Link</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>If this is a Lead, assign the input Lead to this same Owner and end the flow. If no Lead is in this Duplicate Record Set, continue the flow to identify an Owner through additional criteria</description>
         <name>Is_this_is_Lead</name>
         <label>Is this is Lead?</label>
@@ -1061,6 +1035,32 @@
                 <targetReference>Loop_Dupe_Items</targetReference>
             </connector>
             <label>Yes, dupes found</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Queens_Owner_Found</name>
+        <label>Queens Owner Found?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Get_Broad_User_list</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Nobody Within the Limit</defaultConnectorLabel>
+        <rules>
+            <name>Owner_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>var_UserID</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <isGoTo>true</isGoTo>
+                <targetReference>Update_the_Owner_on_the_Input_Lead</targetReference>
+            </connector>
+            <label>Owner Found</label>
         </rules>
     </decisions>
     <decisions>

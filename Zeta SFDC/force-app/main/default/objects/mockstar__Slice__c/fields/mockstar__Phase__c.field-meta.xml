@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>mockstar__Phase__c</fullName>
+    <defaultValue>&quot;Extract&quot;</defaultValue>
+    <deprecated>false</deprecated>
+    <description>The Phase of the Slice: Extract, Transform, Load or Done.</description>
+    <label>Phase</label>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Extract</fullName>
+                <default>false</default>
+                <label>Extract</label>
+            </value>
+            <value>
+                <fullName>Transform</fullName>
+                <default>false</default>
+                <label>Transform</label>
+            </value>
+            <value>
+                <fullName>Load</fullName>
+                <default>false</default>
+                <label>Load</label>
+            </value>
+            <value>
+                <fullName>Done</fullName>
+                <default>false</default>
+                <label>Done</label>
+            </value>
+            <value>
+                <fullName>No Recipe</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>No Recipe</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

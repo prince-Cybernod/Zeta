@@ -37,6 +37,10 @@
                     <value>false</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
+                    <name>hideSlackAction</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
                     <name>numVisibleActions</name>
                     <value>5</value>
                 </componentInstanceProperties>
@@ -110,8 +114,42 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.ELL_Status__c</fieldItem>
                 <identifier>RecordELL_Status__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Individualized_Education_Program_Id__c</fieldItem>
+                <identifier>RecordZoho_Individualized_Education_Program__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Does_your_child_have_an_IEP__c</fieldItem>
+                <identifier>RecordDoes_your_child_have_an_IEP__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.TELA_Fee_Assistance_Requested__c</fieldItem>
+                <identifier>RecordTELA_Fee_Assistance_Requested__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-3796b368-ae07-40d5-b5e2-cf32c1f83d05</name>
@@ -530,8 +568,18 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Other_Services__c</fieldItem>
+                <identifier>RecordOther_Services_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Has_504_Plan__c</fieldItem>
-                <identifier>RecordHas_504_Plan__cField</identifier>
+                <identifier>RecordHas_504_Plan_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -542,23 +590,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Accommodations_504__c</fieldItem>
                 <identifier>RecordAccommodations_504__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Has_504_Plan__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Specialized_Transportation__c</fieldItem>
-                <identifier>RecordSpecialized_Transportation__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -569,13 +600,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Specialized_Transportation_Criteria__c</fieldItem>
                 <identifier>RecordSpecialized_Transportation_Criteria__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Specialized_Transportation__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-30e6cfc6-f69b-4110-89a5-6930ce28f05e</name>
@@ -589,7 +613,7 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Assistive_Technology__c</fieldItem>
-                <identifier>RecordAssistive_Technology__cField</identifier>
+                <identifier>RecordAssistive_Technology_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -600,13 +624,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Assistive_Technology_List__c</fieldItem>
                 <identifier>RecordAssistive_Technology_List__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Assistive_Technology__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -617,6 +634,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Alternative_Assessments__c</fieldItem>
                 <identifier>RecordAlternative_Assessments__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Specialized_Transportation__c</fieldItem>
+                <identifier>RecordSpecialized_Transportation_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-4a6e868c-94e8-443c-a871-cab63087824b</name>
@@ -654,7 +681,7 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Speech__c</fieldItem>
-                <identifier>RecordSpeech__cField</identifier>
+                <identifier>RecordSpeech_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -665,13 +692,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Speech_Language_of_Service__c</fieldItem>
                 <identifier>RecordSpeech_Language_of_Service__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Speech__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-2ba12fd7-f5b5-4917-9a25-2f816bf49a0f</name>
@@ -686,13 +706,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Individual_Speech_Mandate__c</fieldItem>
                 <identifier>RecordIndividual_Speech_Mandate__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Speech__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -703,13 +716,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Group_Speech_Mandate__c</fieldItem>
                 <identifier>RecordGroup_Speech_Mandate__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Speech__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-df5f26e4-87d2-4266-bfb8-d067a670c60f</name>
@@ -747,7 +753,7 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Counseling__c</fieldItem>
-                <identifier>RecordCounseling__cField</identifier>
+                <identifier>RecordCounseling_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -758,13 +764,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Counseling_Language_of_Service__c</fieldItem>
                 <identifier>RecordCounseling_Language_of_Service__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Counseling__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-86d8a68d-c103-493d-8d3e-a4a4f5ee880f</name>
@@ -779,13 +778,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Individual_Counseling_Mandate__c</fieldItem>
                 <identifier>RecordIndividual_Counseling_Mandate__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Counseling__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -796,13 +788,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Group_Counseling_Mandate__c</fieldItem>
                 <identifier>RecordGroup_Counseling_Mandate__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Counseling__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-5a369c8b-fd28-4380-8e07-f616fa1b47fd</name>
@@ -840,7 +825,7 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.PT__c</fieldItem>
-                <identifier>RecordPT__cField</identifier>
+                <identifier>RecordPT_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -851,13 +836,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Individual_PT_Mandate__c</fieldItem>
                 <identifier>RecordIndividual_PT_Mandate__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.PT__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -868,13 +846,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Group_PT_Mandate__c</fieldItem>
                 <identifier>RecordGroup_PT_Mandate__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.PT__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-eab2b69d-6e54-4a6e-9e63-c2b9427d824e</name>
@@ -888,7 +859,7 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.OT__c</fieldItem>
-                <identifier>RecordOT__cField</identifier>
+                <identifier>RecordOT_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -899,13 +870,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Individual_OT_Mandate__c</fieldItem>
                 <identifier>RecordIndividual_OT_Mandate__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.OT__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -916,13 +880,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Group_OT_Mandate__c</fieldItem>
                 <identifier>RecordGroup_OT_Mandate__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.OT__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-46e7fbfa-f0e4-421f-bad9-9a8224d588d9</name>
@@ -960,7 +917,7 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Para__c</fieldItem>
-                <identifier>RecordPara__cField</identifier>
+                <identifier>RecordPara_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-8bcf59e8-0480-4a17-9e83-f483add8a871</name>
@@ -975,13 +932,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Para_Mandate__c</fieldItem>
                 <identifier>RecordPara_Mandate__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Para__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-a91e0031-1ac2-40b0-9a8a-12b59cb64db4</name>
@@ -1019,7 +969,7 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.SETSS__c</fieldItem>
-                <identifier>RecordSETSS__cField</identifier>
+                <identifier>RecordSETSS_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -1030,13 +980,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.SETSS_Language__c</fieldItem>
                 <identifier>RecordSETSS_Language__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.SETSS__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-32718391-7880-44e8-86e4-5a1a8c828243</name>
@@ -1051,13 +994,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.SETSS_ELA_Mandate__c</fieldItem>
                 <identifier>RecordSETSS_ELA_Mandate__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.SETSS__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -1068,13 +1004,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.SETSS_Math_Mandate__c</fieldItem>
                 <identifier>RecordSETSS_Math_Mandate__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.SETSS__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-64dbcc34-0a6a-4c61-ada0-9499b6774d64</name>
@@ -1111,25 +1040,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Other_Services__c</fieldItem>
-                <identifier>RecordOther_Services__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Other_Services_Type__c</fieldItem>
                 <identifier>RecordOther_Services_Type__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Other_Services__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-d72990e2-bcb0-4a21-99b8-ad1cdfe820bf</name>

@@ -69,10 +69,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>Mogli_SMS__Mogli_HubController</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>Mogli_SMS__Mogli_SMSGatewayNotificationController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -192,11 +188,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Contact.Mogli_SMS__BSUID__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Contact.Mogli_SMS__Default_Gateway__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -218,11 +209,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Lead.Mogli_SMS__Avatar_URL__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Lead.Mogli_SMS__BSUID__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -287,11 +273,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Mogli_SMS__ApplicationSettings__c.Mogli_SMS__Callout_Batch_Scope__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Mogli_SMS__ApplicationSettings__c.Mogli_SMS__CampaignMergeFields__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -352,11 +333,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Mogli_SMS__ApplicationSettings__c.Mogli_SMS__Emojis_Disabled__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Mogli_SMS__ApplicationSettings__c.Mogli_SMS__EnableMessagingAPI__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -407,11 +383,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Mogli_SMS__ApplicationSettings__c.Mogli_SMS__Merge_Fields_Disabled__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Mogli_SMS__ApplicationSettings__c.Mogli_SMS__MessagingAPIKey__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -447,22 +418,12 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Mogli_SMS__ApplicationSettings__c.Mogli_SMS__Processor_Batch_Scope__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Mogli_SMS__ApplicationSettings__c.Mogli_SMS__QuestionResponseTrigger__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>Mogli_SMS__ApplicationSettings__c.Mogli_SMS__RetrieveSMSSegmentsBatch__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__ApplicationSettings__c.Mogli_SMS__SMSProcessor_Records_Per_Chunk__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -847,11 +808,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Mogli_SMS__Gateway__c.Mogli_SMS__Type__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Mogli_SMS__Gateway__c.Mogli_SMS__Voice_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -871,21 +827,6 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__InboxFilterTemplate__c.Mogli_SMS__Value__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__InboxFilter__c.Mogli_SMS__Value__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__LatestSMSInfo__c.Mogli_SMS__BSUID__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
         <editable>false</editable>
         <field>Mogli_SMS__LatestSMSInfo__c.Mogli_SMS__Gateway_Phone_Number__c</field>
         <readable>true</readable>
@@ -898,11 +839,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Mogli_SMS__LatestSMSInfo__c.Mogli_SMS__Keyword__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__LatestSMSInfo__c.Mogli_SMS__LatestSMSDirection__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -938,11 +874,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Mogli_SMS__LatestSMSInfo__c.Mogli_SMS__Opt_Out__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__LatestSMSInfo__c.Mogli_SMS__PhoneNumber__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1072,11 +1003,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Mogli_SMS__Notification_Settings__c.Mogli_SMS__Global_Audio_Muted__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Mogli_SMS__Notification_Settings__c.Mogli_SMS__NotificationsEnabled__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1131,11 +1057,6 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__QuestionResponse__c.Mogli_SMS__Question_Text_Long__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
         <editable>false</editable>
         <field>Mogli_SMS__QuestionResponse__c.Mogli_SMS__Response_Attachments__c</field>
         <readable>true</readable>
@@ -1173,11 +1094,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Mogli_SMS__QuestionTemplate__c.Mogli_SMS__MappedField__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__QuestionTemplate__c.Mogli_SMS__Message_Text_Long__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1263,11 +1179,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Mogli_SMS__SMS__c.Mogli_SMS__Attachments__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__SMS__c.Mogli_SMS__BSUID__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1396,11 +1307,6 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__SMS__c.Mogli_SMS__Segment_Retry_Count__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
         <editable>false</editable>
         <field>Mogli_SMS__SMS__c.Mogli_SMS__Send_Date__c</field>
         <readable>true</readable>
@@ -1438,76 +1344,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Mogli_SMS__SMS__c.Mogli_SMS__resendAttempts__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__SavedFilterTemplate__c.Mogli_SMS__Active__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__SavedFilterTemplate__c.Mogli_SMS__Description__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__SavedFilterTemplate__c.Mogli_SMS__Filter_Config__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__SavedFilterTemplate__c.Mogli_SMS__Filter_Logic__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__SavedFilterTemplate__c.Mogli_SMS__Message_Type__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__SavedFilter__c.Mogli_SMS__Alerts_Enabled__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__SavedFilter__c.Mogli_SMS__Display_Name__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__SavedFilter__c.Mogli_SMS__Display_Sequence__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__SavedFilter__c.Mogli_SMS__Filter_Config__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__SavedFilter__c.Mogli_SMS__Filter_Logic__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__SavedFilter__c.Mogli_SMS__Is_Default__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__SavedFilter__c.Mogli_SMS__Last_Synced__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__SavedFilter__c.Mogli_SMS__Message_Type__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Mogli_SMS__SavedFilter__c.Mogli_SMS__Template__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1668,26 +1504,6 @@
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <modifyAllRecords>true</modifyAllRecords>
-        <object>Mogli_SMS__InboxFilterTemplate__c</object>
-        <viewAllFields>false</viewAllFields>
-        <viewAllRecords>true</viewAllRecords>
-    </objectPermissions>
-    <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowDelete>true</allowDelete>
-        <allowEdit>true</allowEdit>
-        <allowRead>true</allowRead>
-        <modifyAllRecords>false</modifyAllRecords>
-        <object>Mogli_SMS__InboxFilter__c</object>
-        <viewAllFields>false</viewAllFields>
-        <viewAllRecords>false</viewAllRecords>
-    </objectPermissions>
-    <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowDelete>true</allowDelete>
-        <allowEdit>true</allowEdit>
-        <allowRead>true</allowRead>
-        <modifyAllRecords>true</modifyAllRecords>
         <object>Mogli_SMS__LatestSMSInfo__c</object>
         <viewAllFields>false</viewAllFields>
         <viewAllRecords>true</viewAllRecords>
@@ -1838,26 +1654,6 @@
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <modifyAllRecords>true</modifyAllRecords>
-        <object>Mogli_SMS__SavedFilterTemplate__c</object>
-        <viewAllFields>false</viewAllFields>
-        <viewAllRecords>true</viewAllRecords>
-    </objectPermissions>
-    <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowDelete>true</allowDelete>
-        <allowEdit>true</allowEdit>
-        <allowRead>true</allowRead>
-        <modifyAllRecords>false</modifyAllRecords>
-        <object>Mogli_SMS__SavedFilter__c</object>
-        <viewAllFields>false</viewAllFields>
-        <viewAllRecords>false</viewAllRecords>
-    </objectPermissions>
-    <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowDelete>true</allowDelete>
-        <allowEdit>true</allowEdit>
-        <allowRead>true</allowRead>
-        <modifyAllRecords>true</modifyAllRecords>
         <object>Mogli_SMS__URL_Engagement__c</object>
         <viewAllFields>false</viewAllFields>
         <viewAllRecords>true</viewAllRecords>
@@ -1921,10 +1717,6 @@
         <visible>true</visible>
     </recordTypeVisibilities>
     <recordTypeVisibilities>
-        <recordType>Mogli_SMS__Gateway__c.Mogli_SMS__Mogli_Gateway</recordType>
-        <visible>true</visible>
-    </recordTypeVisibilities>
-    <recordTypeVisibilities>
         <recordType>Mogli_SMS__Gateway__c.Mogli_SMS__Telerivet</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
@@ -1982,10 +1774,6 @@
     </tabSettings>
     <tabSettings>
         <tab>Mogli_SMS__Mogli_Folder__c</tab>
-        <visibility>Visible</visibility>
-    </tabSettings>
-    <tabSettings>
-        <tab>Mogli_SMS__Mogli_Hub</tab>
         <visibility>Visible</visibility>
     </tabSettings>
     <tabSettings>

@@ -1,0 +1,28 @@
+<messaging:emailTemplate subject="Update on {!relatedTo.fxApplicant_First_Name__c}'s school applications"
+  recipientType="Contact"
+  relatedToType="IndividualApplication"
+>
+  <messaging:htmlEmailBody >
+    <html>
+      <body style="margin: 0; padding: 24px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #1f2933; background-color: #ffffff">
+        <p style="margin: 0 0 16px 0">Hello {!relatedTo.Parent_Guardian_1_First_Name__c},</p>
+        <p style="margin: 0 0 16px 0">
+          The status of one of {!relatedTo.fxApplicant_First_Name__c} {!relatedTo.fxApplicant_Last_Name__c}'s school applications for the {!relatedTo.fxSchool_Year_Start_End__c} school year has changed. Here is where each application stands today:
+        </p>
+        <c:LotteryApplicationStatusTable individualApplicationId="{!relatedTo.Id}" />
+        <p style="margin: 16px 0 0 0">If you have any questions, please reach out to our enrollment team.</p>
+        <p style="margin: 16px 0 0 0">Zeta Charter Schools</p>
+      </body>
+    </html>
+  </messaging:htmlEmailBody>
+  <messaging:plainTextEmailBody >
+Hello {!relatedTo.Parent_Guardian_1_First_Name__c},
+
+The status of one of {!relatedTo.fxApplicant_First_Name__c} {!relatedTo.fxApplicant_Last_Name__c}'s school applications for the {!relatedTo.fxSchool_Year_Start_End__c} school year has changed. Here is where each application stands today:
+<c:LotteryApplicationStatusList individualApplicationId="{!relatedTo.Id}" />
+
+If you have any questions, please reach out to our enrollment team.
+
+Zeta Charter Schools
+  </messaging:plainTextEmailBody>
+</messaging:emailTemplate>

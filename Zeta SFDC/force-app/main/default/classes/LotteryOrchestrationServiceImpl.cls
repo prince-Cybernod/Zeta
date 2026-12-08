@@ -21,6 +21,8 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
   private final SeatOfferWithdrawalService withdrawalService;
   private final DatabaseRepo databaseRepo;
   private final EventBusRepo eventBusRepo;
+  private final LotteryCapacityRollupService rollupService;
+  private final DynamicSiblingPriorityService siblingPriorityService;
 
   private static final String STATUS_ELIGIBLE = LotteryConstants.STATUS_ELIGIBLE;
   private static final String STATUS_PRE_OFFER = LotteryConstants.STATUS_PRE_OFFER;
@@ -33,7 +35,9 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
       new OfferOptimizerServiceImpl(),
       new SeatOfferWithdrawalServiceImpl(),
       new SystemModeDatabaseRepo(),
-      new EventBusRepoImpl()
+      new EventBusRepoImpl(),
+      new LotteryCapacityRollupServiceImpl(),
+      new DynamicSiblingPriorityServiceImpl()
     );
   }
 
@@ -43,13 +47,17 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
     OfferOptimizerService optimizerService,
     SeatOfferWithdrawalService withdrawalService,
     DatabaseRepo databaseRepo,
-    EventBusRepo eventBusRepo
+    EventBusRepo eventBusRepo,
+    LotteryCapacityRollupService rollupService,
+    DynamicSiblingPriorityService siblingPriorityService
   ) {
     this.sortService = sortService;
     this.optimizerService = optimizerService;
     this.withdrawalService = withdrawalService;
     this.databaseRepo = databaseRepo;
     this.eventBusRepo = eventBusRepo;
+    this.rollupService = rollupService;
+    this.siblingPriorityService = siblingPriorityService;
   }
 
   public LotteryRunResult runLottery(Set<Id> lotteryCapacityIds) {
@@ -159,7 +167,8 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
   ) {
     String query =
       'SELECT Id, Status, IndividualApplicationId, Lottery_Capacity__c, School_Rank__c, ' +
-      'Current_Priority_Group__c, Date_of_Current_Priority_Change__c, Randomized_Sort_Key__c, CreatedDate ' +
+      'Current_Priority_Group__c, Date_of_Current_Priority_Change__c, Randomized_Sort_Key__c, CreatedDate, ' +
+      'Application_Submitted_Date__c, Original_Priority_Group__c ' +
       'FROM AcademicInterest ' +
       'WHERE Lottery_Capacity__c IN :capacityIds AND Status = :status';
 
@@ -248,6 +257,26 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
     return waitlistedCount;
   }
 
+  /**
+   * Flags the capacities as awaiting a waitlist refill in the same transaction that publishes the
+   * events, so Publish cannot slip through before the event handler runs.
+   */
+  private void markCapacitiesQueued(Set<Id> capacityIds) {
+    List<Lottery_Capacity__c> capacities = new List<Lottery_Capacity__c>();
+    Datetime queuedAt = Datetime.now();
+    for (Id capacityId : capacityIds) {
+      capacities.add(
+        new Lottery_Capacity__c(
+          Id = capacityId,
+          Last_Recalculation_Status__c = LotteryConstants.RECALCULATION_STATUS_QUEUED,
+          Last_Recalculation_Date__c = queuedAt,
+          Last_Recalculation_Error__c = null
+        )
+      );
+    }
+    databaseRepo.updateSObjects(capacities);
+  }
+
   private void publishWaitlistEvents(Set<Id> capacityIds) {
     List<Waitlist_Recalculation_Event__e> events = new List<Waitlist_Recalculation_Event__e>();
     for (Id capacityId : capacityIds) {
@@ -256,6 +285,7 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
       );
     }
     if (!events.isEmpty()) {
+      markCapacitiesQueued(capacityIds);
       this.eventBusRepo.publish(events);
     }
   }
@@ -359,7 +389,8 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
       Set<Id> capacityIds = new Map<Id, Lottery_Capacity__c>(capacities).keySet();
       String query =
         'SELECT Id, Status, IndividualApplicationId, Lottery_Capacity__c, School_Rank__c, ' +
-        'Current_Priority_Group__c, Date_of_Current_Priority_Change__c, Randomized_Sort_Key__c, CreatedDate ' +
+        'Current_Priority_Group__c, Date_of_Current_Priority_Change__c, Randomized_Sort_Key__c, CreatedDate, ' +
+        'Application_Submitted_Date__c, Original_Priority_Group__c ' +
         'FROM AcademicInterest ' +
         'WHERE Lottery_Capacity__c IN :capacityIds AND Status = :status';
 
@@ -487,6 +518,8 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
     }
 
     try {
+      // The bypassed trigger leaves the seat rollup stale after each batch's offers.
+      rollupService.recalculate(lotteryCapacityIds);
       Map<Id, Lottery_Capacity__c> capacitiesById = queryCapacities(lotteryCapacityIds);
 
       // Query randomized records (those with sort keys) in batch
@@ -500,9 +533,20 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
 
       if (records.isEmpty()) {
         result.hasMore = false;
+        upgradeSiblingsOfOfferedApplicants(lotteryCapacityIds);
         return result;
       }
 
+      Set<Id> seatWinnerIds = selectSeatWinners(
+        capacitiesById,
+        queryRandomizedRecordsBatch(
+          lotteryCapacityIds,
+          startDate,
+          endDate,
+          null,
+          Limits.getLimitQueryRows() - Limits.getQueryRows()
+        )
+      );
       Map<Id, List<AcademicInterest>> recordsByCapacity = groupByCapacity(records);
       List<AcademicInterest> recordsToUpdate = new List<AcademicInterest>();
       List<LotteryStatusChange> transitions = new List<LotteryStatusChange>();
@@ -514,10 +558,14 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
         }
 
         List<AcademicInterest> capacityRecords = recordsByCapacity.get(capacityId);
-        Integer availableSeats = getAvailableSeats(capacity);
-
         List<AcademicInterest> sortedRecords = sortService.sortByLotteryOrder(capacityRecords);
-        Integer offersAssigned = assignPreOffers(sortedRecords, availableSeats, transitions);
+        List<AcademicInterest> batchWinners = new List<AcademicInterest>();
+        for (AcademicInterest record : sortedRecords) {
+          if (seatWinnerIds.contains(record.Id)) {
+            batchWinners.add(record);
+          }
+        }
+        Integer offersAssigned = assignPreOffers(batchWinners, batchWinners.size(), transitions);
         result.preOfferCount += offersAssigned;
 
         recordsToUpdate.addAll(sortedRecords);
@@ -532,12 +580,44 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
 
       result.lastRecordId = records[records.size() - 1].Id;
       result.hasMore = records.size() == batchSize;
+      if (!result.hasMore) {
+        upgradeSiblingsOfOfferedApplicants(lotteryCapacityIds);
+      }
     } catch (Exception e) {
       result.isSuccess = false;
       result.errorMessage = e.getMessage() + '\n' + e.getStackTraceString();
     }
 
     return result;
+  }
+
+  /**
+   * Lifts the siblings of the grade's Pre-Offer applicants to Sibling Attending before the next grade
+   * is drawn. The run saves offers with the School Application after-trigger bypassed, which skips
+   * the upgrade that trigger would make.
+   */
+  private void upgradeSiblingsOfOfferedApplicants(Set<Id> lotteryCapacityIds) {
+    List<AcademicInterest> preOffers = (List<AcademicInterest>) databaseRepo.queryWithBinds(
+      'SELECT IndividualApplicationId FROM AcademicInterest ' +
+      'WHERE Lottery_Capacity__c IN :capacityIds AND Status = :status',
+      new Map<String, Object>{ 'capacityIds' => lotteryCapacityIds, 'status' => STATUS_PRE_OFFER }
+    );
+    Set<Id> applicationIds = new Set<Id>();
+    for (AcademicInterest record : preOffers) {
+      if (record.IndividualApplicationId != null) {
+        applicationIds.add(record.IndividualApplicationId);
+      }
+    }
+    if (applicationIds.isEmpty()) {
+      return;
+    }
+
+    AcademicInterestTriggerHandler.enableBypass();
+    try {
+      siblingPriorityService.handleUpgrade(applicationIds);
+    } finally {
+      AcademicInterestTriggerHandler.disableBypass();
+    }
   }
 
   public OptimizeOffersResult optimizeOffersBatch(Id runLogId, Id lastRecordId, Integer batchSize) {
@@ -572,16 +652,17 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
         return result;
       }
 
+      List<AcademicInterest> studentOffers = addSameStudentPreOffers(preOfferRecords, capacityIds);
       List<LotteryStatusChange> transitions = new List<LotteryStatusChange>();
       List<AcademicInterest> rescindedRecords = optimizerService.optimizeOffers(
-        preOfferRecords,
+        studentOffers,
         transitions
       );
       result.rescindedCount = rescindedRecords.size();
 
       // Withdraw lower-ranked applications for remaining offered students
-      List<AcademicInterest> remainingOffers = filterByStatus(preOfferRecords, STATUS_PRE_OFFER);
-      Set<Id> excludeIds = new Map<Id, AcademicInterest>(preOfferRecords).keySet();
+      List<AcademicInterest> remainingOffers = filterByStatus(studentOffers, STATUS_PRE_OFFER);
+      Set<Id> excludeIds = new Map<Id, AcademicInterest>(studentOffers).keySet();
       List<AcademicInterest> withdrawn = withdrawalService.withdrawLowerRankedApplications(
         remainingOffers,
         excludeIds,
@@ -589,6 +670,12 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
       );
       result.withdrawnCount = withdrawn.size();
       List<AcademicInterest> allToUpdate = new List<AcademicInterest>(preOfferRecords);
+      Set<Id> batchIds = new Map<Id, AcademicInterest>(preOfferRecords).keySet();
+      for (AcademicInterest rescinded : rescindedRecords) {
+        if (!batchIds.contains(rescinded.Id)) {
+          allToUpdate.add(rescinded);
+        }
+      }
       allToUpdate.addAll(withdrawn);
 
       AcademicInterestTriggerHandler.enableBypass();
@@ -631,7 +718,6 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
 
       if (eligibleRecords.isEmpty()) {
         // No more records - perform final rollup and publish events
-        LotteryCapacityRollupServiceImpl rollupService = new LotteryCapacityRollupServiceImpl();
         rollupService.recalculate(lotteryCapacityIds);
         publishWaitlistEvents(lotteryCapacityIds);
         result.eventsPublished = lotteryCapacityIds.size();
@@ -657,7 +743,6 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
 
       // Only perform rollup and publish events when there are no more records
       if (!result.hasMore) {
-        LotteryCapacityRollupServiceImpl rollupService = new LotteryCapacityRollupServiceImpl();
         rollupService.recalculate(lotteryCapacityIds);
         publishWaitlistEvents(lotteryCapacityIds);
         result.eventsPublished = lotteryCapacityIds.size();
@@ -681,7 +766,8 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
   ) {
     String query =
       'SELECT Id, Status, IndividualApplicationId, Lottery_Capacity__c, School_Rank__c, ' +
-      'Current_Priority_Group__c, Date_of_Current_Priority_Change__c, Randomized_Sort_Key__c, CreatedDate ' +
+      'Current_Priority_Group__c, Date_of_Current_Priority_Change__c, Randomized_Sort_Key__c, CreatedDate, ' +
+      'Application_Submitted_Date__c, Original_Priority_Group__c ' +
       'FROM AcademicInterest ' +
       'WHERE Lottery_Capacity__c IN :capacityIds AND Status = :status';
 
@@ -720,7 +806,8 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
     // Query eligible records that have been randomized (have sort key)
     String query =
       'SELECT Id, Status, IndividualApplicationId, Lottery_Capacity__c, School_Rank__c, ' +
-      'Current_Priority_Group__c, Date_of_Current_Priority_Change__c, Randomized_Sort_Key__c, CreatedDate ' +
+      'Current_Priority_Group__c, Date_of_Current_Priority_Change__c, Randomized_Sort_Key__c, CreatedDate, ' +
+      'Application_Submitted_Date__c, Original_Priority_Group__c ' +
       'FROM AcademicInterest ' +
       'WHERE Lottery_Capacity__c IN :capacityIds AND Status = :status ' +
       'AND Randomized_Sort_Key__c != null';
@@ -757,7 +844,8 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
   ) {
     String query =
       'SELECT Id, Status, IndividualApplicationId, Lottery_Capacity__c, School_Rank__c, ' +
-      'Current_Priority_Group__c, Date_of_Current_Priority_Change__c, Randomized_Sort_Key__c, CreatedDate ' +
+      'Current_Priority_Group__c, Date_of_Current_Priority_Change__c, Randomized_Sort_Key__c, CreatedDate, ' +
+      'Application_Submitted_Date__c, Original_Priority_Group__c ' +
       'FROM AcademicInterest ' +
       'WHERE Lottery_Capacity__c IN :capacityIds AND Status = :status';
 
@@ -775,6 +863,75 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
     binds.put('batchSize', batchSize);
 
     return (List<AcademicInterest>) databaseRepo.queryWithBinds(query, binds);
+  }
+
+  /**
+   * Returns the Ids of the records that win a seat when each capacity's whole pool is drawn in lottery
+   * order, so a batch cut by record Id offers only the seats the full draw would give it.
+   */
+  private Set<Id> selectSeatWinners(
+    Map<Id, Lottery_Capacity__c> capacitiesById,
+    List<AcademicInterest> candidates
+  ) {
+    Set<Id> winnerIds = new Set<Id>();
+    Map<Id, List<AcademicInterest>> candidatesByCapacity = groupByCapacity(candidates);
+    for (Id capacityId : candidatesByCapacity.keySet()) {
+      Lottery_Capacity__c capacity = capacitiesById.get(capacityId);
+      if (capacity == null) {
+        continue;
+      }
+      List<AcademicInterest> sortedCandidates = sortService.sortByLotteryOrder(
+        candidatesByCapacity.get(capacityId)
+      );
+      Integer seats = Math.min(getAvailableSeats(capacity), sortedCandidates.size());
+      for (Integer i = 0; i < seats; i++) {
+        winnerIds.add(sortedCandidates[i].Id);
+      }
+    }
+    return winnerIds;
+  }
+
+  /**
+   * Adds the batch's students' other Pre-Offers in the run, because the optimizer keeps one
+   * offer per student only among the records it is given and batches are cut by record Id.
+   */
+  private List<AcademicInterest> addSameStudentPreOffers(
+    List<AcademicInterest> batchRecords,
+    Set<Id> capacityIds
+  ) {
+    Map<Id, AcademicInterest> recordsById = new Map<Id, AcademicInterest>(batchRecords);
+    Set<Id> applicationIds = new Set<Id>();
+    for (AcademicInterest record : batchRecords) {
+      if (record.IndividualApplicationId != null) {
+        applicationIds.add(record.IndividualApplicationId);
+      }
+    }
+    if (applicationIds.isEmpty()) {
+      return batchRecords;
+    }
+
+    String query =
+      'SELECT Id, Status, IndividualApplicationId, Lottery_Capacity__c, School_Rank__c, ' +
+      'Current_Priority_Group__c, Date_of_Current_Priority_Change__c, Randomized_Sort_Key__c, CreatedDate ' +
+      'FROM AcademicInterest ' +
+      'WHERE Lottery_Capacity__c IN :capacityIds AND Status = :status ' +
+      'AND IndividualApplicationId IN :applicationIds';
+    List<AcademicInterest> studentOffers = (List<AcademicInterest>) databaseRepo.queryWithBinds(
+      query,
+      new Map<String, Object>{
+        'capacityIds' => capacityIds,
+        'status' => STATUS_PRE_OFFER,
+        'applicationIds' => applicationIds
+      }
+    );
+
+    List<AcademicInterest> result = new List<AcademicInterest>(batchRecords);
+    for (AcademicInterest record : studentOffers) {
+      if (!recordsById.containsKey(record.Id)) {
+        result.add(record);
+      }
+    }
+    return result;
   }
 
   private static Integer withdrawLowerRankedFromList(
@@ -813,7 +970,8 @@ public with sharing class LotteryOrchestrationServiceImpl implements LotteryOrch
           )
         );
         record.Status = STATUS_WITHDRAWN_DECLINED;
-        record.Rescinded_Reason__c = LotteryConstants.WITHDRAWN_REASON_SEAT_OFFER;
+        record.Withdrawn_Declined_Reason_Picklist__c = LotteryConstants.WITHDRAWN_REASON_PICKLIST_HIGHER_CHOICE;
+        record.Declined_Withdrawn_Reason__c = LotteryConstants.WITHDRAWN_REASON_SEAT_OFFER;
         withdrawnCount++;
       }
     }

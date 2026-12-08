@@ -7,17 +7,23 @@ private class RunLotteryControllerTest {
   private static final LotteryAuditLogServiceMock AUDIT_LOG_MOCK;
   private static final DatabaseRepoMock DB_MOCK;
   private static final LotteryLockServiceMock LOCK_MOCK;
+  private static final CharterRollupServiceMock CHARTER_ROLLUP_MOCK;
+  private static final StaffPriorityCapServiceMock STAFF_PRIORITY_CAP_MOCK;
 
   static {
     ORCHESTRATION_MOCK = new LotteryOrchestrationServiceMock();
     AUDIT_LOG_MOCK = new LotteryAuditLogServiceMock();
     DB_MOCK = new DatabaseRepoMock();
     LOCK_MOCK = new LotteryLockServiceMock();
+    CHARTER_ROLLUP_MOCK = new CharterRollupServiceMock();
+    STAFF_PRIORITY_CAP_MOCK = new StaffPriorityCapServiceMock();
 
     RunLotteryController.orchestrationService = ORCHESTRATION_MOCK;
     RunLotteryController.auditLogService = AUDIT_LOG_MOCK;
     RunLotteryController.databaseRepo = DB_MOCK;
     RunLotteryController.lockService = LOCK_MOCK;
+    RunLotteryController.charterRollupService = CHARTER_ROLLUP_MOCK;
+    RunLotteryController.staffPriorityCapService = STAFF_PRIORITY_CAP_MOCK;
   }
 
   @IsTest
@@ -115,6 +121,21 @@ private class RunLotteryControllerTest {
     RunLotteryController.publishLotteryRun(runLogId);
 
     AUDIT_LOG_MOCK.verify(AUDIT_LOG_MOCK.method.publishLotteryRun());
+  }
+
+  @IsTest
+  private static void publishLotteryRun_refused_surfacesMessage() {
+    Id runLogId = SObjectIds.generateFakeId(Schema.Lottery_Run_Log__c.SObjectType);
+    String message = 'Cannot publish yet. The waitlist refill is still running for Grade K.';
+    AUDIT_LOG_MOCK.when(AUDIT_LOG_MOCK.method.publishLotteryRun())
+      .thenThrow(new RunLotteryException(message));
+
+    try {
+      RunLotteryController.publishLotteryRun(runLogId);
+      Assert.fail('Expected RunLotteryException');
+    } catch (RunLotteryException e) {
+      Assert.areEqual(message, e.getMessage(), 'Service message should reach the caller');
+    }
   }
 
   @IsTest
@@ -322,7 +343,7 @@ private class RunLotteryControllerTest {
   }
 
   @IsTest
-  private static void getCapacityStats_withValidInput_returnsOnlyCapacitiesWithApplications() {
+  private static void getCapacityStats_withNoApplications_returnsRowForEachCapacity() {
     Id capacityId1 = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
     Id capacityId2 = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
 
@@ -335,7 +356,6 @@ private class RunLotteryControllerTest {
       new Map<String, Object>{}
     );
 
-    // Mock with empty aggregate results - no capacities should be returned
     DB_MOCK.when(DB_MOCK.method.queryWithBinds())
       .thenReturn(new List<Lottery_Capacity__c>{ cap1, cap2 })
       .thenReturn(new List<AggregateResult>());
@@ -346,8 +366,10 @@ private class RunLotteryControllerTest {
       null
     );
 
-    // Only capacities with applications are returned
-    Assert.areEqual(0, results.size(), 'Should return 0 stats when no applications');
+    Assert.areEqual(2, results.size(), 'Every selected capacity should have a row');
+    for (RunLotteryController.CapacityStats stats : results) {
+      Assert.areEqual(0, stats.applicationCount, 'Missing count should be 0');
+    }
     DB_MOCK.verify(DB_MOCK.method.queryWithBinds(), 2);
   }
 
@@ -397,10 +419,62 @@ private class RunLotteryControllerTest {
       endDate
     );
 
-    // Capacities with no applications are filtered out
-    Assert.areEqual(0, results.size(), 'Should return 0 stats when no applications');
+    Assert.areEqual(1, results.size(), 'Capacity with no applications should still have a row');
+    Assert.areEqual(capacityId, results[0].capacityId, 'Row should be for the selected capacity');
+    Assert.areEqual(
+      30,
+      results[0].availableSeats,
+      'Seats should come from Total_Available_Seats__c'
+    );
+    Assert.areEqual(0, results[0].applicationCount, 'Missing count should be 0');
     // Verify both queries were called (capacity query + aggregate query with date filters)
     DB_MOCK.verify(DB_MOCK.method.queryWithBinds(), 2);
+  }
+
+  @IsTest
+  private static void buildCapacityStats_withSomeCounts_returnsRowForEachCapacity() {
+    List<Integer> seats = new List<Integer>{ 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, null };
+    List<Integer> counts = new List<Integer>{ 4, 3, 2, 2, 1, 1, 1, 1, 1, 1 };
+    List<Lottery_Capacity__c> capacities = new List<Lottery_Capacity__c>();
+    Map<Id, Integer> countByCapacity = new Map<Id, Integer>();
+    for (Integer i = 0; i < seats.size(); i++) {
+      Lottery_Capacity__c cap = new Lottery_Capacity__c(
+        Id = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType),
+        Grade__c = String.valueOf(i + 1),
+        Total_Available_Seats__c = seats[i]
+      );
+      capacities.add(cap);
+      if (i < counts.size()) {
+        countByCapacity.put(cap.Id, counts[i]);
+      }
+    }
+
+    List<RunLotteryController.CapacityStats> results = RunLotteryController.buildCapacityStats(
+      capacities,
+      countByCapacity
+    );
+
+    Assert.areEqual(16, results.size(), 'Every capacity should have a row');
+    Integer zeroRows = 0;
+    Integer totalSeats = 0;
+    Integer totalApplications = 0;
+    for (RunLotteryController.CapacityStats stats : results) {
+      Integer expectedCount = countByCapacity.containsKey(stats.capacityId)
+        ? countByCapacity.get(stats.capacityId)
+        : 0;
+      Assert.areEqual(expectedCount, stats.applicationCount, 'Count should be on its own row');
+      if (stats.applicationCount == 0) {
+        zeroRows++;
+      }
+      if (stats.capacityId == capacities[15].Id) {
+        Assert.areEqual(0, stats.availableSeats, 'Blank seats should show as 0');
+      }
+      totalSeats += stats.availableSeats;
+      totalApplications += stats.applicationCount;
+    }
+    Assert.areEqual(6, zeroRows, 'Capacities without a count should show 0');
+    Assert.areEqual(42, totalSeats, 'Seats should sum to the header total');
+    Assert.areEqual(17, totalApplications, 'Applications should sum to the counted total');
   }
 
   @IsTest
@@ -431,10 +505,16 @@ private class RunLotteryControllerTest {
       new Map<String, Object>{ 'Name' => 'LR-001' }
     );
 
+    CHARTER_ROLLUP_MOCK.when(CHARTER_ROLLUP_MOCK.method.recalculate()).thenReturnVoid();
+    STAFF_PRIORITY_CAP_MOCK.when(STAFF_PRIORITY_CAP_MOCK.method.getCharterStats())
+      .thenReturn(new List<StaffPriorityCapCharterStats>());
     LOCK_MOCK.when(LOCK_MOCK.method.acquireLock()).thenReturn(testJobId);
     AUDIT_LOG_MOCK.when(AUDIT_LOG_MOCK.method.createLotteryRunLog()).thenReturn(runLogId);
     AUDIT_LOG_MOCK.when(AUDIT_LOG_MOCK.method.linkCapacitiesToRun()).thenReturnVoid();
     DB_MOCK.when(DB_MOCK.method.queryWithBinds())
+      .thenReturn(
+        new List<Account>{ new Account(Id = SObjectIds.generateFakeId(Schema.Account.SObjectType)) }
+      )
       .thenReturn(new List<Lottery_Run_Log__c>{ runLog });
 
     InitializeLotteryResult result = RunLotteryController.initializeLottery(
@@ -508,6 +588,9 @@ private class RunLotteryControllerTest {
     Id capacityId = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
     Id timelineId = SObjectIds.generateFakeId(Schema.ApplicationTimeline.SObjectType);
 
+    DB_MOCK.when(DB_MOCK.method.queryWithBinds()).thenReturn(new List<Account>());
+    STAFF_PRIORITY_CAP_MOCK.when(STAFF_PRIORITY_CAP_MOCK.method.getCharterStats())
+      .thenReturn(new List<StaffPriorityCapCharterStats>());
     LOCK_MOCK.when(LOCK_MOCK.method.acquireLock())
       .thenThrow(new LotteryLockException('Capacity already locked by another job'));
 
@@ -530,6 +613,9 @@ private class RunLotteryControllerTest {
     Id capacityId = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
     Id timelineId = SObjectIds.generateFakeId(Schema.ApplicationTimeline.SObjectType);
 
+    DB_MOCK.when(DB_MOCK.method.queryWithBinds()).thenReturn(new List<Account>());
+    STAFF_PRIORITY_CAP_MOCK.when(STAFF_PRIORITY_CAP_MOCK.method.getCharterStats())
+      .thenReturn(new List<StaffPriorityCapCharterStats>());
     LOCK_MOCK.when(LOCK_MOCK.method.acquireLock()).thenReturn('test-job-123');
     AUDIT_LOG_MOCK.when(AUDIT_LOG_MOCK.method.createLotteryRunLog())
       .thenThrow(new DmlException('Database error'));
@@ -544,6 +630,243 @@ private class RunLotteryControllerTest {
       result.errorMessage.contains('Initialization failed'),
       'Error should mention initialization failure: ' + result.errorMessage
     );
+  }
+
+  @IsTest
+  private static void initializeLottery_recalculatesCharterRollup() {
+    Id capacityId = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
+    Id timelineId = SObjectIds.generateFakeId(Schema.ApplicationTimeline.SObjectType);
+    Id runLogId = SObjectIds.generateFakeId(Schema.Lottery_Run_Log__c.SObjectType);
+    Id charterId1 = SObjectIds.generateFakeId(Schema.Account.SObjectType);
+    Id charterId2 = SObjectIds.generateFakeId(Schema.Account.SObjectType);
+
+    Lottery_Run_Log__c runLog = (Lottery_Run_Log__c) ReadOnlySObject.create(
+      new Lottery_Run_Log__c(Id = runLogId),
+      new Map<String, Object>{ 'Name' => 'LR-001' }
+    );
+
+    CHARTER_ROLLUP_MOCK.when(CHARTER_ROLLUP_MOCK.method.recalculate()).thenReturnVoid();
+    STAFF_PRIORITY_CAP_MOCK.when(STAFF_PRIORITY_CAP_MOCK.method.getCharterStats())
+      .thenReturn(new List<StaffPriorityCapCharterStats>());
+    LOCK_MOCK.when(LOCK_MOCK.method.acquireLock()).thenReturn('test-job-123');
+    AUDIT_LOG_MOCK.when(AUDIT_LOG_MOCK.method.createLotteryRunLog()).thenReturn(runLogId);
+    AUDIT_LOG_MOCK.when(AUDIT_LOG_MOCK.method.linkCapacitiesToRun()).thenReturnVoid();
+    DB_MOCK.when(DB_MOCK.method.queryWithBinds())
+      .thenReturn(new List<Account>{ new Account(Id = charterId1), new Account(Id = charterId2) })
+      .thenReturn(new List<Lottery_Run_Log__c>{ runLog });
+
+    InitializeLotteryResult result = RunLotteryController.initializeLottery(
+      new List<Id>{ capacityId },
+      timelineId
+    );
+
+    Assert.isTrue(result.isSuccess, 'Result should be successful');
+    CHARTER_ROLLUP_MOCK.verify(CHARTER_ROLLUP_MOCK.method.recalculate(), 1);
+    Set<Id> capturedIds = (Set<Id>) CHARTER_ROLLUP_MOCK.getCalls(
+        CHARTER_ROLLUP_MOCK.method.recalculate()
+      )[0]
+      .get('charterAccountIds');
+    Assert.areEqual(2, capturedIds.size(), 'Should pass both Charter IDs');
+    Assert.isTrue(capturedIds.contains(charterId1), 'Should include the first Charter');
+    Assert.isTrue(capturedIds.contains(charterId2), 'Should include the second Charter');
+    LOCK_MOCK.verify(LOCK_MOCK.method.acquireLock());
+  }
+
+  @IsTest
+  private static void initializeLottery_withCharterRollupFailure_returnsErrorWithoutLock() {
+    Id capacityId = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
+    Id timelineId = SObjectIds.generateFakeId(Schema.ApplicationTimeline.SObjectType);
+
+    DB_MOCK.when(DB_MOCK.method.queryWithBinds())
+      .thenReturn(
+        new List<Account>{ new Account(Id = SObjectIds.generateFakeId(Schema.Account.SObjectType)) }
+      );
+    CHARTER_ROLLUP_MOCK.when(CHARTER_ROLLUP_MOCK.method.recalculate())
+      .thenThrow(new DmlException('Rollup failed'));
+    LOCK_MOCK.when(LOCK_MOCK.method.acquireLock()).thenReturn('test-job-123');
+    AUDIT_LOG_MOCK.when(AUDIT_LOG_MOCK.method.createLotteryRunLog())
+      .thenReturn(SObjectIds.generateFakeId(Schema.Lottery_Run_Log__c.SObjectType));
+
+    InitializeLotteryResult result = RunLotteryController.initializeLottery(
+      new List<Id>{ capacityId },
+      timelineId
+    );
+
+    Assert.isFalse(result.isSuccess, 'Result should not be successful');
+    Assert.isTrue(
+      result.errorMessage.startsWith('Initialization failed: '),
+      'Error should mention initialization failure: ' + result.errorMessage
+    );
+    Assert.isTrue(
+      result.errorMessage.contains('Rollup failed'),
+      'Error should carry the rollup failure: ' + result.errorMessage
+    );
+    CHARTER_ROLLUP_MOCK.verify(CHARTER_ROLLUP_MOCK.method.recalculate(), 1);
+    LOCK_MOCK.never(LOCK_MOCK.method.acquireLock());
+    AUDIT_LOG_MOCK.never(AUDIT_LOG_MOCK.method.createLotteryRunLog());
+  }
+
+  @IsTest
+  private static void initializeLottery_withNoCharters_skipsRecalculate() {
+    Id capacityId = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
+    Id timelineId = SObjectIds.generateFakeId(Schema.ApplicationTimeline.SObjectType);
+    Id runLogId = SObjectIds.generateFakeId(Schema.Lottery_Run_Log__c.SObjectType);
+
+    Lottery_Run_Log__c runLog = (Lottery_Run_Log__c) ReadOnlySObject.create(
+      new Lottery_Run_Log__c(Id = runLogId),
+      new Map<String, Object>{ 'Name' => 'LR-001' }
+    );
+
+    STAFF_PRIORITY_CAP_MOCK.when(STAFF_PRIORITY_CAP_MOCK.method.getCharterStats())
+      .thenReturn(new List<StaffPriorityCapCharterStats>());
+    LOCK_MOCK.when(LOCK_MOCK.method.acquireLock()).thenReturn('test-job-123');
+    AUDIT_LOG_MOCK.when(AUDIT_LOG_MOCK.method.createLotteryRunLog()).thenReturn(runLogId);
+    AUDIT_LOG_MOCK.when(AUDIT_LOG_MOCK.method.linkCapacitiesToRun()).thenReturnVoid();
+    DB_MOCK.when(DB_MOCK.method.queryWithBinds())
+      .thenReturn(new List<Account>())
+      .thenReturn(new List<Lottery_Run_Log__c>{ runLog });
+
+    InitializeLotteryResult result = RunLotteryController.initializeLottery(
+      new List<Id>{ capacityId },
+      timelineId
+    );
+
+    Assert.isTrue(result.isSuccess, 'Result should be successful');
+    CHARTER_ROLLUP_MOCK.never(CHARTER_ROLLUP_MOCK.method.recalculate());
+  }
+
+  @IsTest
+  private static void initializeLottery_withBlockedCharter_returnsFailureWithoutLocking() {
+    Id capacityId = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
+    Id timelineId = SObjectIds.generateFakeId(Schema.ApplicationTimeline.SObjectType);
+
+    StaffPriorityCapCharterStats blockedStats = new StaffPriorityCapCharterStats();
+    blockedStats.status = StaffPriorityCapCharterStats.STATUS_BLOCKED;
+    blockedStats.message = 'Inwood 1 Kindergarten: Total Available Seats for School Year is blank or zero.';
+
+    DB_MOCK.when(DB_MOCK.method.queryWithBinds()).thenReturn(new List<Account>());
+    STAFF_PRIORITY_CAP_MOCK.when(STAFF_PRIORITY_CAP_MOCK.method.getCharterStats())
+      .thenReturn(new List<StaffPriorityCapCharterStats>{ blockedStats });
+
+    InitializeLotteryResult result = RunLotteryController.initializeLottery(
+      new List<Id>{ capacityId },
+      timelineId
+    );
+
+    Assert.isFalse(result.isSuccess, 'Should fail when a Charter is Blocked');
+    Assert.areEqual(
+      blockedStats.message,
+      result.errorMessage,
+      'Error message should be the Blocked Charter message'
+    );
+    LOCK_MOCK.never(LOCK_MOCK.method.acquireLock());
+    AUDIT_LOG_MOCK.never(AUDIT_LOG_MOCK.method.createLotteryRunLog());
+  }
+
+  @IsTest
+  private static void getStaffPriorityStats_delegatesToService() {
+    Id capacityId = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
+    StaffPriorityCapCharterStats stats = new StaffPriorityCapCharterStats();
+    stats.status = StaffPriorityCapCharterStats.STATUS_OVER;
+
+    STAFF_PRIORITY_CAP_MOCK.when(STAFF_PRIORITY_CAP_MOCK.method.getCharterStats())
+      .thenReturn(new List<StaffPriorityCapCharterStats>{ stats });
+
+    List<StaffPriorityCapCharterStats> result = RunLotteryController.getStaffPriorityStats(
+      new List<Id>{ capacityId },
+      null,
+      null
+    );
+
+    Assert.areEqual(1, result.size(), 'Should return the service result');
+    STAFF_PRIORITY_CAP_MOCK.verify(STAFF_PRIORITY_CAP_MOCK.method.getCharterStats(), 1);
+  }
+
+  @IsTest
+  private static void removeStaffPriority_verifiesLockAndAppendsSummary() {
+    Id capacityId = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
+    Id charterId = SObjectIds.generateFakeId(Schema.Account.SObjectType);
+    Id runLogId = SObjectIds.generateFakeId(Schema.Lottery_Run_Log__c.SObjectType);
+    String testJobId = 'test-job-123';
+
+    StaffPriorityCapCharterStats preRemovalStats = new StaffPriorityCapCharterStats();
+    preRemovalStats.charterId = charterId;
+    preRemovalStats.charterName = 'Charter A';
+    preRemovalStats.staffApplicantCount = 20;
+    preRemovalStats.seats = 100;
+    preRemovalStats.maxAllowed = 15;
+    preRemovalStats.status = StaffPriorityCapCharterStats.STATUS_OVER;
+
+    StaffPriorityCapRemovalResult removalResult = new StaffPriorityCapRemovalResult();
+    removalResult.removedCount = 3;
+    removalResult.residual = 2;
+
+    Lottery_Run_Log__c runLog = new Lottery_Run_Log__c(
+      Id = runLogId,
+      Staff_Priority_Summary__c = null
+    );
+
+    LOCK_MOCK.when(LOCK_MOCK.method.verifyLock()).thenReturnVoid();
+    STAFF_PRIORITY_CAP_MOCK.when(STAFF_PRIORITY_CAP_MOCK.method.getCharterStats())
+      .thenReturn(new List<StaffPriorityCapCharterStats>{ preRemovalStats });
+    STAFF_PRIORITY_CAP_MOCK.when(STAFF_PRIORITY_CAP_MOCK.method.removeForCharter())
+      .thenReturn(removalResult);
+    DB_MOCK.when(DB_MOCK.method.queryWithBinds())
+      .thenReturn(new List<Lottery_Run_Log__c>{ runLog });
+    DB_MOCK.when(DB_MOCK.method.updateSObjects()).thenReturnVoid();
+
+    StaffPriorityCapRemovalResult result = RunLotteryController.removeStaffPriority(
+      charterId,
+      new List<Id>{ capacityId },
+      runLogId,
+      testJobId,
+      null,
+      null
+    );
+
+    Assert.areEqual(3, result.removedCount, 'Should return the service result');
+    LOCK_MOCK.verify(LOCK_MOCK.method.verifyLock(), 1);
+    List<Map<String, Object>> updateCalls = DB_MOCK.getCalls(DB_MOCK.method.updateSObjects());
+    Assert.areEqual(1, updateCalls.size(), 'Should write the run log summary once');
+    List<SObject> updatedRecords = (List<SObject>) updateCalls[0].get('sobjects');
+    Lottery_Run_Log__c updatedRunLog = (Lottery_Run_Log__c) updatedRecords[0];
+    String summary = updatedRunLog.Staff_Priority_Summary__c;
+    Assert.isTrue(summary.contains('Charter A'), 'Summary should record the Charter name');
+    Assert.isTrue(
+      summary.contains('staff 20'),
+      'Summary should record the pre-removal staff count'
+    );
+    Assert.isTrue(summary.contains('seats 100'), 'Summary should record the seats');
+    Assert.isTrue(summary.contains('max allowed 15'), 'Summary should record max allowed');
+    Assert.isTrue(summary.contains('removed 3'), 'Summary should record the removed count');
+    Assert.isTrue(summary.contains('residual 2'), 'Summary should record the residual');
+  }
+
+  @IsTest
+  private static void removeStaffPriority_withFailingLock_doesNotCallService() {
+    Id capacityId = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
+    Id charterId = SObjectIds.generateFakeId(Schema.Account.SObjectType);
+    Id runLogId = SObjectIds.generateFakeId(Schema.Lottery_Run_Log__c.SObjectType);
+
+    LOCK_MOCK.when(LOCK_MOCK.method.verifyLock())
+      .thenThrow(new LotteryLockException('Lock expired'));
+
+    AssertThrows.Throwing throwing = AssertThrows.with(LotteryLockException.class, 'Lock expired');
+    try {
+      RunLotteryController.removeStaffPriority(
+        charterId,
+        new List<Id>{ capacityId },
+        runLogId,
+        'test-job-123',
+        null,
+        null
+      );
+    } catch (Exception e) {
+      throwing.threw(e);
+    }
+    throwing.assertHasThrown();
+
+    STAFF_PRIORITY_CAP_MOCK.never(STAFF_PRIORITY_CAP_MOCK.method.removeForCharter());
   }
 
   @IsTest
@@ -1153,6 +1476,7 @@ private class RunLotteryControllerTest {
     expectedResult.isSuccess = true;
 
     LOCK_MOCK.when(LOCK_MOCK.method.verifyLock()).thenReturnVoid();
+    LOCK_MOCK.when(LOCK_MOCK.method.releaseLock()).thenReturnVoid();
     ORCHESTRATION_MOCK.when(ORCHESTRATION_MOCK.method.finalizeLotteryBatch())
       .thenReturn(expectedResult);
 
@@ -1168,6 +1492,81 @@ private class RunLotteryControllerTest {
     Assert.isFalse(result.hasMore, 'Should not have more records');
     LOCK_MOCK.verify(LOCK_MOCK.method.verifyLock());
     ORCHESTRATION_MOCK.verify(ORCHESTRATION_MOCK.method.finalizeLotteryBatch());
+  }
+
+  @IsTest
+  private static void finalizeLotteryBatch_lastBatch_releasesLock() {
+    Id capacityId = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
+    Id runLogId = SObjectIds.generateFakeId(Schema.Lottery_Run_Log__c.SObjectType);
+    FinalizeResult batchResult = new FinalizeResult();
+    batchResult.hasMore = false;
+    batchResult.isSuccess = true;
+    LOCK_MOCK.when(LOCK_MOCK.method.verifyLock()).thenReturnVoid();
+    LOCK_MOCK.when(LOCK_MOCK.method.releaseLock()).thenReturnVoid();
+    ORCHESTRATION_MOCK.when(ORCHESTRATION_MOCK.method.finalizeLotteryBatch())
+      .thenReturn(batchResult);
+
+    RunLotteryController.finalizeLotteryBatch(
+      new List<Id>{ capacityId },
+      runLogId,
+      'test-job-123',
+      null,
+      100
+    );
+
+    LOCK_MOCK.verify(LOCK_MOCK.method.releaseLock(), 1);
+    Map<String, Object> releaseArgs = LOCK_MOCK.getCalls(LOCK_MOCK.method.releaseLock())[0];
+    Assert.areEqual(
+      new Set<Id>{ capacityId },
+      (Set<Id>) releaseArgs.get('capacityIds'),
+      'Should release the run capacities'
+    );
+    Assert.areEqual('test-job-123', releaseArgs.get('jobId'), 'Should release the run job lock');
+  }
+
+  @IsTest
+  private static void finalizeLotteryBatch_moreBatchesToCome_keepsLock() {
+    Id capacityId = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
+    Id runLogId = SObjectIds.generateFakeId(Schema.Lottery_Run_Log__c.SObjectType);
+    FinalizeResult batchResult = new FinalizeResult();
+    batchResult.hasMore = true;
+    batchResult.isSuccess = true;
+    LOCK_MOCK.when(LOCK_MOCK.method.verifyLock()).thenReturnVoid();
+    ORCHESTRATION_MOCK.when(ORCHESTRATION_MOCK.method.finalizeLotteryBatch())
+      .thenReturn(batchResult);
+
+    RunLotteryController.finalizeLotteryBatch(
+      new List<Id>{ capacityId },
+      runLogId,
+      'test-job-123',
+      null,
+      100
+    );
+
+    LOCK_MOCK.never(LOCK_MOCK.method.releaseLock());
+  }
+
+  @IsTest
+  private static void finalizeLotteryBatch_failedBatch_keepsLock() {
+    Id capacityId = SObjectIds.generateFakeId(Schema.Lottery_Capacity__c.SObjectType);
+    Id runLogId = SObjectIds.generateFakeId(Schema.Lottery_Run_Log__c.SObjectType);
+    FinalizeResult batchResult = new FinalizeResult();
+    batchResult.hasMore = false;
+    batchResult.isSuccess = false;
+    batchResult.errorMessage = 'Batch failed';
+    LOCK_MOCK.when(LOCK_MOCK.method.verifyLock()).thenReturnVoid();
+    ORCHESTRATION_MOCK.when(ORCHESTRATION_MOCK.method.finalizeLotteryBatch())
+      .thenReturn(batchResult);
+
+    RunLotteryController.finalizeLotteryBatch(
+      new List<Id>{ capacityId },
+      runLogId,
+      'test-job-123',
+      null,
+      100
+    );
+
+    LOCK_MOCK.never(LOCK_MOCK.method.releaseLock());
   }
 
   @IsTest
@@ -1259,10 +1658,7 @@ private class RunLotteryControllerTest {
 
     AUDIT_LOG_MOCK.when(AUDIT_LOG_MOCK.method.createAuditRecords()).thenReturn(5);
 
-    Integer count = RunLotteryController.createAuditRecords(
-      runLogId,
-      new List<Id>{ capacityId }
-    );
+    Integer count = RunLotteryController.createAuditRecords(runLogId, new List<Id>{ capacityId });
 
     Assert.areEqual(5, count, 'Should return count from audit service');
     AUDIT_LOG_MOCK.verify(AUDIT_LOG_MOCK.method.createAuditRecords());
@@ -1295,8 +1691,7 @@ private class RunLotteryControllerTest {
     expectedResult.hasMore = true;
     expectedResult.nextLotteryNumber = 11;
 
-    AUDIT_LOG_MOCK.when(AUDIT_LOG_MOCK.method.createAuditRecordsBatch())
-      .thenReturn(expectedResult);
+    AUDIT_LOG_MOCK.when(AUDIT_LOG_MOCK.method.createAuditRecordsBatch()).thenReturn(expectedResult);
 
     CreateAuditBatchResult result = RunLotteryController.createAuditRecordsBatch(
       runLogId,
@@ -1432,11 +1827,7 @@ private class RunLotteryControllerTest {
     );
 
     try {
-      RunLotteryController.rollbackAcademicInterestsBatch(
-        new List<Id>{ capacityId },
-        null,
-        null
-      );
+      RunLotteryController.rollbackAcademicInterestsBatch(new List<Id>{ capacityId }, null, null);
     } catch (Exception e) {
       throwing.threw(e);
     }

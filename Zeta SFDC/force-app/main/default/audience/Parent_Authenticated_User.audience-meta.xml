@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Audience xmlns="http://soap.sforce.com/2006/04/metadata">
+    <audienceName>Parent Authenticated User</audienceName>
+    <container>Zeta Charter Schools</container>
+    <criteria>
+        <criterion>
+            <criteriaNumber>1</criteriaNumber>
+            <criterionValue>
+                <profile>zeta parent portal user</profile>
+            </criterionValue>
+            <operator>Equal</operator>
+            <type>Profile</type>
+        </criterion>
+    </criteria>
+    <formulaFilterType>AllCriteriaMatch</formulaFilterType>
+    <isDefaultAudience>false</isDefaultAudience>
+    <targets>
+        <target>
+            <groupName>fa623b3c-de1e-43a4-93ba-a436dc87ec9d</groupName>
+            <priority>1</priority>
+            <targetType>ExperienceVariation</targetType>
+            <targetValue>Events_Events_Authorized_Page</targetValue>
+        </target>
+        <target>
+            <groupName>66bc0091-be23-4639-9904-37a809c0d124</groupName>
+            <priority>1</priority>
+            <targetType>ExperienceVariation</targetType>
+            <targetValue>Events_Register_Events_Register_Authorized_User_Page</targetValue>
+        </target>
+        <target>
+            <groupName>bb30c9a9-bd52-4ea6-aebb-4caf8c0f1561</groupName>
+            <priority>1</priority>
+            <targetType>ExperienceVariation</targetType>
+            <targetValue>Events_Detail_Events_Detail_Authorized_User_Page</targetValue>
+        </target>
+        <target>
+            <groupName>b70b055c-3253-4526-acf0-e717e6ac0a56</groupName>
+            <priority>1</priority>
+            <targetType>ExperienceVariation</targetType>
+            <targetValue>Contact_Support_Contact_Us_Authorized_User_Page</targetValue>
+        </target>
+        <target>
+            <groupName>c7566de1-5341-4cee-a983-7086dd5a5c05$#$deb82263-60ac-440a-b6e9-6b74952698ce</groupName>
+            <priority>1</priority>
+            <targetType>ExperienceVariation</targetType>
+            <targetValue>Events_Navigation_Multilevel_Navigation_Menu_Component_Properties</targetValue>
+        </target>
+        <target>
+            <groupName>97754851-adbc-4503-ba30-e06fefd90c0b$#$a8b25523-c011-4183-85f8-f0db6210a4a6</groupName>
+            <priority>1</priority>
+            <targetType>ExperienceVariation</targetType>
+            <targetValue>Default_Theme_Navigation_Menu_Component_Properties</targetValue>
+        </target>
+    </targets>
+</Audience>

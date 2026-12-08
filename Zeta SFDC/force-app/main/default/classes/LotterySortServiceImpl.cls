@@ -66,7 +66,8 @@ public with sharing class LotterySortServiceImpl implements LotterySortService {
 
     String query =
       'SELECT Id, Status, Current_Priority_Group__c, Date_of_Current_Priority_Change__c, ' +
-      'Randomized_Sort_Key__c, CreatedDate, IndividualApplicationId, School_Rank__c ' +
+      'Randomized_Sort_Key__c, CreatedDate, IndividualApplicationId, School_Rank__c, ' +
+      'Application_Submitted_Date__c, Original_Priority_Group__c ' +
       'FROM AcademicInterest ' +
       'WHERE Lottery_Capacity__c = :lotteryCapacityId AND Status = :status';
     List<AcademicInterest> eligibleStudents = (List<AcademicInterest>) databaseRepo.queryWithBinds(

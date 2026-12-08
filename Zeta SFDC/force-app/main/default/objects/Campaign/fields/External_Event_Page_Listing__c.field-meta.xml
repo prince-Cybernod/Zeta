@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>External_Event_Page_Listing__c</fullName>
+    <externalId>false</externalId>
+    <formula>IF(
+    Campaign_Record_Type_Name__c = &quot;Event&quot;,
+    $Label.Parent_Portal_Base_URL &amp; &quot;events-detail/?id=&quot; &amp; CASESAFEID(Id),
+    &quot;&quot;
+)</formula>
+    <label>External Event Page Listing</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
