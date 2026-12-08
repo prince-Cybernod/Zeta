@@ -4,22 +4,44 @@
     <containerType>Network</containerType>
     <label>Authorized User</label>
     <navigationMenuItem>
-        <label>Events</label>
+        <label>APPLICATIONS</label>
         <position>1</position>
-        <publiclyAvailable>false</publiclyAvailable>
-        <target>/events</target>
-        <type>InternalLink</type>
-    </navigationMenuItem>
-    <navigationMenuItem>
-        <label>My Applications</label>
-        <position>2</position>
         <publiclyAvailable>false</publiclyAvailable>
         <target>/</target>
         <type>InternalLink</type>
     </navigationMenuItem>
     <navigationMenuItem>
-        <label>Get Help</label>
+        <label>TASKS</label>
+        <position>2</position>
+        <publiclyAvailable>false</publiclyAvailable>
+        <target>/action-plans</target>
+        <type>InternalLink</type>
+    </navigationMenuItem>
+    <navigationMenuItem>
+        <label>EVENTS</label>
         <position>3</position>
+        <publiclyAvailable>false</publiclyAvailable>
+        <subMenu>
+            <navigationMenuItem>
+                <label>BROWSE EVENTS</label>
+                <position>0</position>
+                <publiclyAvailable>false</publiclyAvailable>
+                <target>/events</target>
+                <type>InternalLink</type>
+            </navigationMenuItem>
+            <navigationMenuItem>
+                <label>REGISTRATIONS</label>
+                <position>1</position>
+                <publiclyAvailable>false</publiclyAvailable>
+                <target>/action-center</target>
+                <type>InternalLink</type>
+            </navigationMenuItem>
+        </subMenu>
+        <type>MenuLabel</type>
+    </navigationMenuItem>
+    <navigationMenuItem>
+        <label>CONTACT US</label>
+        <position>4</position>
         <publiclyAvailable>false</publiclyAvailable>
         <target>/contactsupport</target>
         <type>InternalLink</type>

@@ -40,6 +40,34 @@
             <operator>equals</operator>
             <value>Applied,Eligible</value>
         </criteriaItems>
+        <criteriaItems>
+            <column>IndividualApplication.AcademicInterest$LearningProgram</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>contains</operator>
+            <value>Inwood</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>IndividualApplication$Grade_Applying_To__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>PK,K,1,2,3,4,5</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>IndividualApplication$Application_Timeline__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>2027 - 2028</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>IndividualApplication.AcademicInterest$School_Rank__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>1</value>
+        </criteriaItems>
         <language>en_US</language>
     </filter>
     <format>Tabular</format>

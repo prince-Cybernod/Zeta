@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Campaign_Start_Date_is_Tomorrow__c</fullName>
+    <description>TRUE if the Campaign starts tomorrow</description>
+    <formula>IF( Campaign.Event_Date__c = TODAY() +1, true, false)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>TRUE if the Campaign starts tomorrow</inlineHelpText>
+    <label>Campaign Start Date is Tomorrow</label>
+    <type>Checkbox</type>
+</CustomField>

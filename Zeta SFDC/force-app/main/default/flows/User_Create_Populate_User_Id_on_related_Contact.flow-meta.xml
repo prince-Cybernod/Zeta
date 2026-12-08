@@ -62,15 +62,12 @@ Created By: Elevation Solutions</description>
         <object>User</object>
         <recordTriggerType>Create</recordTriggerType>
         <scheduledPaths>
-            <pathType>AsyncAfterCommit</pathType>
-        </scheduledPaths>
-        <scheduledPaths>
-            <name>Delay_3_Minutes</name>
+            <name>Delay_5_Minutes</name>
             <connector>
                 <targetReference>Update_Contact_with_this_User_Id</targetReference>
             </connector>
-            <label>Delay 3 Minutes</label>
-            <offsetNumber>3</offsetNumber>
+            <label>Delay 5 Minutes</label>
+            <offsetNumber>5</offsetNumber>
             <offsetUnit>Minutes</offsetUnit>
             <recordField>CreatedDate</recordField>
             <timeSource>RecordField</timeSource>

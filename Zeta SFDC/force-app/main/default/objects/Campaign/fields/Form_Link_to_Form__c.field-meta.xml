@@ -3,10 +3,13 @@
     <fullName>Form_Link_to_Form__c</fullName>
     <externalId>false</externalId>
     <formula>IF(
-    Campaign_Record_Type_Name__c = &quot;Event&quot;,
-    $CustomMetadata.Form_Assembly_Forms__mdt.Event_Registration_Form.Form_URL__c &amp;
-    CASESAFEID(Id),
-    &quot;&quot;
+    NOT(ISBLANK(ZVC__Zoom_Webinar__c)),
+    ZVC__Zoom_Webinar__r.ZVC__Register_Url__c,
+    IF(
+        Campaign_Record_Type_Name__c = &quot;Event&quot;,
+        $Label.Parent_Portal_Base_URL &amp; &quot;/s/events-register/?id=&quot; &amp; CASESAFEID(Id),
+        &quot;&quot;
+    )
 )</formula>
     <label>Form: Link to Form</label>
     <required>false</required>

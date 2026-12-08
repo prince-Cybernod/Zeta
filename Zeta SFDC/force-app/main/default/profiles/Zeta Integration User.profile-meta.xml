@@ -281,6 +281,11 @@
         <visible>true</visible>
     </applicationVisibilities>
     <applicationVisibilities>
+        <application>standard__ScaleTestApp</application>
+        <default>false</default>
+        <visible>true</visible>
+    </applicationVisibilities>
+    <applicationVisibilities>
         <application>standard__Service</application>
         <default>false</default>
         <visible>true</visible>
@@ -479,6 +484,10 @@
     </classAccesses>
     <classAccesses>
         <apexClass>ActionPlansFieldPathFinderController</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>ActionPlansFieldPathFinderControllerTest</apexClass>
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
@@ -755,6 +764,14 @@
     </classAccesses>
     <classAccesses>
         <apexClass>CallableLogger_Tests</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>CampaignEventImageUploadController</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>CampaignEventImageUploadControllerTest</apexClass>
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
@@ -1054,6 +1071,34 @@
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>EventCatalogController</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EventCatalogControllerTest</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EventCatalogService</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EventCatalogServiceImpl</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EventCatalogServiceImplTest</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EventCatalogServiceMock</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EventFilterOptionsDto</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>ExecutionInfo</apexClass>
         <enabled>false</enabled>
     </classAccesses>
@@ -1076,6 +1121,10 @@
     <classAccesses>
         <apexClass>ExtractStringsFromCollectionTest</apexClass>
         <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>FileDistributionInvocable</apexClass>
+        <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
         <apexClass>FilterByCollection</apexClass>
@@ -1375,6 +1424,14 @@
     </classAccesses>
     <classAccesses>
         <apexClass>LeadManualConvertInvocable_T</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LeadMarketRoundRobin</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>LeadMarketRoundRobinTest</apexClass>
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
@@ -2191,6 +2248,10 @@
     </classAccesses>
     <classAccesses>
         <apexClass>PriorityItemTriggerTest</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>PublicEventDto</apexClass>
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
@@ -3883,6 +3944,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>AcademicTermEnrollment.Does_your_child_have_an_IEP__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>AcademicTermEnrollment.ELA_Q1_Score__c</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -3998,6 +4064,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>AcademicTermEnrollment.External_Term_Enrollment_Id__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>AcademicTermEnrollment.FERPA_Directory_Info_Notice__c</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -4093,6 +4164,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>AcademicTermEnrollment.IEP_Status__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>AcademicTermEnrollment.Immunization_Records__c</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -4163,11 +4239,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>AcademicTermEnrollment.Laptop_Tablet_Agreement__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>AcademicTermEnrollment.Last_Active_Status__c</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -4179,6 +4250,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>AcademicTermEnrollment.Learning_Program__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>AcademicTermEnrollment.Legacy_ATS_Administrator__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>AcademicTermEnrollment.Legacy_Assessment_Approver__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -4264,6 +4345,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>AcademicTermEnrollment.Media_Photo_Release__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>AcademicTermEnrollment.Mogli_Number_from_Person_Acccount__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -4428,6 +4514,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>AcademicTermEnrollment.Revisions_Made__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>AcademicTermEnrollment.Scheduled_Assessment_Date__c</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -4499,11 +4590,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>AcademicTermEnrollment.TELA_Fee_Assistance_Requested__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>AcademicTermEnrollment.TELA_Fee_Form__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8098,6 +8184,16 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Campaign.Audience__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Campaign.Borough__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Campaign.BudgetedCost</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -8123,7 +8219,22 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Campaign.Display_in_Catalogue__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Campaign.EndDate</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Campaign.End_Time__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Campaign.Event_Address__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8148,6 +8259,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Campaign.Event_Image_Focus__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Campaign.Event_Time__c</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -8159,6 +8275,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Campaign.ExpectedRevenue</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Campaign.External_Event_Page_Listing__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8178,12 +8299,27 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Campaign.Form_Public_Image_URL__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Campaign.Form_Send_1_day_reminder__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
         <field>Campaign.Form_Send_Confirmation_Email__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Campaign.Grade_Band__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Campaign.Grade__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8254,6 +8390,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Campaign.IsActive</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Campaign.Is_This_Event_Held_at_a_Zeta_School__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8338,6 +8479,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Campaign.Start_Time__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Campaign.Status</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -8358,12 +8504,27 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Campaign.Ticket_Open_Date__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Campaign.Ticket_Price__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
         <field>Campaign.Ticket_Type__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Campaign.Tickets_Open_Today__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Campaign.Tickets_Remaining__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8403,7 +8564,22 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Campaign.Zeta_School__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>CampaignMember.Applied_at_Event__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>CampaignMember.Campaign_Start_Date_is_Tomorrow__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>CampaignMember.Internal_Registration_URL__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8429,6 +8605,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>CampaignMember.Registration_QR_Code__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>CampaignMember.Send_1_Day_Reminder__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>CampaignMember.Send_Confirmation_Email__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -13468,11 +13654,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>IndividualApplication.Current_Priority_Group__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>IndividualApplication.Current_School_Name__c</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -13504,6 +13685,21 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>IndividualApplication.Default_Gateway__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>IndividualApplication.Draft_App_Attempt_2__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>IndividualApplication.Draft_App_Attempt_3__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>IndividualApplication.Draft__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -13658,6 +13854,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>IndividualApplication.Not_Contactable__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>IndividualApplication.Offer_Expiration_Date__c</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -13804,6 +14005,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>IndividualApplication.School_Start_Age__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>IndividualApplication.Secondary_Guardian_Contact_Id__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -14078,6 +14284,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Individualized_Education_Program__c.Does_your_child_have_an_IEP__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Individualized_Education_Program__c.ELL_Grad_Year__c</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -14318,12 +14529,22 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Individualized_Education_Program__c.TELA_Fee_Assistance_Requested__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Individualized_Education_Program__c.Updated_with_the_IEP_from_SESIS__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
         <field>Individualized_Education_Program__c.Uploaded_IEP__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Individualized_Education_Program__c.Zoho_Individualized_Education_Program__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -19333,6 +19554,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>MarketingGoal.DataSpaceId</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>MarketingGoal.Description</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -19373,6 +19599,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>MarketingGoal.MarketingGoalTemplateId</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>MarketingGoal.MeasureType</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -19394,6 +19625,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>MarketingGoal.SemanticMetricDefinitionId</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>MarketingGoal.SemanticModelId</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -19424,6 +19660,21 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>MarketingGoal.Type</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>MarketingGoalTemplate.DataSpaceId</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>MarketingGoalTemplate.SemanticMetricDefinitionId</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>MarketingGoalTemplate.SemanticModelId</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -29502,7 +29753,19 @@
     </flowAccesses>
     <flowAccesses>
         <enabled>false</enabled>
+        <flow>Campaign_Member_Campaign_Open_Sold_Out_When_Cancelled</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
         <flow>Campaign_Member_Campaign_Sold_Out</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>Campaign_Member_One_Day_Reminder</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>Campaign_Member_Send_Confirmation_Email</flow>
     </flowAccesses>
     <flowAccesses>
         <enabled>false</enabled>
@@ -29511,6 +29774,10 @@
     <flowAccesses>
         <enabled>false</enabled>
         <flow>Campaign_Record_Triggered_Set_Campaign_Name</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>Campaign_Set_Tickets_Available_on_Open_Date_Scheduled</flow>
     </flowAccesses>
     <flowAccesses>
         <enabled>false</enabled>
@@ -29535,6 +29802,10 @@
     <flowAccesses>
         <enabled>false</enabled>
         <flow>Case_Update_Account_when_Contact_Id_Populated</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>Change_Application_Owner</flow>
     </flowAccesses>
     <flowAccesses>
         <enabled>false</enabled>
@@ -29575,6 +29846,10 @@
     <flowAccesses>
         <enabled>false</enabled>
         <flow>Create_AccountContactRelationship</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>Create_Account_Flow</flow>
     </flowAccesses>
     <flowAccesses>
         <enabled>false</enabled>
@@ -29687,6 +29962,10 @@
     <flowAccesses>
         <enabled>false</enabled>
         <flow>EmailMessage_Update_Lead_Bounce_Status</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>IEP_After_Save_Sync_IEP_Status_with_IEP_Status_on_related_ATE</flow>
     </flowAccesses>
     <flowAccesses>
         <enabled>false</enabled>
@@ -29879,6 +30158,14 @@
     <flowAccesses>
         <enabled>false</enabled>
         <flow>Learning_Update_School_Id</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>License_Utilization_Alert</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>License_Utilization_Notification</flow>
     </flowAccesses>
     <flowAccesses>
         <enabled>false</enabled>
@@ -30211,6 +30498,26 @@
     <flowAccesses>
         <enabled>false</enabled>
         <flow>flow_701cv000015BO0PAAW_1785364252495</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>flow_701cv00001iMzayAAC_1795664591239</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>flow_701cv00001iNR0vAAG_1795664833977</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>flow_701cv00001l8eslAAA_1796077840751</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>flow_701cv00001mmxWIAAY_1796411575287</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>flow_701cv00001mn6jFAAQ_1796411635530</flow>
     </flowAccesses>
     <flowAccesses>
         <enabled>false</enabled>
@@ -30638,6 +30945,9 @@
         <layout>DataQuickAttribute-Shortcut Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
+        <layout>DataSpace-Data Space Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
         <layout>DataStream-Data Stream Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
@@ -31024,6 +31334,9 @@
     </layoutAssignments>
     <layoutAssignments>
         <layout>MktCalculatedInsight-Calculated Insight Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>MktDataTransform-Data Transform Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
         <layout>OmniDataTransform-Omni Data Transformation Layout</layout>
@@ -32757,6 +33070,10 @@
     </tabVisibilities>
     <tabVisibilities>
         <tab>standard-DevopsEnvironment</tab>
+        <visibility>Hidden</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
+        <tab>standard-DevopsManifest</tab>
         <visibility>Hidden</visibility>
     </tabVisibilities>
     <tabVisibilities>

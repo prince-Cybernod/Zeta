@@ -75,10 +75,15 @@
           "lightning:margin" : "{!$brand.spacing.none}",
           "lightning:padding" : "{!$brand.spacing.xSmall}",
           "reverseOrderOnMobile" : false,
+          "sfdc_cms:schema" : {
+            "$schema" : "sfdc://metaschema/sfdc_cms__propertyType",
+            "properties" : { },
+            "type" : "object"
+          },
           "stackOnMobile" : true
         },
         "definition" : "lightning/section",
-        "id" : "faa10f34-d0f0-4a2f-be73-2688eb54324d",
+        "id" : "d6d5a163-610a-448b-b75b-831cb46ed5bf",
         "type" : "block",
         "children" : [ {
           "attributes" : {
@@ -93,10 +98,15 @@
             "lightning:colorScheme" : "{!$brand.colorScheme}",
             "lightning:margin" : "{!$brand.spacing.none}",
             "lightning:padding" : "{!$brand.spacing.xSmall}",
-            "lightning:verticalAlignment" : "top"
+            "lightning:verticalAlignment" : "top",
+            "sfdc_cms:schema" : {
+              "$schema" : "sfdc://metaschema/sfdc_cms__propertyType",
+              "properties" : { },
+              "type" : "object"
+            }
           },
           "definition" : "lightning/column",
-          "id" : "9b9be90e-f1ef-4180-8b33-120639533ccb",
+          "id" : "6b4ce10b-1da6-48bc-8652-d8e4db0e084f",
           "type" : "block",
           "children" : [ {
             "attributes" : {
@@ -126,183 +136,36 @@
                     "name" : "group2",
                     "resource" : "{!group1.ssot__AccountContact__dlm}"
                   }, {
-                    "expressionRule" : {
-                      "criteriaType" : "AnyCriterionMatches",
-                      "description" : "",
-                      "expressionCriteria" : [ ],
-                      "name" : "group3_rule"
-                    },
                     "expressionSort" : {
-                      "orderBy" : "School_Name__c",
+                      "orderBy" : "Guardian_Application__c",
                       "sortOrder" : "DESC"
                     },
                     "name" : "group3",
-                    "resource" : "{!group2.School_Application__dlm}"
-                  } ]
-                },
-                "definition" : "sfdc_cms__multiLevelExpression",
-                "label" : "School_Application",
-                "sfdcExpressionKey" : "School_Application"
-              },
-              "lightning:expressions" : [ {
-                "attributes" : {
-                  "value" : "{{fallback (get (get School_Application @index) \"School_Name__c\") \"\"}}"
-                },
-                "default" : "",
-                "definition" : "sfdc_cms__handlebarExpression",
-                "label" : "School_Name_1",
-                "sfdcExpressionKey" : "School_Name_1"
-              }, {
-                "attributes" : {
-                  "value" : "{{fallback (get (get School_Application @index) \"Status__c\") \"\"}}"
-                },
-                "default" : "",
-                "definition" : "sfdc_cms__handlebarExpression",
-                "label" : "Status_1_repeater",
-                "sfdcExpressionKey" : "Status_1_repeater"
-              } ],
-              "lightning:margin" : "{!$brand.spacing.none}",
-              "lightning:padding" : "{!$brand.spacing.none}",
-              "stackOnMobile" : true
-            },
-            "definition" : "lightning/repeater",
-            "id" : "1a2f46c8-7769-4e37-ade7-dad31be6bb33",
-            "type" : "block",
-            "children" : [ {
-              "attributes" : {
-                "lightning:borderRadius" : "{!$brand.borderRadius.square}",
-                "lightning:borderWidth" : "{!$brand.borderWeight.none}",
-                "lightning:colorScheme" : "{!$brand.colorScheme}",
-                "lightning:margin" : "{!$brand.spacing.none}",
-                "lightning:padding" : "{!$brand.spacing.none}"
-              },
-              "definition" : "lightning/cardLayout",
-              "id" : "73e4b2cd-d229-4451-b833-e60456c71fba",
-              "type" : "block",
-              "children" : [ {
-                "attributes" : {
-                  "columnWidth" : 12.0,
-                  "lightning:backgroundImage" : {
-                    "position" : "center center",
-                    "repeat" : "no-repeat",
-                    "size" : "cover"
-                  },
-                  "lightning:borderRadius" : "{!$brand.borderRadius.square}",
-                  "lightning:borderWidth" : "{!$brand.borderWeight.none}",
-                  "lightning:colorScheme" : "{!$brand.colorScheme}",
-                  "lightning:margin" : "{!$brand.spacing.none}",
-                  "lightning:padding" : "{!$brand.spacing.xSmall}",
-                  "lightning:verticalAlignment" : "top"
-                },
-                "definition" : "lightning/column",
-                "id" : "ac8944ea-5cc1-4129-bd8e-601bfdd318b8",
-                "type" : "block",
-                "children" : [ {
-                  "attributes" : {
-                    "align" : "start",
-                    "level" : 3.0,
-                    "lightning:borderRadius" : "{!$brand.borderRadius.square}",
-                    "lightning:borderWidth" : "{!$brand.borderWeight.none}",
-                    "lightning:colorGroup" : {
-                      "backgroundColor" : "{!$brand.colorScheme.root}",
-                      "borderColor" : "{!$brand.colorScheme.neutral}",
-                      "linkColor" : "{!$brand.colorScheme.primaryAccent}",
-                      "textColor" : "{!$brand.colorScheme.contrast}"
-                    },
-                    "lightning:margin" : "{!$brand.spacing.none}",
-                    "lightning:padding" : "{!$brand.spacing.none}",
-                    "lightning:typography" : "{!$brand.typography.heading.heading3}",
-                    "text" : " Your Schools and Status Test 1"
-                  },
-                  "definition" : "lightning/heading",
-                  "id" : "cd47648d-fd15-4767-87a6-2a90751ee0c3",
-                  "type" : "block"
-                }, {
-                  "attributes" : {
-                    "align" : "start",
-                    "lightning:borderRadius" : "{!$brand.borderRadius.square}",
-                    "lightning:borderWidth" : "{!$brand.borderWeight.none}",
-                    "lightning:colorGroup" : {
-                      "backgroundColor" : "{!$brand.colorScheme.root}",
-                      "borderColor" : "{!$brand.colorScheme.neutral}",
-                      "linkColor" : "{!$brand.colorScheme.primaryAccent}",
-                      "textColor" : "{!$brand.colorScheme.contrast}"
-                    },
-                    "lightning:margin" : "{!$brand.spacing.none}",
-                    "lightning:padding" : "{!$brand.spacing.none}",
-                    "lightning:typography" : "{!$brand.typography.paragraph.paragraph1}",
-                    "text" : "<br /><br /><br />{!$Expression.School_Name_1} {!$Expression.Status_1_repeater}<br /><br />"
-                  },
-                  "definition" : "lightning/paragraph",
-                  "id" : "bfabdfc4-45bb-4cf1-b769-707ed5a48544",
-                  "type" : "block"
-                } ]
-              } ]
-            } ]
-          }, {
-            "attributes" : {
-              "itemsPerRow" : 2.0,
-              "itemsToDisplay" : 2.0,
-              "layoutStyle" : "card",
-              "lightning:borderRadius" : "{!$brand.borderRadius.square}",
-              "lightning:borderWidth" : "{!$brand.borderWeight.none}",
-              "lightning:colorScheme" : "{!$brand.colorScheme}",
-              "lightning:expression" : {
-                "attributes" : {
-                  "expressionGroups" : [ {
-                    "expressionSort" : {
-                      "orderBy" : "SourceRecordId__c",
-                      "sortOrder" : "DESC"
-                    },
-                    "name" : "group0",
-                    "resource" : "{!$dataGraph.IndividualIdentityLink__dlm}"
-                  }, {
-                    "name" : "group1",
-                    "resource" : "{!group0.ssot__Individual__dlm}"
+                    "resource" : "{!group2.Guardian_Application__dlm}"
                   }, {
                     "expressionSort" : {
-                      "orderBy" : "ssot__Id__c",
-                      "sortOrder" : "DESC"
-                    },
-                    "name" : "group2",
-                    "resource" : "{!group1.ssot__AccountContact__dlm}"
-                  }, {
-                    "expressionSort" : {
-                      "orderBy" : "ssot__Id__c",
-                      "sortOrder" : "DESC"
-                    },
-                    "name" : "group3",
-                    "resource" : "{!group2.ssot__Application__dlm}"
-                  }, {
-                    "expressionRule" : {
-                      "criteriaType" : "AnyCriterionMatches",
-                      "description" : "",
-                      "expressionCriteria" : [ ],
-                      "name" : "group4_rule"
-                    },
-                    "expressionSort" : {
-                      "orderBy" : "School_Name__c",
+                      "orderBy" : "Id__c",
                       "sortOrder" : "DESC"
                     },
                     "name" : "group4",
-                    "resource" : "{!group3.School_Application__dlm_3KNvRaNt}"
+                    "resource" : "{!group3.Guardian_School_Application_dll__dlm}"
                   } ]
                 },
                 "definition" : "sfdc_cms__multiLevelExpression",
-                "label" : "School_Application_1",
-                "sfdcExpressionKey" : "School_Application_1"
+                "label" : "Guardian_School_Application_dll",
+                "sfdcExpressionKey" : "Guardian_School_Application_dll"
               },
               "lightning:expressions" : [ {
                 "attributes" : {
-                  "value" : "{{fallback (get (get School_Application_1 @index) \"School_Name__c\") \"\"}}"
+                  "value" : "{{fallback (propercase (get (get Guardian_School_Application_dll @index) \"fx_SchoolName_c__c\")) \"\"}}"
                 },
                 "default" : "",
                 "definition" : "sfdc_cms__handlebarExpression",
-                "label" : "School_Name_2",
-                "sfdcExpressionKey" : "School_Name_2"
+                "label" : "fx_SchoolName",
+                "sfdcExpressionKey" : "fx_SchoolName"
               }, {
                 "attributes" : {
-                  "value" : "{{fallback (get (get School_Application_1 @index) \"Status__c\") \"\"}}"
+                  "value" : "{{fallback (get (get Guardian_School_Application_dll @index) \"Status__c\") \"\"}}"
                 },
                 "default" : "",
                 "definition" : "sfdc_cms__handlebarExpression",
@@ -311,10 +174,15 @@
               } ],
               "lightning:margin" : "{!$brand.spacing.none}",
               "lightning:padding" : "{!$brand.spacing.none}",
+              "sfdc_cms:schema" : {
+                "$schema" : "sfdc://metaschema/sfdc_cms__propertyType",
+                "properties" : { },
+                "type" : "object"
+              },
               "stackOnMobile" : true
             },
             "definition" : "lightning/repeater",
-            "id" : "68de809c-b175-47e3-82f6-36048e8a9303",
+            "id" : "f6fcbc8f-d5eb-41f7-bae2-567878d9f8aa",
             "type" : "block",
             "children" : [ {
               "attributes" : {
@@ -322,30 +190,69 @@
                 "lightning:borderWidth" : "{!$brand.borderWeight.none}",
                 "lightning:colorScheme" : "{!$brand.colorScheme}",
                 "lightning:margin" : "{!$brand.spacing.none}",
-                "lightning:padding" : "{!$brand.spacing.none}"
+                "lightning:padding" : "{!$brand.spacing.none}",
+                "sfdc_cms:schema" : {
+                  "$schema" : "sfdc://metaschema/sfdc_cms__propertyType",
+                  "properties" : { },
+                  "type" : "object"
+                }
               },
               "definition" : "lightning/cardLayout",
-              "id" : "a96f0e25-f85f-4367-adb0-83194175adad",
+              "id" : "ada79c85-cc37-440f-8073-fe8a22a0e457",
               "type" : "block",
               "children" : [ {
                 "attributes" : {
                   "columnWidth" : 12.0,
+                  "lightning:backgroundImage" : {
+                    "position" : "center center",
+                    "repeat" : "no-repeat",
+                    "size" : "cover"
+                  },
                   "lightning:borderRadius" : "{!$brand.borderRadius.square}",
                   "lightning:borderWidth" : "{!$brand.borderWeight.none}",
                   "lightning:colorScheme" : "{!$brand.colorScheme}",
                   "lightning:margin" : "{!$brand.spacing.none}",
                   "lightning:padding" : "{!$brand.spacing.xSmall}",
                   "lightning:verticalAlignment" : "top",
-                  "lightning:backgroundImage" : {
-                    "repeat" : "no-repeat",
-                    "position" : "center center",
-                    "size" : "cover"
+                  "sfdc_cms:schema" : {
+                    "$schema" : "sfdc://metaschema/sfdc_cms__propertyType",
+                    "properties" : { },
+                    "type" : "object"
                   }
                 },
                 "definition" : "lightning/column",
-                "id" : "4c8676a4-72a7-43ec-bfba-14ab869344ac",
+                "id" : "f78c7ca9-fcb1-4544-af45-40dabb063c98",
                 "type" : "block",
                 "children" : [ {
+                  "attributes" : {
+                    "imageFitConfig" : {
+                      "width" : {
+                        "unit" : "%",
+                        "value" : 100.0
+                      }
+                    },
+                    "lightning:borderRadius" : "{!$brand.borderRadius.square}",
+                    "lightning:borderWidth" : "{!$brand.borderWeight.none}",
+                    "lightning:colorGroup" : {
+                      "backgroundColor" : "{!$brand.colorScheme.root}",
+                      "borderColor" : "{!$brand.colorScheme.neutral}",
+                      "linkColor" : "{!$brand.colorScheme.primaryAccent}",
+                      "textColor" : "{!$brand.colorScheme.contrast}"
+                    },
+                    "lightning:horizontalAlignment" : "center",
+                    "lightning:margin" : "{!$brand.spacing.none}",
+                    "lightning:padding" : "{!$brand.spacing.none}",
+                    "lightning:typography" : "{!$brand.typography.paragraph.paragraph1}",
+                    "sfdc_cms:schema" : {
+                      "$schema" : "sfdc://metaschema/sfdc_cms__propertyType",
+                      "properties" : { },
+                      "type" : "object"
+                    }
+                  },
+                  "definition" : "lightning/image",
+                  "id" : "888a1f0f-b367-46e6-a0d1-4057d3f4de7f",
+                  "type" : "block"
+                }, {
                   "attributes" : {
                     "align" : "start",
                     "level" : 3.0,
@@ -360,10 +267,15 @@
                     "lightning:margin" : "{!$brand.spacing.none}",
                     "lightning:padding" : "{!$brand.spacing.none}",
                     "lightning:typography" : "{!$brand.typography.heading.heading3}",
-                    "text" : "Your School and Status Test 2"
+                    "sfdc_cms:schema" : {
+                      "$schema" : "sfdc://metaschema/sfdc_cms__propertyType",
+                      "properties" : { },
+                      "type" : "object"
+                    },
+                    "text" : " {!$Expression.fx_SchoolName}"
                   },
                   "definition" : "lightning/heading",
-                  "id" : "8f5f2053-e69b-43e5-ad5f-b9802aeff966",
+                  "id" : "9b263d7d-bab9-4d07-879f-d66d9f7b6add",
                   "type" : "block"
                 }, {
                   "attributes" : {
@@ -379,15 +291,79 @@
                     "lightning:margin" : "{!$brand.spacing.none}",
                     "lightning:padding" : "{!$brand.spacing.none}",
                     "lightning:typography" : "{!$brand.typography.paragraph.paragraph1}",
-                    "text" : "<br /><br />{!$Expression.School_Name_2}<br />{!$Expression.Status_1}"
+                    "sfdc_cms:schema" : {
+                      "$schema" : "sfdc://metaschema/sfdc_cms__propertyType",
+                      "properties" : { },
+                      "type" : "object"
+                    },
+                    "text" : " {!$Expression.Status_1}"
                   },
                   "definition" : "lightning/paragraph",
-                  "id" : "20991046-c972-48a7-a6dd-7b131e63a235",
+                  "id" : "e47d1b65-9977-431d-ae0d-3da72cf5b44c",
+                  "type" : "block"
+                }, {
+                  "attributes" : {
+                    "lightning:borderRadius" : "{!$brand.buttonStyleGroup.primary.lightning:borderRadius}",
+                    "lightning:borderWidth" : "{!$brand.buttonStyleGroup.primary.lightning:borderWidth}",
+                    "lightning:buttonColorGroup" : "{!$brand.buttonStyleGroup.primary.lightning:buttonColorGroup}",
+                    "lightning:horizontalAlignment" : "center",
+                    "lightning:margin" : "{!$brand.spacing.none}",
+                    "lightning:padding" : "{!$brand.buttonStyleGroup.primary.lightning:padding}",
+                    "lightning:typography" : "{!$brand.buttonStyleGroup.primary.lightning:typography}",
+                    "sfdc_cms:schema" : {
+                      "$schema" : "sfdc://metaschema/sfdc_cms__propertyType",
+                      "properties" : { },
+                      "type" : "object"
+                    },
+                    "sfdc_cms:styleGroup" : "{!$brand.buttonStyleGroup.primary}",
+                    "text" : "Button",
+                    "width" : "auto"
+                  },
+                  "definition" : "lightning/actionButton",
+                  "id" : "3b6d8b60-8ff0-4ed5-a181-2ce7ad47ffc7",
                   "type" : "block"
                 } ]
               } ]
             } ]
           } ]
+        } ]
+      }, {
+        "attributes" : {
+          "lightning:backgroundImage" : {
+            "position" : "center center",
+            "repeat" : "no-repeat",
+            "size" : "cover"
+          },
+          "lightning:borderRadius" : "{!$brand.borderRadius.square}",
+          "lightning:borderWidth" : "{!$brand.borderWeight.none}",
+          "lightning:colorScheme" : "{!$brand.colorScheme}",
+          "lightning:margin" : "{!$brand.spacing.none}",
+          "lightning:padding" : "{!$brand.spacing.xSmall}",
+          "reverseOrderOnMobile" : false,
+          "stackOnMobile" : true
+        },
+        "definition" : "lightning/section",
+        "id" : "faa10f34-d0f0-4a2f-be73-2688eb54324d",
+        "type" : "block",
+        "children" : [ {
+          "attributes" : {
+            "columnWidth" : 12.0,
+            "lightning:backgroundImage" : {
+              "position" : "center center",
+              "repeat" : "no-repeat",
+              "size" : "cover"
+            },
+            "lightning:borderRadius" : "{!$brand.borderRadius.square}",
+            "lightning:borderWidth" : "{!$brand.borderWeight.none}",
+            "lightning:colorScheme" : "{!$brand.colorScheme}",
+            "lightning:margin" : "{!$brand.spacing.none}",
+            "lightning:padding" : "{!$brand.spacing.xSmall}",
+            "lightning:verticalAlignment" : "top"
+          },
+          "definition" : "lightning/column",
+          "id" : "9b9be90e-f1ef-4180-8b33-120639533ccb",
+          "type" : "block",
+          "children" : [ ]
         } ]
       }, {
         "attributes" : {

@@ -134,23 +134,8 @@
 
 /* Header */
 .zeta-header {
-  position: sticky;
-  top: 0;
-
-  /* Sit above the stepper (whose active circle creates its own stacking
-     context via transform and also resolves to z-index:1). Without a higher
-     z-index the later-in-DOM stepper wins the tie and its circles/labels
-     bleed through this sticky header while scrolling. Kept below the modal
-     overlays (z-index:200). */
-  z-index: 100;
   background: var(--zeta-navy);
   box-shadow: var(--zeta-shadow-md);
-}
-
-/* Hosts that supply their own page chrome opt out of the sticky, which would
-   otherwise pin this header over their navigation. */
-.zeta-header--static {
-  position: static;
 }
 
 .header-content {
@@ -568,8 +553,8 @@
   position: sticky;
   bottom: 0;
 
-  /* Match the header: keep this sticky footer above the scrolling content
-     (including the stepper's transformed circles) but below modal overlays. */
+  /* Keep this sticky footer above the scrolling content (including the
+     stepper's transformed circles) but below modal overlays. */
   z-index: 100;
   background: #fff;
   border-top: 1px solid var(--zeta-gray-100);

@@ -4,57 +4,48 @@
     <description>Indicates the current completion status of required re-enrollment forms based on student type, enrollment status, intent to return, and form activity. Values reflect whether re-enrollment has not started, is in progress, is complete, or is not applicable.</description>
     <externalId>false</externalId>
     <formula>IF(
-
 /* ---------- COMPLETE ---------- */
 AND(
-TEXT(LearnerAccount.Student_Type__c) = &quot;Returning&quot;,
+TEXT(Student_Type__c) = &quot;Returning&quot;,
 OR(
-TEXT(TELA_Fee_Verification__c) = &quot;Verified&quot;,
+CONTAINS(TEXT(TELA_Fee_Verification__c), &quot;Verified&quot;),
 TEXT(TELA_Fee_Verification__c) = &quot;Waived&quot;
 ),
-CONTAINS(TEXT(Student_Info_Contact_Form__c),&quot;V&quot;),
-CONTAINS(TEXT(Parent_Contract__c),&quot;V&quot;),
-CONTAINS(TEXT(FERPA_Directory_Info_Notice__c),&quot;V&quot;),
-CONTAINS(TEXT(Housing_Questionnaire__c),&quot;V&quot;),
-NOT(ISBLANK(Housing_ATS_Code__c))
+CONTAINS(TEXT(Student_Info_Contact_Form__c), &quot;Verified&quot;),
+CONTAINS(TEXT(Parent_Contract__c), &quot;Verified&quot;),
+CONTAINS(TEXT(FERPA_Directory_Info_Notice__c), &quot;Verified&quot;),
+CONTAINS(TEXT(Housing_Questionnaire__c), &quot;Verified&quot;),
+CONTAINS(TEXT(Housing_ATS_Code__c), &quot;(&quot;)
 ),
-
 &quot;Complete&quot;,
-
 IF(
-
 /* ---------- STARTED ---------- */
 AND(
-CONTAINS(TEXT(LearnerAccount.Student_Type__c),&quot;R&quot;),
+TEXT(Student_Type__c) = &quot;Returning&quot;,
 OR(
-CONTAINS(TEXT(EnrollmentStatus),&quot;2&quot;),
-CONTAINS(TEXT(EnrollmentStatus),&quot;5&quot;)
+CONTAINS(TEXT(EnrollmentStatus), &quot;2&quot;),
+CONTAINS(TEXT(EnrollmentStatus), &quot;5&quot;)
 ),
 OR(
-CONTAINS(TEXT(TELA_Fee_Form__c),&quot;fi&quot;),
-CONTAINS(TEXT(TELA_Fee_Verification__c),&quot;fi&quot;),
-CONTAINS(TEXT(Student_Info_Contact_Form__c),&quot;fi&quot;),
-CONTAINS(TEXT(Uploaded_IEP__c),&quot;fi&quot;),
-CONTAINS(TEXT(MAF_Upload__c),&quot;fi&quot;),
-CONTAINS(TEXT(Parent_Contract__c),&quot;fi&quot;),
-CONTAINS(TEXT(FERPA_Directory_Info_Notice__c),&quot;fi&quot;),
-CONTAINS(TEXT(Immunization_Records__c),&quot;fi&quot;),
-CONTAINS(TEXT(Physical_Upload__c),&quot;fi&quot;),
-CONTAINS(TEXT(Housing_Questionnaire__c),&quot;fi&quot;),
-NOT(ISBLANK(Housing_ATS_Code__c))
+TEXT(TELA_Fee_Verification__c) &lt;&gt; &quot;Not yet done&quot;,
+TEXT(Student_Info_Contact_Form__c) &lt;&gt; &quot;Not yet done&quot;,
+TEXT(Uploaded_IEP__c) &lt;&gt; &quot;Not yet uploaded/unknown if applicable&quot;,
+TEXT(MAF_Upload__c) &lt;&gt; &quot;Not yet uploaded/unknown if applicable&quot;,
+TEXT(Parent_Contract__c) &lt;&gt; &quot;Not yet done&quot;,
+TEXT(FERPA_Directory_Info_Notice__c) &lt;&gt; &quot;Not yet done&quot;,
+TEXT(Immunization_Records__c) &lt;&gt; &quot;Not yet uploaded&quot;,
+TEXT(Physical_Upload__c) &lt;&gt; &quot;Not yet uploaded&quot;,
+TEXT(Housing_Questionnaire__c) &lt;&gt; &quot;Not yet done&quot;,
+CONTAINS(TEXT(Housing_ATS_Code__c), &quot;(&quot;)
 )
 ),
-
 &quot;Started&quot;,
-
 IF(
-TEXT(LearnerAccount.Student_Type__c) = &quot;Returning&quot;,
+TEXT(Student_Type__c) = &quot;Returning&quot;,
 &quot;Not Started&quot;,
 &quot;N/A&quot;
 )
-
 )
-
 )</formula>
     <inlineHelpText>Indicates the current completion status of required re-enrollment forms based on student type, enrollment status, intent to return, and form activity. Values reflect whether re-enrollment has not started, is in progress, is complete, or is not applicable.</inlineHelpText>
     <label>Re-Enrollment Forms Status</label>

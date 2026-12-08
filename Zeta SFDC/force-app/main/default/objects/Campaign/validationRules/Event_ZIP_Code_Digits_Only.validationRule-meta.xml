@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Event_ZIP_Code_Digits_Only</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    NOT(ISBLANK(Event_Address__PostalCode__s)),
+    NOT(REGEX(Event_Address__PostalCode__s, &quot;[0-9]+&quot;))
+)</errorConditionFormula>
+    <errorDisplayField>Event_Address__PostalCode__s</errorDisplayField>
+    <errorMessage>Enter the event ZIP code using digits only.</errorMessage>
+</ValidationRule>

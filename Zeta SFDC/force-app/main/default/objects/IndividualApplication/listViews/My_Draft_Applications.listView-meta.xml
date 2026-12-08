@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>My_Draft_Applications</fullName>
+    <columns>Name</columns>
+    <columns>fxApplicant_First_Name__c</columns>
+    <columns>fxApplicant_Last_Name__c</columns>
+    <columns>Status</columns>
+    <columns>CreatedDate</columns>
+    <columns>Grade_Applying_To__c</columns>
+    <columns>Converting_Team_Member__c</columns>
+    <columns>Owner</columns>
+    <columns>Lead_Source__c</columns>
+    <columns>Application_Timeline__c</columns>
+    <filterScope>Mine</filterScope>
+    <filters>
+        <field>Application_Timeline__c</field>
+        <operation>equals</operation>
+        <value>2027 - 2028</value>
+    </filters>
+    <filters>
+        <field>Created_for_Testing__c</field>
+        <operation>equals</operation>
+        <value>0</value>
+    </filters>
+    <filters>
+        <field>Status</field>
+        <operation>equals</operation>
+        <value>Draft</value>
+    </filters>
+    <filters>
+        <field>Not_Contactable__c</field>
+        <operation>equals</operation>
+        <value>0</value>
+    </filters>
+    <filters>
+        <field>Draft_App_Attempt_3__c</field>
+        <operation>equals</operation>
+    </filters>
+    <label>My Draft Applications</label>
+</ListView>

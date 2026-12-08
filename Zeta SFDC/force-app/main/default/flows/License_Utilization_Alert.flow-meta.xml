@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Create an alert when license utilization crosses defined thresholds and send notifications to specified users.</description>
+        <name>Create_License_Utilization_Alert</name>
+        <label>Create License Utilization Alert</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>createLicenseUtilizationAlert</actionName>
+        <actionType>createLicenseUtilizationAlert</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>collectLicenses</name>
+            <value>
+                <elementReference>CollectLicenses</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>licenseType</name>
+            <value>
+                <elementReference>LicenseType_UserLicense</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>alertTriggerType</name>
+            <value>
+                <elementReference>AlertTriggerType_ThresholdPercent</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>alertTriggerValue</name>
+            <value>
+                <elementReference>SetThresholdValue</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>createLicenseUtilizationAlert</nameSegment>
+        <offset>0</offset>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Indicate licenses for which you want to receive alerts. The LicenseType is User License or Permission Set License (PSL), based on the selection made during the alert creation step. The default value is the Salesforce user license.</description>
+        <name>Assign_License_Values</name>
+        <label>Assign License Values</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>CollectLicenses</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <stringValue>Salesforce</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Assign_Thresholds_Percent</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Define the threshold percentage values that trigger license alerts. The default values are 80 and 90.</description>
+        <name>Assign_Thresholds_Percent</name>
+        <label>Assign Thresholds</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>SetThresholdValue</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>80.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>SetThresholdValue</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>90.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Create_License_Utilization_Alert</targetReference>
+        </connector>
+    </assignments>
+    <constants>
+        <description>Constant &quot;ThresholdPercent&quot;: An alert type that is triggered when the percentage of a license consumed exceeds the specified threshold.</description>
+        <name>AlertTriggerType_ThresholdPercent</name>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>ThresholdPercent</stringValue>
+        </value>
+    </constants>
+    <constants>
+        <description>Constant &quot;PermissionSetLicense&quot;: Defines the LicenseType as a permission set license.</description>
+        <name>LicenseType_PermissionSetLicense</name>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>PermissionSetLicense</stringValue>
+        </value>
+    </constants>
+    <constants>
+        <description>Constant &quot;UserLicense&quot;: Defines the LicenseType as a user license.</description>
+        <name>LicenseType_UserLicense</name>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>UserLicense</stringValue>
+        </value>
+    </constants>
+    <description>Sets alert thresholds to 80% and 90% utilization.</description>
+    <environments>Default</environments>
+    <interviewLabel>License | Utilization Alert {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>License | Utilization Alert</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <sourceTemplate>sflu__LicenseUtilizationAlerts</sourceTemplate>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Assign_License_Values</targetReference>
+        </connector>
+        <schedule>
+            <dayOfMonthToRun>0</dayOfMonthToRun>
+            <frequency>Daily</frequency>
+            <frequencyNumber>0</frequencyNumber>
+            <startDate>2026-02-01</startDate>
+            <startTime>00:00:00.000Z</startTime>
+        </schedule>
+        <triggerType>Scheduled</triggerType>
+    </start>
+    <status>Active</status>
+    <variables>
+        <description>Collect user licenses or permission set licenses.</description>
+        <name>CollectLicenses</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>The threshold values that define when the alert are triggered. You can customize the values in this collection for each license.</description>
+        <name>SetThresholdValue</name>
+        <dataType>Number</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>2</scale>
+    </variables>
+</Flow>

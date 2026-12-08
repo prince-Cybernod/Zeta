@@ -7,6 +7,16 @@
     <columns>Lead_Source__c</columns>
     <columns>Grade_Applying_To__c</columns>
     <columns>Status</columns>
-    <filterScope>Mine</filterScope>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Converting_Team_Member__c</field>
+        <operation>equals</operation>
+        <value>$USER</value>
+    </filters>
+    <filters>
+        <field>Application_Timeline__c</field>
+        <operation>equals</operation>
+        <value>2027 - 2028</value>
+    </filters>
     <label>My Applications</label>
 </ListView>

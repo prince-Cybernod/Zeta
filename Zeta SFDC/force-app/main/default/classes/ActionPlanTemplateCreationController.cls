@@ -21,6 +21,124 @@ For full license text, see the LICENSE file in the repo root or https://opensour
  * @group Visualforce
  */
 public with sharing class ActionPlanTemplateCreationController {
+  private with sharing class DateFieldMeta {
+    public String apiName;
+    public String label;
+
+    public DateFieldMeta(String apiName, String label) {
+      this.apiName = apiName;
+      this.label = label;
+    }
+  }
+
+  private with sharing class ReferenceFieldMeta {
+    public String apiName;
+    public String relationshipName;
+    public String label;
+    public List<String> referenceTargets;
+
+    public ReferenceFieldMeta(
+      String apiName,
+      String relationshipName,
+      String label,
+      List<String> referenceTargets
+    ) {
+      this.apiName = apiName;
+      this.relationshipName = relationshipName;
+      this.label = label;
+      this.referenceTargets = referenceTargets;
+    }
+  }
+
+  private with sharing class ObjectFieldMeta {
+    public String objectName;
+    public List<DateFieldMeta> dateFields;
+    public List<ReferenceFieldMeta> referenceFields;
+    public Map<String, String> relNameToApiName;
+
+    public ObjectFieldMeta(String objectName) {
+      this.objectName = objectName;
+      this.dateFields = new List<DateFieldMeta>();
+      this.referenceFields = new List<ReferenceFieldMeta>();
+      this.relNameToApiName = new Map<String, String>();
+    }
+
+    public Map<String, Object> toRemoteMap() {
+      List<Map<String, String>> dateList = new List<Map<String, String>>();
+      for (DateFieldMeta i : this.dateFields) {
+        dateList.add(new Map<String, String>{
+          'n' => i.apiName,
+          'l' => i.label
+        });
+      }
+
+      List<Map<String, Object>> refList = new List<Map<String, Object>>();
+      for (ReferenceFieldMeta i : this.referenceFields) {
+        refList.add(new Map<String, Object>{
+          'n' => i.apiName,
+          'r' => i.relationshipName != null ? i.relationshipName : '',
+          'l' => i.label,
+          't' => i.referenceTargets
+        });
+      }
+
+      return new Map<String, Object>{
+        'name' => this.objectName,
+        'dates' => dateList,
+        'refs' => refList
+      };
+    }
+  }
+
+  private static final Integer MAX_METADATA_BATCH_SIZE = 25;
+  private static final Integer LEGACY_MAX_TRAVERSAL_DEPTH = 3;
+  private static final Integer POLYMORPHIC_FANOUT_CAP = 6;
+  private static final Set<String> DEFAULT_DENY_OBJECTS = new Set<String>{
+    'FeedItem',
+    'FeedComment',
+    'CaseFeed',
+    'UserFeed',
+    'ContentDocument',
+    'ContentVersion',
+    'ContentNote',
+    'CombinedAttachment',
+    'Note',
+    'Task',
+    'Event',
+    'EmailMessage',
+    'ProcessInstance',
+    'ProcessInstanceStep'
+  };
+  private static final Set<String> PRIORITY_POLYMORPHIC_TARGETS = new Set<String>{
+    'User',
+    'Account',
+    'Contact',
+    'Lead',
+    'Case',
+    'Opportunity',
+    'Group'
+  };
+  private static final Set<String> DATE_TRAVERSAL_SKIP_OBJECTS = new Set<String>{
+    'User',
+    'Group',
+    'Profile',
+    'UserRole',
+    'RecordType',
+    'BusinessHours',
+    'CallCenter',
+    'Organization',
+    'SharingSet',
+    'UserLicense'
+  };
+  private static Map<String, ObjectFieldMeta> objectFieldMetaCache =
+      new Map<String, ObjectFieldMeta>();
+  private static Map<String, Schema.DescribeSObjectResult> objectDescribeByNameCache =
+      new Map<String, Schema.DescribeSObjectResult>();
+  private static Map<String, Schema.DescribeSObjectResult> objectDescribeCache =
+      new Map<String, Schema.DescribeSObjectResult>();
+  private static Map<String, Map<String, Schema.SObjectField>> fieldMapCache =
+      new Map<String, Map<String, Schema.SObjectField>>();
+
   private Double taskIndex;
   /**
    * The Action Plan Template for this page
@@ -51,7 +169,21 @@ public with sharing class ActionPlanTemplateCreationController {
   /**
    * Map of user lookup fields for the target object
    */
-  public Map<String, String> userLookupFields { get; private set; }
+  public Map<String, String> userLookupFields {
+    get {
+      if (userLookupFields == null) {
+        if (String.isNotBlank(actionPlanTemplate?.Target_Object_API_Name__c)) {
+          userLookupFields = getUserLookupFieldsRemote(
+              actionPlanTemplate.Target_Object_API_Name__c
+          );
+        } else {
+          userLookupFields = new Map<String, String>();
+        }
+      }
+      return userLookupFields;
+    }
+    private set;
+  }
 
   /**
    * Due Date Type options
@@ -73,7 +205,19 @@ public with sharing class ActionPlanTemplateCreationController {
   /**
    * Date fields for the target object
    */
-  public Map<String, String> dateFields { get; private set; }
+  public Map<String, String> dateFields {
+    get {
+      if (dateFields == null) {
+        if (String.isNotBlank(actionPlanTemplate?.Target_Object_API_Name__c)) {
+          dateFields = getDateFieldsRemote(actionPlanTemplate.Target_Object_API_Name__c);
+        } else {
+          dateFields = new Map<String, String>();
+        }
+      }
+      return dateFields;
+    }
+    private set;
+  }
 
   @TestVisible
   private List<APTemplateTask__c> pendingTemplateTaskDeletes;
@@ -141,14 +285,9 @@ public with sharing class ActionPlanTemplateCreationController {
       addTemplateTask();
     }
 
-    // Initialize user lookup fields and date fields if Target Object API Name is set
-    if (String.isNotBlank(actionPlanTemplate.Target_Object_API_Name__c)) {
-      userLookupFields = getUserLookupFieldsRemote(actionPlanTemplate.Target_Object_API_Name__c);
-      dateFields = getDateFieldsRemote(actionPlanTemplate.Target_Object_API_Name__c);
-    } else {
-      userLookupFields = new Map<String, String>();
-      dateFields = new Map<String, String>();
-    }
+    // Reset lazy-loaded field maps so page load avoids eager schema traversal
+    userLookupFields = null;
+    dateFields = null;
 
     return null;
   }
@@ -917,9 +1056,62 @@ public with sharing class ActionPlanTemplateCreationController {
 
 
   /**
-   * Gets all user lookup fields for a given object, including fields up to 5 levels deep
+   * Returns compact date and reference field metadata for a batch of SObjects so the
+   * client can perform incremental graph traversal and caching without hitting Apex limits.
+   * @param objectNames SObject API names to describe (capped at 25 per request)
+   * @return Map of canonical SObject API name to compact metadata
+   */
+  @RemoteAction
+  public static Map<String, Object> getObjectFieldMetadataRemote(List<String> objectNames) {
+    Map<String, Object> result = new Map<String, Object>();
+
+    if (objectNames == null || objectNames.isEmpty()) {
+      return result;
+    }
+
+    List<String> requestedOrder = new List<String>();
+    Set<String> seenLower = new Set<String>();
+    List<String> uncachedNames = new List<String>();
+
+    for (String i : objectNames) {
+      if (String.isBlank(i)) {
+        continue;
+      }
+      String trimmed = i.trim();
+      String lowerName = trimmed.toLowerCase();
+      if (seenLower.contains(lowerName)) {
+        continue;
+      }
+      seenLower.add(lowerName);
+      requestedOrder.add(lowerName);
+
+      if (!objectFieldMetaCache.containsKey(lowerName)) {
+        uncachedNames.add(trimmed);
+      }
+
+      if (requestedOrder.size() >= MAX_METADATA_BATCH_SIZE) {
+        break;
+      }
+    }
+
+    if (!uncachedNames.isEmpty()) {
+      loadObjectFieldMetadataBatch(uncachedNames);
+    }
+
+    for (String i : requestedOrder) {
+      ObjectFieldMeta meta = objectFieldMetaCache.get(i);
+      if (meta != null) {
+        result.put(meta.objectName, meta.toRemoteMap());
+      }
+    }
+
+    return result;
+  }
+
+  /**
+   * Gets all user lookup fields for a given object, up to 3 levels deep.
    * @param objectName The API name of the object
-   * @return Map<String, String> Map of field API names to field labels
+   * @return Map of field paths to field labels
    */
   @RemoteAction
   public static Map<String, String> getUserLookupFieldsRemote(String objectName) {
@@ -930,29 +1122,37 @@ public with sharing class ActionPlanTemplateCreationController {
     }
 
     try {
-      // Get the object's describe result
-      Schema.SObjectType objectType = Schema.getGlobalDescribe().get(objectName);
-      if (objectType == null) {
+      ObjectFieldMeta rootMeta = getCachedObjectFieldMetaByName(objectName);
+      if (rootMeta == null) {
         return result;
       }
 
-      // Find all user lookup fields up to 5 levels deep
-      findUserLookupFields(objectType, '', '', result, 0, 3);
+      findUserLookupFields(
+          rootMeta.objectName,
+          '',
+          '',
+          result,
+          0,
+          LEGACY_MAX_TRAVERSAL_DEPTH,
+          new Set<String>(),
+          DEFAULT_DENY_OBJECTS
+      );
     } catch (Exception e) {
-      System.debug('Error getting user lookup fields: ' + e.getMessage());
+      System.debug(LoggingLevel.WARN, 'Error getting user lookup fields: ' + e.getMessage());
     }
-    System.debug(JSON.serializePretty(result));
+
     return result;
   }
 
   /**
-   * Gets all user lookup fields for a given object, including fields up to 5 levels deep
-   * Returns both field name and relationship name to allow frontend to decide which to use
+   * Gets all user lookup fields for a given object with relationship metadata.
    * @param objectName The API name of the object
-   * @return Map<String, Map<String, Object>> Map of field paths to field details (fieldName, relationshipName, label)
+   * @return Map of field paths to field details (fieldName, relationshipName, label)
    */
   @RemoteAction
-  public static Map<String, Map<String, Object>> getUserLookupFieldsWithRelationshipsRemote(String objectName) {
+  public static Map<String, Map<String, Object>> getUserLookupFieldsWithRelationshipsRemote(
+      String objectName
+  ) {
     Map<String, Map<String, Object>> result = new Map<String, Map<String, Object>>();
 
     if (String.isBlank(objectName)) {
@@ -960,235 +1160,168 @@ public with sharing class ActionPlanTemplateCreationController {
     }
 
     try {
-      // Get the object's describe result
-      Schema.SObjectType objectType = Schema.getGlobalDescribe().get(objectName);
-      if (objectType == null) {
+      ObjectFieldMeta rootMeta = getCachedObjectFieldMetaByName(objectName);
+      if (rootMeta == null) {
         return result;
       }
 
-      // Find all user lookup fields up to 5 levels deep
-      findUserLookupFieldsWithRelationships(objectType, '', '', result, 0, 5);
+      findUserLookupFieldsWithRelationships(
+          rootMeta.objectName,
+          '',
+          '',
+          result,
+          0,
+          LEGACY_MAX_TRAVERSAL_DEPTH,
+          new Set<String>(),
+          DEFAULT_DENY_OBJECTS
+      );
     } catch (Exception e) {
-      System.debug('Error getting user lookup fields with relationships: ' + e.getMessage());
+      System.debug(
+          LoggingLevel.WARN,
+          'Error getting user lookup fields with relationships: ' + e.getMessage()
+      );
     }
-    System.debug(JSON.serializePretty(result));
+
     return result;
   }
 
-  // =========================
-  // SAFE RECURSION CONSTANTS
-  // =========================
-
-  // Objects that typically cause massive fanout or noisy recursion
-  private static final Set<String> DEFAULT_DENY_OBJECTS = new Set<String>{
-    'FeedItem','FeedComment','CaseFeed','UserFeed',
-    'ContentDocument','ContentVersion','ContentNote','CombinedAttachment','Note',
-    'Task','Event','EmailMessage','ProcessInstance','ProcessInstanceStep'
-  };
-
-  // Reasonable cap for highly polymorphic references (to avoid explosion)
-  private static final Integer POLYMORPHIC_FANOUT_CAP = 6;
-
-  /**
-   * Recursively finds all user lookup fields for a given object, up to a specified depth
-   * (Public signature kept; now delegates to safe overload with cycle guards and caps)
-   */
   private static void findUserLookupFields(
-    Schema.SObjectType objectType,
-    String prefix,
-    String labelPrefix,
-    Map<String, String> result,
-    Integer currentDepth,
-    Integer maxDepth
+      String objectName,
+      String prefix,
+      String labelPrefix,
+      Map<String, String> result,
+      Integer currentDepth,
+      Integer maxDepth,
+      Set<String> typePath,
+      Set<String> denyObjects
   ) {
-    findUserLookupFields(
-      objectType, prefix, labelPrefix, result, currentDepth, maxDepth,
-      new Set<String>(), DEFAULT_DENY_OBJECTS, POLYMORPHIC_FANOUT_CAP
-    );
-  }
+    if (currentDepth >= maxDepth || String.isBlank(objectName)) {
+      return;
+    }
 
-  /**
-   * Safe overload with cycle guard, denylist, and polymorphic fanout cap
-   */
-  private static void findUserLookupFields(
-    Schema.SObjectType objectType,
-    String prefix,
-    String labelPrefix,
-    Map<String, String> result,
-    Integer currentDepth,
-    Integer maxDepth,
-    Set<String> typePath,
-    Set<String> denyObjects,
-    Integer polymorphicFanoutCap
-  ) {
-    if (currentDepth >= maxDepth) return;
+    if ((denyObjects != null && denyObjects.contains(objectName))
+        || typePath.contains(objectName)) {
+      return;
+    }
 
-    String typeName = getCachedObjectDescribe(objectType).getName();
-    if ((denyObjects != null && denyObjects.contains(typeName)) || typePath.contains(typeName)) return;
+    ObjectFieldMeta meta = getCachedObjectFieldMetaByName(objectName);
+    if (meta == null) {
+      return;
+    }
+
+    String typeName = meta.objectName;
+    if ((denyObjects != null && denyObjects.contains(typeName)) || typePath.contains(typeName)) {
+      return;
+    }
 
     typePath.add(typeName);
     try {
-      Map<String, Schema.SObjectField> fieldMap = getCachedFieldMap(objectType);
-
-      for (Schema.SObjectField f : fieldMap.values()) {
-        Schema.DescribeFieldResult fd = f.getDescribe();
-        Schema.DisplayType fType = fd.getType();
-        String apiName = fd.getName();
-        String relName = fd.getRelationshipName();
-
-        // Skip MasterRecord and related
-        if (apiName == 'MasterRecordId' || relName == 'MasterRecord') continue;
-
-        // Build path segment (prefer relationship name for first hop)
-        String pathPart = apiName;
-        if (fType == Schema.DisplayType.REFERENCE && String.isEmpty(prefix) && relName != null) {
-          pathPart = relName;
+      for (ReferenceFieldMeta i : meta.referenceFields) {
+        String pathPart = i.apiName;
+        if (String.isEmpty(prefix) && i.relationshipName != null) {
+          pathPart = i.relationshipName;
         }
-        String fieldPath  = String.isEmpty(prefix) ? pathPart : prefix + '.' + pathPart;
-        String fieldLabel = String.isEmpty(labelPrefix) ? fd.getLabel() : labelPrefix + ' → ' + fd.getLabel();
+        String fieldPath = String.isEmpty(prefix) ? pathPart : prefix + '.' + pathPart;
+        String fieldLabel = String.isEmpty(labelPrefix)
+            ? i.label
+            : labelPrefix + ' → ' + i.label;
 
-        if (fType != Schema.DisplayType.REFERENCE) continue;
-
-        // Avoid worst polymorphic offenders entirely
-        if (apiName == 'WhoId' || apiName == 'WhatId') continue;
-
-        List<Schema.SObjectType> refs = fd.getReferenceTo();
-        if (refs == null || refs.isEmpty()) continue;
-
-        // Cap polymorphic fanout
-        if (polymorphicFanoutCap != null && refs.size() > polymorphicFanoutCap) {
-          Set<String> keep = new Set<String>{'User','Account','Contact','Lead','Case','Opportunity','Group'};
-          List<Schema.SObjectType> filtered = new List<Schema.SObjectType>();
-          for (Schema.SObjectType rt : refs) {
-            if (keep.contains(getCachedObjectDescribe(rt).getName())) filtered.add(rt);
-          }
-          if (!filtered.isEmpty()) refs = filtered;
-        }
-
-        for (Schema.SObjectType rt : refs) {
-          if (rt == Schema.User.SObjectType) {
+        for (String j : i.referenceTargets) {
+          if (j == 'User') {
             result.put(fieldPath, fieldLabel);
-            break; // don't recurse past User
+            break;
           }
 
-          String rtName = getCachedObjectDescribe(rt).getName();
-          if (rt == objectType || (denyObjects != null && denyObjects.contains(rtName))) continue;
+          if (j == typeName
+              || (denyObjects != null && denyObjects.contains(j))
+              || DATE_TRAVERSAL_SKIP_OBJECTS.contains(j)) {
+            continue;
+          }
 
           if (currentDepth < maxDepth - 1) {
             findUserLookupFields(
-              rt, fieldPath, fieldLabel, result,
-              currentDepth + 1, maxDepth,
-              new Set<String>(typePath), denyObjects, polymorphicFanoutCap
+                j,
+                fieldPath,
+                fieldLabel,
+                result,
+                currentDepth + 1,
+                maxDepth,
+                typePath,
+                denyObjects
             );
           }
         }
       }
     } catch (Exception e) {
-      System.debug(LoggingLevel.WARN, 'findUserLookupFields safe error on ' + typeName + ': ' + e.getMessage());
+      System.debug(
+          LoggingLevel.WARN,
+          'findUserLookupFields error on ' + typeName + ': ' + e.getMessage()
+      );
     } finally {
       typePath.remove(typeName);
     }
   }
 
-  /**
-   * Recursively finds all user lookup fields for a given object, up to a specified depth
-   * Returns both field name and relationship name to allow frontend to decide which to use
-   * Uses relationship names for reference fields (e.g., "Account" instead of "AccountId")
-   * following the idiomatic Salesforce pattern
-   * (Public signature kept; now delegates to safe overload)
-   */
   private static void findUserLookupFieldsWithRelationships(
-    Schema.SObjectType objectType,
-    String prefix,
-    String labelPrefix,
-    Map<String, Map<String, Object>> result,
-    Integer currentDepth,
-    Integer maxDepth
+      String objectName,
+      String prefix,
+      String labelPrefix,
+      Map<String, Map<String, Object>> result,
+      Integer currentDepth,
+      Integer maxDepth,
+      Set<String> typePath,
+      Set<String> denyObjects
   ) {
-    findUserLookupFieldsWithRelationships(
-      objectType, prefix, labelPrefix, result, currentDepth, maxDepth,
-      new Set<String>(), DEFAULT_DENY_OBJECTS, POLYMORPHIC_FANOUT_CAP
-    );
-  }
+    if (currentDepth >= maxDepth || String.isBlank(objectName)) {
+      return;
+    }
 
-  /**
-   * Safe overload for relationships variant with guards & caps
-   */
-  private static void findUserLookupFieldsWithRelationships(
-    Schema.SObjectType objectType,
-    String prefix,
-    String labelPrefix,
-    Map<String, Map<String, Object>> result,
-    Integer currentDepth,
-    Integer maxDepth,
-    Set<String> typePath,
-    Set<String> denyObjects,
-    Integer polymorphicFanoutCap
-  ) {
-    if (currentDepth >= maxDepth) return;
+    if ((denyObjects != null && denyObjects.contains(objectName))
+        || typePath.contains(objectName)) {
+      return;
+    }
 
-    String typeName = getCachedObjectDescribe(objectType).getName();
-    if ((denyObjects != null && denyObjects.contains(typeName)) || typePath.contains(typeName)) return;
+    ObjectFieldMeta meta = getCachedObjectFieldMetaByName(objectName);
+    if (meta == null) {
+      return;
+    }
+
+    String typeName = meta.objectName;
+    if ((denyObjects != null && denyObjects.contains(typeName)) || typePath.contains(typeName)) {
+      return;
+    }
 
     typePath.add(typeName);
     try {
-      Map<String, Schema.SObjectField> fieldMap = getCachedFieldMap(objectType);
+      for (ReferenceFieldMeta i : meta.referenceFields) {
+        String pathPart = i.relationshipName != null ? i.relationshipName : i.apiName;
+        String fieldPath = String.isEmpty(prefix) ? pathPart : prefix + '.' + pathPart;
+        String fieldLabel = String.isEmpty(labelPrefix)
+            ? i.label
+            : labelPrefix + ' → ' + i.label;
 
-      for (Schema.SObjectField f : fieldMap.values()) {
-        Schema.DescribeFieldResult fd = f.getDescribe();
-        Schema.DisplayType fType = fd.getType();
-        String apiName = fd.getName();
-        String relName = fd.getRelationshipName();
-        String lbl     = fd.getLabel();
-
-        if (apiName == 'MasterRecordId' || relName == 'MasterRecord') continue;
-
-        String pathPart = (fType == Schema.DisplayType.REFERENCE && relName != null) ? relName : apiName;
-        String fieldPath  = String.isEmpty(prefix) ? pathPart : prefix + '.' + pathPart;
-        String fieldLabel = String.isEmpty(labelPrefix) ? lbl     : labelPrefix + ' → ' + lbl;
-
-        if (fType != Schema.DisplayType.REFERENCE) continue;
-
-        // Avoid WhoId/WhatId
-        if (apiName == 'WhoId' || apiName == 'WhatId') continue;
-
-        List<Schema.SObjectType> refs = fd.getReferenceTo();
-        if (refs == null || refs.isEmpty()) continue;
-
-        // Cap polymorphic fanout
-        if (polymorphicFanoutCap != null && refs.size() > polymorphicFanoutCap) {
-          Set<String> keep = new Set<String>{'User','Account','Contact','Lead','Case','Opportunity','Group'};
-          List<Schema.SObjectType> filtered = new List<Schema.SObjectType>();
-          for (Schema.SObjectType rt : refs) {
-            if (keep.contains(getCachedObjectDescribe(rt).getName())) filtered.add(rt);
-          }
-          if (!filtered.isEmpty()) refs = filtered;
-        }
-
-        for (Schema.SObjectType rt : refs) {
-          if (rt == Schema.User.SObjectType) {
+        for (String j : i.referenceTargets) {
+          if (j == 'User') {
             Map<String, Object> details = new Map<String, Object>{
-              'fieldName' => apiName,
-              'relationshipName' => relName,
+              'fieldName' => i.apiName,
+              'relationshipName' => i.relationshipName,
               'label' => fieldLabel,
               'isReference' => true
             };
 
-            if (apiName == 'OwnerId' || apiName.endsWith('OwnerId')) {
+            if (i.apiName == 'OwnerId' || i.apiName.endsWith('OwnerId')) {
               details.put('isOwnerField', true);
-
-              // 1) Relationship name form
               result.put(fieldPath, details);
 
-              // 2) Raw Id form
-              String idPath = String.isEmpty(prefix) ? apiName : prefix + '.' + apiName;
+              String idPath = String.isEmpty(prefix) ? i.apiName : prefix + '.' + i.apiName;
               Map<String, Object> idDetails = new Map<String, Object>(details);
               idDetails.put('useIdField', true);
               result.put(idPath, idDetails);
 
-              // 3) Relationship.Id
-              if (relName != null) {
-                String relIdPath = String.isEmpty(prefix) ? relName + '.Id' : prefix + '.' + relName + '.Id';
+              if (i.relationshipName != null) {
+                String relIdPath = String.isEmpty(prefix)
+                    ? i.relationshipName + '.Id'
+                    : prefix + '.' + i.relationshipName + '.Id';
                 Map<String, Object> relIdDetails = new Map<String, Object>(details);
                 relIdDetails.put('useRelationshipWithId', true);
                 result.put(relIdPath, relIdDetails);
@@ -1196,33 +1329,43 @@ public with sharing class ActionPlanTemplateCreationController {
             } else {
               result.put(fieldPath, details);
             }
-            // do not recurse past User
             break;
           }
 
-          String rtName = getCachedObjectDescribe(rt).getName();
-          if (rt == objectType || (denyObjects != null && denyObjects.contains(rtName))) continue;
+          if (j == typeName
+              || (denyObjects != null && denyObjects.contains(j))
+              || DATE_TRAVERSAL_SKIP_OBJECTS.contains(j)) {
+            continue;
+          }
 
           if (currentDepth < maxDepth - 1) {
             findUserLookupFieldsWithRelationships(
-              rt, fieldPath, fieldLabel, result,
-              currentDepth + 1, maxDepth,
-              new Set<String>(typePath), denyObjects, polymorphicFanoutCap
+                j,
+                fieldPath,
+                fieldLabel,
+                result,
+                currentDepth + 1,
+                maxDepth,
+                typePath,
+                denyObjects
             );
           }
         }
       }
     } catch (Exception e) {
-      System.debug(LoggingLevel.WARN, 'findUserLookupFieldsWithRelationships safe error on ' + typeName + ': ' + e.getMessage());
+      System.debug(
+          LoggingLevel.WARN,
+          'findUserLookupFieldsWithRelationships error on ' + typeName + ': ' + e.getMessage()
+      );
     } finally {
       typePath.remove(typeName);
     }
   }
 
   /**
-   * Gets all date fields for a given object, including fields up to 5 levels deep
+   * Gets all date fields for a given object, up to 3 levels deep.
    * @param objectName The API name of the object
-   * @return Map<String, String> Map of field API names to field labels
+   * @return Map of field paths to field labels
    */
   @RemoteAction
   public static Map<String, String> getDateFieldsRemote(String objectName) {
@@ -1233,315 +1376,398 @@ public with sharing class ActionPlanTemplateCreationController {
     }
 
     try {
-      // Get the object's describe result
-      Schema.SObjectType objectType = Schema.getGlobalDescribe().get(objectName);
-      if (objectType == null) {
+      ObjectFieldMeta rootMeta = getCachedObjectFieldMetaByName(objectName);
+      if (rootMeta == null) {
         return result;
       }
 
-      // Find all date fields up to 5 levels deep
-      findDateFields(objectType, '', '', result, 0, 3);
+      findDateFields(
+          rootMeta.objectName,
+          '',
+          '',
+          result,
+          0,
+          LEGACY_MAX_TRAVERSAL_DEPTH,
+          new Set<String>()
+      );
     } catch (Exception e) {
-      System.debug('Error getting date fields: ' + e.getMessage());
+      System.debug(LoggingLevel.WARN, 'Error getting date fields: ' + e.getMessage());
     }
 
     return result;
   }
 
   /**
-   * Gets all date fields for a given object, including fields up to 5 levels deep
-   * Returns both field name and relationship name to allow frontend to decide which to use
+   * Gets all date fields for a given object with relationship metadata.
    * @param objectName The API name of the object
-   * @return Map<String, Map<String, Object>> Map of field paths to field details (fieldName, relationshipName, label)
+   * @return Map of field paths to field details (fieldName, relationshipName, label)
    */
   @RemoteAction
-  public static Map<String, Map<String, Object>> getDateFieldsWithRelationshipsRemote(String objectName) {
-    System.debug(LoggingLevel.INFO, '=== RETRIEVING DATE FIELDS WITH RELATIONSHIPS ===');
-    System.debug(LoggingLevel.INFO, 'Object name: ' + objectName);
-
+  public static Map<String, Map<String, Object>> getDateFieldsWithRelationshipsRemote(
+      String objectName
+  ) {
     Map<String, Map<String, Object>> result = new Map<String, Map<String, Object>>();
 
     if (String.isBlank(objectName)) {
-      System.debug(LoggingLevel.INFO, 'Object name is blank, returning empty result');
       return result;
     }
 
     try {
-      // Get the object's describe result
-      Schema.SObjectType objectType = Schema.getGlobalDescribe().get(objectName);
-      if (objectType == null) {
-        System.debug(LoggingLevel.INFO, 'Object type not found: ' + objectName);
+      ObjectFieldMeta rootMeta = getCachedObjectFieldMetaByName(objectName);
+      if (rootMeta == null) {
         return result;
       }
 
-      System.debug(LoggingLevel.INFO, 'Starting field search for object: ' + objectType.getDescribe().getName());
-
-      // Find all date fields up to 5 levels deep
-      findDateFieldsWithRelationships(objectType, '', '', result, 0, 5);
-
-      System.debug(LoggingLevel.INFO, 'Found ' + result.size() + ' date fields');
-      System.debug(LoggingLevel.INFO, 'Field paths: ' + result.keySet());
+      findDateFieldsWithRelationships(
+          rootMeta.objectName,
+          '',
+          '',
+          result,
+          0,
+          LEGACY_MAX_TRAVERSAL_DEPTH,
+          new Set<String>(),
+          DEFAULT_DENY_OBJECTS
+      );
     } catch (Exception e) {
-      System.debug(LoggingLevel.ERROR, 'Error getting date fields with relationships: ' + e.getMessage());
-      System.debug(LoggingLevel.ERROR, 'Stack trace: ' + e.getStackTraceString());
+      System.debug(
+          LoggingLevel.ERROR,
+          'Error getting date fields with relationships: ' + e.getMessage()
+      );
     }
 
-    System.debug(LoggingLevel.INFO, '=== END RETRIEVING DATE FIELDS WITH RELATIONSHIPS ===');
     return result;
   }
 
-  /**
-   * Cache for SObject describe results to improve performance
-   */
-  private static Map<String, Schema.DescribeSObjectResult> objectDescribeCache = new Map<String, Schema.DescribeSObjectResult>();
-
-  /**
-   * Cache for field maps to improve performance
-   */
-  private static Map<String, Map<String, Schema.SObjectField>> fieldMapCache = new Map<String, Map<String, Schema.SObjectField>>();
-
-  /**
-   * Gets the cached describe result for an SObject type
-   * @param objectType The SObjectType to get the describe for
-   * @return The cached DescribeSObjectResult
-   */
-  private static Schema.DescribeSObjectResult getCachedObjectDescribe(Schema.SObjectType objectType) {
+  private static Schema.DescribeSObjectResult getCachedObjectDescribe(
+      Schema.SObjectType objectType
+  ) {
     String objectName = String.valueOf(objectType);
     if (!objectDescribeCache.containsKey(objectName)) {
-      objectDescribeCache.put(objectName, objectType.getDescribe());
+      Schema.DescribeSObjectResult describeResult = objectType.getDescribe();
+      objectDescribeCache.put(objectName, describeResult);
+      objectDescribeByNameCache.put(describeResult.getName().toLowerCase(), describeResult);
     }
     return objectDescribeCache.get(objectName);
   }
 
-  /**
-   * Gets the cached field map for an SObject type
-   * @param objectType The SObjectType to get the field map for
-   * @return The cached field map
-   */
-  private static Map<String, Schema.SObjectField> getCachedFieldMap(Schema.SObjectType objectType) {
-    String objectName = String.valueOf(objectType);
+  private static Schema.DescribeSObjectResult getCachedObjectDescribeByName(String objectName) {
+    if (String.isBlank(objectName)) {
+      return null;
+    }
+
+    String lowerName = objectName.trim().toLowerCase();
+    if (!objectDescribeByNameCache.containsKey(lowerName)) {
+      loadObjectFieldMetadataBatch(new List<String>{ objectName.trim() });
+    }
+    return objectDescribeByNameCache.get(lowerName);
+  }
+
+  private static Map<String, Schema.SObjectField> getCachedFieldMap(
+      Schema.DescribeSObjectResult describeResult
+  ) {
+    String objectName = describeResult.getName();
     if (!fieldMapCache.containsKey(objectName)) {
-      Schema.DescribeSObjectResult describeResult = getCachedObjectDescribe(objectType);
       fieldMapCache.put(objectName, describeResult.fields.getMap());
     }
     return fieldMapCache.get(objectName);
   }
 
-  /**
-   * Recursively finds all date fields for a given object, up to a specified depth
-   * @param objectType The SObjectType to search
-   * @param prefix The current field path prefix
-   * @param labelPrefix The current label path prefix
-   * @param result The map to store results in
-   * @param currentDepth The current depth in the recursion
-   * @param maxDepth The maximum depth to search
-   */
-  private static void findDateFields(
-    Schema.SObjectType objectType,
-    String prefix,
-    String labelPrefix,
-    Map<String, String> result,
-    Integer currentDepth,
-    Integer maxDepth
-  ) {
-    if (currentDepth >= maxDepth) {
+  private static ObjectFieldMeta getCachedObjectFieldMetaByName(String objectName) {
+    if (String.isBlank(objectName)) {
+      return null;
+    }
+
+    String lowerName = objectName.trim().toLowerCase();
+    if (!objectFieldMetaCache.containsKey(lowerName)) {
+      loadObjectFieldMetadataBatch(new List<String>{ objectName.trim() });
+    }
+    return objectFieldMetaCache.get(lowerName);
+  }
+
+  private static void loadObjectFieldMetadataBatch(List<String> objectNames) {
+    if (objectNames == null || objectNames.isEmpty()) {
       return;
     }
 
+    List<Schema.DescribeSObjectResult> describes = new List<Schema.DescribeSObjectResult>();
     try {
-      Schema.DescribeSObjectResult objectDescribe = getCachedObjectDescribe(objectType);
-      Map<String, Schema.SObjectField> fieldMap = getCachedFieldMap(objectType);
-
-      // Find all date fields in the current object
-      for (String fieldName : fieldMap.keySet()) {
-        Schema.DescribeFieldResult fieldDescribe = fieldMap.get(fieldName).getDescribe();
-
-        // Cache field describe method results to avoid repeated calls
-        String cachedFieldName = fieldDescribe.getName();
-        String cachedRelationshipName = fieldDescribe.getRelationshipName();
-        Schema.DisplayType cachedFieldType = fieldDescribe.getType();
-        String cachedFieldLabel = fieldDescribe.getLabel();
-
-        // Use the properly cased field name from the describe result
-        String pathFieldName = cachedFieldName;
-
-        // Skip MasterRecordId fields
-        if (pathFieldName == 'MasterRecordId') {
-          continue;
-        }
-
-        // Skip MasterRecord relationship fields
-        if (cachedRelationshipName == 'MasterRecord') {
-          continue;
-        }
-
-        // For reference fields in the first part of the path, use relationship name
-        // For intermediate parts, use the field name with Id/c suffix
-        if (cachedFieldType == Schema.DisplayType.REFERENCE) {
-          // If this is the first part of the path (prefix is empty), use relationship name
-          if (String.isEmpty(prefix) && cachedRelationshipName != null) {
-            pathFieldName = cachedRelationshipName;
-          } else {
-            // For intermediate parts or if relationship name is null, use field name with Id suffix
-            pathFieldName = cachedFieldName;
+      describes = Schema.describeSObjects(objectNames, SObjectDescribeOptions.DEFERRED);
+    } catch (Exception batchEx) {
+      System.debug(
+          LoggingLevel.WARN,
+          'Batch describeSObjects failed, falling back to single describe: ' + batchEx.getMessage()
+      );
+      for (String i : objectNames) {
+        try {
+          List<Schema.DescribeSObjectResult> singleResult = Schema.describeSObjects(
+              new List<String>{ i },
+              SObjectDescribeOptions.DEFERRED
+          );
+          if (!singleResult.isEmpty()) {
+            describes.add(singleResult[0]);
           }
+        } catch (Exception singleEx) {
+          System.debug(
+              LoggingLevel.WARN,
+              'Could not describe object ' + i + ': ' + singleEx.getMessage()
+          );
+        }
+      }
+    }
+
+    for (Schema.DescribeSObjectResult i : describes) {
+      String canonicalName = i.getName();
+      String lowerName = canonicalName.toLowerCase();
+      objectDescribeByNameCache.put(lowerName, i);
+      objectDescribeCache.put(canonicalName, i);
+
+      if (!objectFieldMetaCache.containsKey(lowerName)) {
+        objectFieldMetaCache.put(lowerName, buildObjectFieldMeta(i));
+      }
+    }
+  }
+
+  private static ObjectFieldMeta buildObjectFieldMeta(
+      Schema.DescribeSObjectResult describeResult
+  ) {
+    ObjectFieldMeta meta = new ObjectFieldMeta(describeResult.getName());
+    Map<String, Schema.SObjectField> fieldMap = getCachedFieldMap(describeResult);
+
+    for (Schema.SObjectField i : fieldMap.values()) {
+      Schema.DescribeFieldResult fieldDescribe = i.getDescribe();
+      String apiName = fieldDescribe.getName();
+      String relName = fieldDescribe.getRelationshipName();
+
+      if (apiName == 'MasterRecordId' || relName == 'MasterRecord') {
+        continue;
+      }
+
+      if (String.isNotBlank(relName)) {
+        meta.relNameToApiName.put(relName.toLowerCase(), apiName);
+      }
+
+      Schema.DisplayType fieldType = fieldDescribe.getType();
+      String label = fieldDescribe.getLabel();
+
+      if (fieldType == Schema.DisplayType.DATE || fieldType == Schema.DisplayType.DATETIME) {
+        meta.dateFields.add(new DateFieldMeta(apiName, label));
+      } else if (fieldType == Schema.DisplayType.REFERENCE) {
+        if (apiName == 'WhoId' || apiName == 'WhatId') {
+          continue;
         }
 
-        String fieldPath = String.isEmpty(prefix) ? pathFieldName : prefix + '.' + pathFieldName;
-        String fieldLabel = String.isEmpty(labelPrefix) ? cachedFieldLabel : labelPrefix + ' → ' + cachedFieldLabel;
-
-        // Check if it's a date or datetime field
-        if (cachedFieldType == Schema.DisplayType.DATE ||
-          cachedFieldType == Schema.DisplayType.DATETIME) {
-          result.put(fieldPath, fieldLabel);
+        List<Schema.SObjectType> refs = fieldDescribe.getReferenceTo();
+        if (refs == null || refs.isEmpty()) {
+          continue;
         }
 
-        // If it's a lookup field, recursively search the referenced object
-        if (cachedFieldType == Schema.DisplayType.REFERENCE && currentDepth < maxDepth - 1) {
-          List<Schema.SObjectType> referenceTo = fieldDescribe.getReferenceTo();
-          for (Schema.SObjectType refType : referenceTo) {
-            // Skip certain objects that would lead to too many fields or circular references
-            String refTypeName = getCachedObjectDescribe(refType).getName();
-            if (!refTypeName.equalsIgnoreCase('User') &&
-              !refTypeName.equalsIgnoreCase('RecordType') &&
-              !refTypeName.equalsIgnoreCase('BusinessHours')) {
-              findDateFields(refType, fieldPath, fieldLabel, result, currentDepth + 1, maxDepth);
+        List<String> targetNames = extractFilteredTargets(refs);
+        if (!targetNames.isEmpty()) {
+          meta.referenceFields.add(
+              new ReferenceFieldMeta(apiName, relName, label, targetNames)
+          );
+        }
+      }
+    }
+
+    return meta;
+  }
+
+  private static List<String> extractFilteredTargets(List<Schema.SObjectType> refs) {
+    List<String> rawNames = new List<String>();
+    for (Schema.SObjectType i : refs) {
+      String targetName = String.valueOf(i);
+      if (!DEFAULT_DENY_OBJECTS.contains(targetName)) {
+        rawNames.add(targetName);
+      }
+    }
+
+    if (rawNames.size() <= POLYMORPHIC_FANOUT_CAP) {
+      return rawNames;
+    }
+
+    List<String> prioritized = new List<String>();
+    for (String i : rawNames) {
+      if (PRIORITY_POLYMORPHIC_TARGETS.contains(i)) {
+        prioritized.add(i);
+        if (prioritized.size() >= POLYMORPHIC_FANOUT_CAP) {
+          break;
+        }
+      }
+    }
+
+    if (!prioritized.isEmpty()) {
+      return prioritized;
+    }
+
+    List<String> capped = new List<String>();
+    for (Integer i = 0; i < POLYMORPHIC_FANOUT_CAP && i < rawNames.size(); i++) {
+      capped.add(rawNames[i]);
+    }
+    return capped;
+  }
+
+  private static void findDateFields(
+      String objectName,
+      String prefix,
+      String labelPrefix,
+      Map<String, String> result,
+      Integer currentDepth,
+      Integer maxDepth,
+      Set<String> typePath
+  ) {
+    if (currentDepth >= maxDepth || String.isBlank(objectName)) {
+      return;
+    }
+
+    if (DEFAULT_DENY_OBJECTS.contains(objectName) || typePath.contains(objectName)) {
+      return;
+    }
+
+    ObjectFieldMeta meta = getCachedObjectFieldMetaByName(objectName);
+    if (meta == null) {
+      return;
+    }
+
+    String typeName = meta.objectName;
+    if (DEFAULT_DENY_OBJECTS.contains(typeName) || typePath.contains(typeName)) {
+      return;
+    }
+
+    typePath.add(typeName);
+    try {
+      for (DateFieldMeta i : meta.dateFields) {
+        String fieldPath = String.isEmpty(prefix) ? i.apiName : prefix + '.' + i.apiName;
+        String fieldLabel = String.isEmpty(labelPrefix)
+            ? i.label
+            : labelPrefix + ' → ' + i.label;
+        result.put(fieldPath, fieldLabel);
+      }
+
+      if (currentDepth < maxDepth - 1) {
+        for (ReferenceFieldMeta i : meta.referenceFields) {
+          String pathPart = (String.isEmpty(prefix) && i.relationshipName != null)
+              ? i.relationshipName
+              : i.apiName;
+          String fieldPath = String.isEmpty(prefix) ? pathPart : prefix + '.' + pathPart;
+          String fieldLabel = String.isEmpty(labelPrefix)
+              ? i.label
+              : labelPrefix + ' → ' + i.label;
+
+          for (String j : i.referenceTargets) {
+            if (j == typeName
+                || DEFAULT_DENY_OBJECTS.contains(j)
+                || DATE_TRAVERSAL_SKIP_OBJECTS.contains(j)) {
+              continue;
             }
+            findDateFields(j, fieldPath, fieldLabel, result, currentDepth + 1, maxDepth, typePath);
           }
         }
       }
     } catch (Exception e) {
-      System.debug('Error in findDateFields: ' + e.getMessage());
+      System.debug(
+          LoggingLevel.WARN,
+          'Error in findDateFields on ' + typeName + ': ' + e.getMessage()
+      );
+    } finally {
+      typePath.remove(typeName);
     }
   }
 
-  /**
-   * Recursively finds all date fields for a given object, up to a specified depth
-   * Returns both field name and relationship name to allow frontend to decide which to use
-   * Uses relationship names for reference fields (e.g., "Account" instead of "AccountId")
-   * following the idiomatic Salesforce pattern
-   * (Public signature kept; now delegates to safe overload with cycle guards and caps)
-   * @param objectType The SObjectType to search
-   * @param prefix The current field path prefix
-   * @param labelPrefix The current label path prefix
-   * @param result The map to store results in
-   * @param currentDepth The current depth in the recursion
-   * @param maxDepth The maximum depth to search
-   */
   private static void findDateFieldsWithRelationships(
-    Schema.SObjectType objectType,
-    String prefix,
-    String labelPrefix,
-    Map<String, Map<String, Object>> result,
-    Integer currentDepth,
-    Integer maxDepth
+      String objectName,
+      String prefix,
+      String labelPrefix,
+      Map<String, Map<String, Object>> result,
+      Integer currentDepth,
+      Integer maxDepth,
+      Set<String> typePath,
+      Set<String> denyObjects
   ) {
-    findDateFieldsWithRelationships(
-      objectType, prefix, labelPrefix, result, currentDepth, maxDepth,
-      new Set<String>(), DEFAULT_DENY_OBJECTS, POLYMORPHIC_FANOUT_CAP
-    );
-  }
+    if (currentDepth >= maxDepth || String.isBlank(objectName)) {
+      return;
+    }
 
-  /**
-   * Safe overload for date fields with cycle detection, deny list, and polymorphic fanout cap
-   */
-  private static void findDateFieldsWithRelationships(
-    Schema.SObjectType objectType,
-    String prefix,
-    String labelPrefix,
-    Map<String, Map<String, Object>> result,
-    Integer currentDepth,
-    Integer maxDepth,
-    Set<String> typePath,
-    Set<String> denyObjects,
-    Integer polymorphicFanoutCap
-  ) {
-    if (currentDepth >= maxDepth) return;
+    if ((denyObjects != null && denyObjects.contains(objectName))
+        || typePath.contains(objectName)) {
+      return;
+    }
 
-    String typeName = getCachedObjectDescribe(objectType).getName();
-    if ((denyObjects != null && denyObjects.contains(typeName)) || typePath.contains(typeName)) return;
+    ObjectFieldMeta meta = getCachedObjectFieldMetaByName(objectName);
+    if (meta == null) {
+      return;
+    }
+
+    String typeName = meta.objectName;
+    if ((denyObjects != null && denyObjects.contains(typeName)) || typePath.contains(typeName)) {
+      return;
+    }
 
     typePath.add(typeName);
     try {
-      Map<String, Schema.SObjectField> fieldMap = getCachedFieldMap(objectType);
-
-      for (Schema.SObjectField f : fieldMap.values()) {
-        Schema.DescribeFieldResult fd = f.getDescribe();
-        Schema.DisplayType fType = fd.getType();
-        String apiName = fd.getName();
-        String relName = fd.getRelationshipName();
-        String lbl = fd.getLabel();
-
-        // Skip MasterRecord and related
-        if (apiName == 'MasterRecordId' || relName == 'MasterRecord') continue;
-
-        // Build path segment (prefer relationship name for reference fields)
-        String pathPart = (fType == Schema.DisplayType.REFERENCE && relName != null) ? relName : apiName;
-        String fieldPath = String.isEmpty(prefix) ? pathPart : prefix + '.' + pathPart;
-        String fieldLabel = String.isEmpty(labelPrefix) ? lbl : labelPrefix + ' → ' + lbl;
-
-        // Check if it's a date or datetime field
-        if (fType == Schema.DisplayType.DATE || fType == Schema.DisplayType.DATETIME) {
-          Map<String, Object> fieldDetails = new Map<String, Object>{
-            'fieldName' => apiName,
-            'relationshipName' => relName,
-            'label' => fieldLabel,
-            'isReference' => (fType == Schema.DisplayType.REFERENCE)
-          };
-          result.put(fieldPath, fieldDetails);
-        }
-
-        // If it's a reference field, recursively search the referenced object
-        if (fType == Schema.DisplayType.REFERENCE && currentDepth < maxDepth - 1) {
-          // Avoid worst polymorphic offenders entirely
-          if (apiName == 'WhoId' || apiName == 'WhatId') continue;
-
-          List<Schema.SObjectType> refs = fd.getReferenceTo();
-          if (refs == null || refs.isEmpty()) continue;
-
-          // Cap polymorphic fanout
-          if (polymorphicFanoutCap != null && refs.size() > polymorphicFanoutCap) {
-            Set<String> keep = new Set<String>{'User','Account','Contact','Lead','Case','Opportunity','Group'};
-            List<Schema.SObjectType> filtered = new List<Schema.SObjectType>();
-            for (Schema.SObjectType rt : refs) {
-              if (keep.contains(getCachedObjectDescribe(rt).getName())) filtered.add(rt);
+      for (DateFieldMeta i : meta.dateFields) {
+        String fieldPath = String.isEmpty(prefix) ? i.apiName : prefix + '.' + i.apiName;
+        String fieldLabel = String.isEmpty(labelPrefix)
+            ? i.label
+            : labelPrefix + ' → ' + i.label;
+        result.put(
+            fieldPath,
+            new Map<String, Object>{
+              'fieldName' => i.apiName,
+              'relationshipName' => null,
+              'label' => fieldLabel,
+              'isReference' => false
             }
-            if (!filtered.isEmpty()) refs = filtered;
-          }
+        );
+      }
 
-          for (Schema.SObjectType rt : refs) {
-            String rtName = getCachedObjectDescribe(rt).getName();
-            if (rt == objectType || (denyObjects != null && denyObjects.contains(rtName))) continue;
+      if (currentDepth < maxDepth - 1) {
+        for (ReferenceFieldMeta i : meta.referenceFields) {
+          String pathPart = i.relationshipName != null ? i.relationshipName : i.apiName;
+          String fieldPath = String.isEmpty(prefix) ? pathPart : prefix + '.' + pathPart;
+          String fieldLabel = String.isEmpty(labelPrefix)
+              ? i.label
+              : labelPrefix + ' → ' + i.label;
 
+          for (String j : i.referenceTargets) {
+            if (j == typeName
+                || (denyObjects != null && denyObjects.contains(j))
+                || DATE_TRAVERSAL_SKIP_OBJECTS.contains(j)) {
+              continue;
+            }
             findDateFieldsWithRelationships(
-              rt, fieldPath, fieldLabel, result,
-              currentDepth + 1, maxDepth,
-              new Set<String>(typePath), denyObjects, polymorphicFanoutCap
+                j,
+                fieldPath,
+                fieldLabel,
+                result,
+                currentDepth + 1,
+                maxDepth,
+                typePath,
+                denyObjects
             );
           }
         }
       }
     } catch (Exception e) {
-      System.debug(LoggingLevel.WARN, 'findDateFieldsWithRelationships safe error on ' + typeName + ': ' + e.getMessage());
+      System.debug(
+          LoggingLevel.WARN,
+          'findDateFieldsWithRelationships error on ' + typeName + ': ' + e.getMessage()
+      );
     } finally {
       typePath.remove(typeName);
     }
   }
 
   /**
-   * Validates a related field path
+   * Validates a related field path.
    * Can handle field paths with both field names and relationship names
-   * (e.g., both "AccountId.OwnerId.Name" and "Account.Owner.Name" are valid)
+   * (e.g., both "AccountId.OwnerId" and "Account.OwnerId" are valid).
    * @param objectName The API name of the starting object
-   * @param fieldPath The field path to validate (e.g., "Account.Owner.Name")
-   * @return Map<String, Object> with validation results (success, message)
+   * @param fieldPath The field path to validate (e.g., "Account.CreatedDate")
+   * @return Map with validation results (success, message, fieldType, fieldLabel, isUserLookup)
    */
   @RemoteAction
   public static Map<String, Object> validateFieldPathRemote(String objectName, String fieldPath) {
-    // Debug: Log input parameters
-    System.debug(LoggingLevel.INFO, '=== FIELD PATH VALIDATION ===');
-    System.debug(LoggingLevel.INFO, 'Validating field path: ' + fieldPath + ' on object: ' + objectName);
-
     Map<String, Object> result = new Map<String, Object>{
       'success' => false,
       'message' => '',
@@ -1549,113 +1775,95 @@ public with sharing class ActionPlanTemplateCreationController {
     };
 
     if (String.isBlank(objectName) || String.isBlank(fieldPath)) {
-      System.debug(LoggingLevel.INFO, 'Validation failed: Object name or field path is blank');
       result.put('message', 'Object name and field path are required');
       return result;
     }
 
     try {
-      // Split the field path into parts
       List<String> pathParts = fieldPath.split('\\.');
-      System.debug(LoggingLevel.INFO, 'Field path parts: ' + pathParts);
 
-      // Start with the initial object
-      Schema.SObjectType currentType = Schema.getGlobalDescribe().get(objectName);
-      if (currentType == null) {
-        System.debug(LoggingLevel.INFO, 'Validation failed: Invalid object: ' + objectName);
+      Schema.DescribeSObjectResult currentDescribe = getCachedObjectDescribeByName(objectName);
+      if (currentDescribe == null) {
         result.put('message', 'Invalid object: ' + objectName);
         return result;
       }
-      System.debug(LoggingLevel.INFO, 'Starting object type: ' + getCachedObjectDescribe(currentType).getName());
 
       Schema.SObjectType finalType;
       Schema.DisplayType finalFieldType;
       String finalFieldLabel = '';
 
-      // Traverse the path
       for (Integer i = 0; i < pathParts.size(); i++) {
         String part = pathParts[i];
-        Schema.DescribeSObjectResult currentDescribe = getCachedObjectDescribe(currentType);
-        Map<String, Schema.SObjectField> fieldMap = getCachedFieldMap(currentType);
-
-        System.debug(LoggingLevel.INFO, 'Processing path part [' + i + ']: ' + part + ' on object: ' + currentDescribe.getName());
-
-        // Check if the field exists - either by field name or relationship name
-        Schema.DescribeFieldResult fieldDescribe;
+        Map<String, Schema.SObjectField> fieldMap = getCachedFieldMap(currentDescribe);
+        Schema.DescribeFieldResult fieldDescribe = null;
 
         if (fieldMap.containsKey(part)) {
-          // Direct match by field name
           fieldDescribe = fieldMap.get(part).getDescribe();
-          System.debug(LoggingLevel.INFO, 'Found field by direct field name match: ' + fieldDescribe.getName());
         } else {
-          // Try to find by relationship name
-          Boolean found = false;
-          for (String fieldKey : fieldMap.keySet()) {
-            Schema.DescribeFieldResult tempDescribe = fieldMap.get(fieldKey).getDescribe();
-            String tempRelationshipName = tempDescribe.getRelationshipName();
-            if (tempRelationshipName == part) {
-              fieldDescribe = tempDescribe;
-              found = true;
-              System.debug(LoggingLevel.INFO, 'Found field by relationship name match: ' + fieldDescribe.getName() +
-                ' (relationship name: ' + tempRelationshipName + ')');
-              break;
-            }
-          }
-
-          if (!found) {
-            System.debug(LoggingLevel.INFO, 'Validation failed: Field not found: ' + part + ' on object ' + currentDescribe.getName());
-            result.put('message', 'Field not found: ' + part + ' on object ' + currentDescribe.getName());
-            return result;
+          ObjectFieldMeta currentMeta = getCachedObjectFieldMetaByName(currentDescribe.getName());
+          String mappedApiName = currentMeta != null
+              ? currentMeta.relNameToApiName.get(part.toLowerCase())
+              : null;
+          if (mappedApiName != null && fieldMap.containsKey(mappedApiName)) {
+            fieldDescribe = fieldMap.get(mappedApiName).getDescribe();
           }
         }
 
-        // Cache field describe method results
+        if (fieldDescribe == null) {
+          result.put(
+              'message',
+              'Field not found: ' + part + ' on object ' + currentDescribe.getName()
+          );
+          return result;
+        }
+
         Schema.DisplayType cachedFieldType = fieldDescribe.getType();
-        String cachedFieldName = fieldDescribe.getName();
         String cachedFieldLabel = fieldDescribe.getLabel();
 
-        // If this is the last part, check if it's the right type
         if (i == pathParts.size() - 1) {
           finalFieldType = cachedFieldType;
           finalFieldLabel = cachedFieldLabel;
-          System.debug(LoggingLevel.INFO, 'Final field: ' + cachedFieldName + ', Type: ' + finalFieldType + ', Label: ' + finalFieldLabel);
 
-          // For user lookup validation
           if (finalFieldType == Schema.DisplayType.REFERENCE) {
             List<Schema.SObjectType> referenceTo = fieldDescribe.getReferenceTo();
-            if (referenceTo.isEmpty() || referenceTo[0] != Schema.User.SObjectType) {
-              System.debug(LoggingLevel.INFO, 'Validation failed: Field is not a User lookup: ' + part);
+            Boolean referencesUser = false;
+            if (referenceTo != null) {
+              for (Schema.SObjectType j : referenceTo) {
+                if (j == Schema.User.SObjectType) {
+                  referencesUser = true;
+                  break;
+                }
+              }
+            }
+            if (!referencesUser) {
               result.put('message', 'Field is not a User lookup: ' + part);
               return result;
             }
             finalType = Schema.User.SObjectType;
-            System.debug(LoggingLevel.INFO, 'Valid User lookup field found: ' + cachedFieldName);
-          }
-          // For date field validation
-          else if (finalFieldType != Schema.DisplayType.DATE && finalFieldType != Schema.DisplayType.DATETIME) {
-            System.debug(LoggingLevel.INFO, 'Validation failed: Field is not a Date or DateTime: ' + part + ', Actual type: ' + finalFieldType);
+          } else if (finalFieldType != Schema.DisplayType.DATE
+              && finalFieldType != Schema.DisplayType.DATETIME) {
             result.put('message', 'Field is not a Date or DateTime: ' + part);
             return result;
-          } else {
-            System.debug(LoggingLevel.INFO, 'Valid Date/DateTime field found: ' + cachedFieldName);
           }
-        }
-        // If not the last part, it must be a lookup field
-        else if (cachedFieldType != Schema.DisplayType.REFERENCE) {
-          System.debug(LoggingLevel.INFO, 'Validation failed: Field is not a lookup: ' + part + ', Actual type: ' + cachedFieldType);
+        } else if (cachedFieldType != Schema.DisplayType.REFERENCE) {
           result.put('message', 'Field is not a lookup: ' + part);
           return result;
-        }
-        // Move to the next object in the path
-        else {
+        } else {
           List<Schema.SObjectType> referenceTo = fieldDescribe.getReferenceTo();
-          if (referenceTo.isEmpty()) {
-            System.debug(LoggingLevel.INFO, 'Validation failed: Field does not reference any object: ' + part);
+          if (referenceTo == null || referenceTo.isEmpty()) {
             result.put('message', 'Field does not reference any object: ' + part);
             return result;
           }
-          currentType = referenceTo[0];
-          System.debug(LoggingLevel.INFO, 'Moving to referenced object: ' + getCachedObjectDescribe(currentType).getName());
+          Schema.SObjectType nextType = referenceTo[0];
+          if (referenceTo.size() > 1) {
+            for (Schema.SObjectType j : referenceTo) {
+              if (j == Schema.User.SObjectType) {
+                nextType = j;
+                break;
+              }
+            }
+          }
+          currentDescribe = getCachedObjectDescribe(nextType);
         }
       }
 
@@ -1663,40 +1871,25 @@ public with sharing class ActionPlanTemplateCreationController {
       result.put('message', 'Valid field path: ' + fieldPath);
       result.put('fieldType', String.valueOf(finalFieldType));
       result.put('fieldLabel', finalFieldLabel);
-
-      if (finalType == Schema.User.SObjectType) {
-        result.put('isUserLookup', true);
-        System.debug(LoggingLevel.INFO, 'Field path validated as User lookup: ' + fieldPath);
-      } else {
-        result.put('isUserLookup', false);
-        System.debug(LoggingLevel.INFO, 'Field path validated as Date/DateTime field: ' + fieldPath);
-      }
-
-      System.debug(LoggingLevel.INFO, 'Validation successful: ' + result);
-      System.debug(LoggingLevel.INFO, '=== END FIELD PATH VALIDATION ===');
+      result.put('isUserLookup', finalType == Schema.User.SObjectType);
     } catch (Exception e) {
       result.put('message', 'Error validating field path: ' + e.getMessage());
-      System.debug(LoggingLevel.ERROR, 'Exception during field path validation: ' + e.getMessage());
-      System.debug(LoggingLevel.ERROR, 'Stack trace: ' + e.getStackTraceString());
-      System.debug(LoggingLevel.INFO, '=== END FIELD PATH VALIDATION (ERROR) ===');
+      System.debug(
+          LoggingLevel.ERROR,
+          'Exception during field path validation: ' + e.getMessage()
+      );
     }
 
     return result;
   }
 
   /**
-   * Updates the user lookup fields and date fields when the Target Object API Name changes
+   * Resets cached user lookup fields and date fields when the Target Object API Name changes.
+   * @return null PageReference
    */
   public PageReference updateFieldsForTargetObject() {
-    if (String.isBlank(actionPlanTemplate.Target_Object_API_Name__c)) {
-      userLookupFields = new Map<String, String>();
-      dateFields = new Map<String, String>();
-      return null;
-    }
-
-    userLookupFields = getUserLookupFieldsRemote(actionPlanTemplate.Target_Object_API_Name__c);
-    dateFields = getDateFieldsRemote(actionPlanTemplate.Target_Object_API_Name__c);
-
+    userLookupFields = null;
+    dateFields = null;
     return null;
   }
 }
