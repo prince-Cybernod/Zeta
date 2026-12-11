@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <description>SFR-255
+Runs the second-offer reminder and auto-decline each morning.</description>
+    <environments>Default</environments>
+    <interviewLabel>School Application | Scheduled Subsequent Offer Reminders {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>School Application | Scheduled Subsequent Offer Reminders</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Run_Reminder_and_Decline</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Seat Offered</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Acceptance_Deadline__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <object>AcademicInterest</object>
+        <schedule>
+            <frequency>Daily</frequency>
+            <startDate>2026-12-11</startDate>
+            <startTime>10:00:00.000Z</startTime>
+        </schedule>
+        <triggerType>Scheduled</triggerType>
+    </start>
+    <status>Active</status>
+    <subflows>
+        <name>Run_Reminder_and_Decline</name>
+        <label>Run Reminder and Decline</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <flowName>School_Application_Subsequent_Offer_Reminder_and_Decline</flowName>
+        <inputAssignments>
+            <name>recordId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+</Flow>
