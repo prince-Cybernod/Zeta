@@ -7,28 +7,9 @@
  * subscriber can stamp User.Last_Lead_Assigned__c. Queue owners are ignored.
  *
  * Before insert and update, sets Lead.Next_Follow_Up_Due__c (Next Follow-Up Due) from the
- * Enrollment Hours working days (weekends and holidays are days off).
+ * Enrollment Hours working days ({@link EnrollmentHours}).
  */
 public with sharing class LeadTriggerHandler extends NoOpTriggerHandler {
-  // Queried once per transaction, even when Enrollment Hours is missing
-  private static Boolean enrollmentHoursLoaded = false;
-  private static BusinessHours enrollmentHours {
-    get {
-      if (!enrollmentHoursLoaded) {
-        List<BusinessHours> found = [
-          SELECT Id, TimeZoneSidKey
-          FROM BusinessHours
-          WHERE Name = 'Enrollment Hours' AND IsActive = TRUE
-          LIMIT 1
-        ];
-        enrollmentHours = found.isEmpty() ? null : found[0];
-        enrollmentHoursLoaded = true;
-      }
-      return enrollmentHours;
-    }
-    set;
-  }
-
   private final LeadOwnerEventService leadOwnerEventService;
 
   public LeadTriggerHandler() {
@@ -149,7 +130,7 @@ public with sharing class LeadTriggerHandler extends NoOpTriggerHandler {
    */
   private static void setNextFollowUpDue(Lead lead, Datetime createdAt) {
     Boolean isClosed = lead.Status != null && !lead.Status.containsIgnoreCase('open');
-    if (isClosed || lead.Outreach_Attempt_3__c != null || enrollmentHours == null) {
+    if (isClosed || lead.Outreach_Attempt_3__c != null) {
       lead.Next_Follow_Up_Due__c = null;
       return;
     }
@@ -162,23 +143,7 @@ public with sharing class LeadTriggerHandler extends NoOpTriggerHandler {
     } else {
       dueDay = createdAt.addDays(1);
     }
-    lead.Next_Follow_Up_Due__c = endOfWorkingDay(dueDay);
-  }
-
-  // Closing time of the first working day on or after the given day
-  private static Datetime endOfWorkingDay(Datetime day) {
-    Datetime opens = BusinessHours.nextStartDate(enrollmentHours.Id, startOfDay(day));
-    Datetime nextOpens = BusinessHours.nextStartDate(enrollmentHours.Id, startOfDay(opens.addDays(1)));
-    Long openMillis = BusinessHours.diff(enrollmentHours.Id, opens, nextOpens);
-    return opens.addSeconds((Integer) (openMillis / 1000));
-  }
-
-  private static Datetime startOfDay(Datetime moment) {
-    String tz = enrollmentHours.TimeZoneSidKey;
-    Integer secondsIntoDay =
-      Integer.valueOf(moment.format('H', tz)) * 3600 +
-      Integer.valueOf(moment.format('m', tz)) * 60 +
-      Integer.valueOf(moment.format('s', tz));
-    return moment.addSeconds(-secondsIntoDay);
+    // Blank when Enrollment Hours is missing
+    lead.Next_Follow_Up_Due__c = EnrollmentHours.endOfWorkingDay(dueDay);
   }
 }
