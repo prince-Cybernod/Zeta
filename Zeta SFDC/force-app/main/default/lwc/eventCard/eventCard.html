@@ -1,0 +1,53 @@
+<template>
+  <template lwc:if={event.hasImage}>
+    <img class="event-image" src={event.imageUrl} style={imageStyle} alt="" />
+  </template>
+  <template lwc:else>
+    <c-event-category-art
+      class="event-illustration"
+      bucket={event.typeBucket}
+    ></c-event-category-art>
+  </template>
+
+  <div class="event-card-body">
+    <div class="event-type-row">
+      <c-event-type-icon
+        class="event-type-icon"
+        bucket={event.typeBucket}
+      ></c-event-type-icon>
+      <span class="event-type-label">{event.typeCategoryLabel}</span>
+    </div>
+    <h3 class="event-name">{event.name}</h3>
+    <p class="event-meta">{event.whenLabel}</p>
+    <p class="event-meta">{event.location}</p>
+    <template lwc:if={addressLine}>
+      <p class="event-meta event-address">{addressLine}</p>
+    </template>
+
+    <div class="pill-row">
+      <span class="pill">{event.gradeBandLabel}</span>
+      <template lwc:if={event.schoolLevelLabel}>
+        <span class={schoolLevelClass}>{event.schoolLevelLabel}</span>
+      </template>
+    </div>
+
+    <p class="event-description">{event.descriptionText}</p>
+
+    <div class="event-cta-row">
+      <template lwc:if={hasDetailUrl}>
+        <a
+          href={event.detailUrl}
+          class="btn btn--outline"
+          aria-label={viewDetailsLabel}
+          onclick={handleViewDetails}
+        >
+          {labels.viewDetails}
+        </a>
+      </template>
+      <c-event-registration-cta
+        event={event}
+        onregister={handleRegister}
+      ></c-event-registration-cta>
+    </div>
+  </div>
+</template>

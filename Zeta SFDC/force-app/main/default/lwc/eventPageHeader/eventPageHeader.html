@@ -1,0 +1,70 @@
+<template>
+  <div class={heroClassName} style={heroStyle}>
+    <div class="hero-content">
+      <template lwc:if={hasEyebrow}>
+        <p class="hero-eyebrow">{resolvedEyebrow}</p>
+      </template>
+      <template lwc:if={hasHeadline}>
+        <h1 class={titleClass}>{resolvedHeadline}</h1>
+      </template>
+      <template lwc:if={hasSubtext}>
+        <p class="hero-subtext">{resolvedSubtext}</p>
+      </template>
+    </div>
+    <template lwc:if={hasCarousel}>
+      <div
+        class="hero-photo"
+        role="group"
+        aria-roledescription="carousel"
+        aria-label={labels.carouselImageAlt}
+        onmouseenter={handlePointerEnter}
+        onmouseleave={handlePointerLeave}
+        onfocusin={handleFocusIn}
+        onfocusout={handleFocusOut}
+      >
+        <div class="hero-rotator">
+          <template for:each={carouselImages} for:item="image">
+            <img
+              key={image.key}
+              class={image.className}
+              src={image.url}
+              alt={labels.carouselImageAlt}
+              aria-hidden={image.ariaHidden}
+            />
+          </template>
+        </div>
+        <div class="hero-rotator-controls">
+          <div class="hero-rotator-dots">
+            <template for:each={carouselDots} for:item="dot">
+              <button
+                key={dot.key}
+                type="button"
+                class={dot.className}
+                aria-label={dot.ariaLabel}
+                aria-current={dot.ariaCurrent}
+                data-index={dot.index}
+                onclick={handleDotClick}
+              ></button>
+            </template>
+          </div>
+          <button
+            type="button"
+            class="hero-rotator-toggle"
+            onclick={handleToggleClick}
+          >
+            {toggleLabel}
+          </button>
+        </div>
+      </div>
+    </template>
+    <template lwc:elseif={hasSingleImage}>
+      <div class="hero-photo">
+        <img
+          class="hero-photo-image"
+          src={singleImageUrl}
+          alt={labels.carouselImageAlt}
+        />
+      </div>
+    </template>
+  </div>
+</template>

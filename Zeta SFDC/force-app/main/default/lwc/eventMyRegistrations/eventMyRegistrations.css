@@ -1,0 +1,193 @@
+/*
+ * Every design token lives here — no hex values, font sizes, radii or
+ * spacing appear below it. This page is never nested inside c-event-catalog,
+ * so it cannot inherit that component's :host tokens — the values below are
+ * duplicated from eventCatalog.css on purpose, kept in sync by hand.
+ */
+:host {
+  --color-ink: #252340;
+  --color-brand: #4f497a;
+  --color-white: #fff;
+  --color-body: #4b5160;
+  --color-muted: #6b7280;
+  --color-ink-hover: #1e1c33;
+  --color-border: #d8dbe2;
+  --color-pill-bg: #ede9f5;
+  --color-pill-text: var(--color-brand);
+  --color-page-bg: #f7f7fb;
+  --color-full-bg: #fbeaea;
+  --color-full-text: #c0392b;
+  --color-registered-bg: #eaf6ee;
+  --color-registered-text: #2e8b57;
+  --color-card-eyebrow: #0a6b8c;
+  --color-tile-tour-bg: #adf1fe;
+  --color-tile-webinar-bg: #ffebc4;
+  --color-tile-community-bg: #b2e8d0;
+  --color-error-bg: #fbeaea;
+  --color-error-text: #c0392b;
+  --font-body:
+    'Inter', -apple-system, blinkmacsystemfont, 'Segoe UI', sans-serif;
+  --font-heading:
+    'DM Sans', -apple-system, blinkmacsystemfont, 'Segoe UI', sans-serif;
+  --font-size-heading-lg: 30px;
+  --font-size-event-type-label: 10px;
+  --font-size-card-title: 22px;
+  --font-size-card-title-sm: 15px;
+  --font-size-card-meta: 16px;
+  --font-size-card-meta-sm: 16px;
+  --font-size-pill: 10px;
+  --font-size-card-description: 16px;
+  --font-size-btn: 13px;
+  --radius-pill: 999px;
+  --ratio-card-image: 16 / 9;
+  --size-illustration-icon: 56px;
+  --size-spinner: 28px;
+  --border-width-spinner: 3px;
+  --space-3: 3px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-6: 6px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --color-focus-ring: var(--color-ink);
+  --focus-outline-width: 2px;
+  --focus-outline-offset: 2px;
+
+  display: block;
+}
+
+.state-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-48) 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-card-description);
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.state-panel--error {
+  color: var(--color-error-text);
+}
+
+.spinner {
+  width: var(--size-spinner);
+  height: var(--size-spinner);
+  border: var(--border-width-spinner) solid var(--color-border);
+  border-top-color: var(--color-brand);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.retry-button {
+  padding: var(--space-8) var(--space-24);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--font-size-btn);
+  cursor: pointer;
+}
+
+.registration-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-32);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.registration-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.tickets-count {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-card-meta);
+  color: var(--color-muted);
+}
+
+.cancel-button,
+.cancel-keep {
+  align-self: flex-start;
+  padding: var(--space-4) 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: var(--font-size-btn);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cancel-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+  font-family: var(--font-body);
+}
+
+.cancel-confirm-text {
+  margin: 0;
+  font-size: var(--font-size-btn);
+  color: var(--color-body);
+}
+
+.cancel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
+}
+
+.cancel-yes {
+  padding: var(--space-4) var(--space-16);
+  border: 1px solid var(--color-error-text);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  color: var(--color-error-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-btn);
+  cursor: pointer;
+}
+
+.cancel-yes:disabled,
+.cancel-keep:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cancel-error {
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--space-4);
+  background: var(--color-error-bg);
+  color: var(--color-error-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-card-meta);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-outline-offset);
+}

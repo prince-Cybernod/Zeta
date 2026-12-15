@@ -1,0 +1,530 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Define who gets license utilization email notifications.</description>
+        <name>Send_Email_Notification</name>
+        <label>Send Email Notification</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Get_Notification_Type</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recipientAddresses</name>
+            <value>
+                <collectionElements>
+                    <elementReference>Collect_User_Emails</elementReference>
+                </collectionElements>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>composeEmailContent</name>
+            <value>
+                <stringValue>True</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <stringValue>License Utilization Alert: {!PercentUtilized}% of {!$Record.AlertSubScope1} licenses assigned</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <stringValue>&lt;div&gt;Hi Admin,&lt;/div&gt;
+&lt;br/&gt;
+
+&lt;div&gt;
+As of {!$Flow.CurrentDateTime}, {!PercentUtilized}% of your {!$Record.AlertSubScope1} licenses have been assigned for your org ({!$Organization.Id}), per the details below. You can purchase additional licenses; otherwise, after your purchased quantity has been fully assigned, you won&apos;t be able to assign further new licenses to your users.
+&lt;/div&gt;
+&lt;br/&gt;
+
+&lt;div&gt;
+License: {!$Record.AlertSubScope1}&lt;br/&gt;
+License Type: {!$Record.AlertScope}&lt;br/&gt;
+Licenses provisioned: {!LicensesProvisioned}&lt;br/&gt;
+Licenses Assigned: {!LicensesAssigned}&lt;br/&gt;
+Licenses Remaining: {!LicensesRemaining}
+&lt;/div&gt;
+&lt;br/&gt;
+
+&lt;div&gt;
+The above license information is provided for informational purposes only and is current as of the date specified. Up-to-date license utilization information is available in the Digital Wallet app. If you don&apos;t have access to the Digital Wallet app, contact your Salesforce admin for assistance.
+&lt;/div&gt;
+&lt;br/&gt;
+
+&lt;div&gt;
+Do not reply to this email as this address is not monitored. If you have questions, contact your Account Executive.
+&lt;/div&gt;
+&lt;br/&gt;
+
+&lt;div&gt;
+To learn how admins can change notification settings, see &lt;a href=&quot;https://www.sfdc.co/license-utilization-alerts&quot;&gt;Salesforce Help&lt;/a&gt;.
+&lt;/div&gt;</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>sendRichBody</name>
+            <value>
+                <booleanValue>true</booleanValue>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>useLineBreaks</name>
+            <value>
+                <booleanValue>false</booleanValue>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+        <versionString>2.0.1</versionString>
+    </actionCalls>
+    <actionCalls>
+        <description>Send License Utilization In-App Notification</description>
+        <name>Send_License_Utilization_In_App</name>
+        <label>Send License Utilization In App</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>customNotificationAction</actionName>
+        <actionType>customNotificationAction</actionType>
+        <connector>
+            <targetReference>Update_Notification_Status</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>customNotifTypeId</name>
+            <value>
+                <elementReference>Get_Notification_Type.Id</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientIds</name>
+            <value>
+                <elementReference>Collect_User_Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>title</name>
+            <value>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+                <stringValue>{!PercentUtilized}% {!$Record.AlertSubScope1} licenses assigned</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>body</name>
+            <value>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+                <stringValue>{!PercentUtilized}% of your purchased {!$Record.AlertSubScope1} licenses have been assigned</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>targetPageRef</name>
+            <value>
+                <elementReference>TargetPageReference</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>customNotificationAction</nameSegment>
+        <offset>0</offset>
+    </actionCalls>
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Assign the permissions set license details for which you want to be alerted.</description>
+        <name>Assign_PermissionSet_License</name>
+        <label>Assign PermissionSet License</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>LicensesProvisioned</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Permission_Set_License.TotalLicenses</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>LicensesAssigned</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Permission_Set_License.UsedLicenses</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Send_Email_Notification</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Assign the user license details for which you want to be alerted.</description>
+        <name>Assign_User_License</name>
+        <label>Assign User License</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>LicensesProvisioned</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_User_License.TotalLicenses</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>LicensesAssigned</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_User_License.UsedLicenses</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Send_Email_Notification</targetReference>
+        </connector>
+    </assignments>
+    <constants>
+        <description>Constant &quot;PermissionSetLicense&quot;: Defines the LicenseType as a permission set license.</description>
+        <name>LicenseType_PermissionSetLicense</name>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>PermissionSetLicense</stringValue>
+        </value>
+    </constants>
+    <constants>
+        <description>Constant &quot;UserLicense&quot;: Defines the LicenseType as a user license.</description>
+        <name>LicenseType_UserLicense</name>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>UserLicense</stringValue>
+        </value>
+    </constants>
+    <constants>
+        <description>Target Page Reference for sending Custom Notification</description>
+        <name>TargetPageReference</name>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>{&quot;type&quot;:&quot;standard__navItemPage&quot;,&quot;attributes&quot;:{&quot;apiName&quot;:&quot;standard-LicenseUtilization&quot;}}</stringValue>
+        </value>
+    </constants>
+    <decisions>
+        <description>Check the criteria to identify the applicable license types.</description>
+        <name>Check_License_Type</name>
+        <label>Check License Type</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>User_License</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.AlertScope</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>LicenseType_UserLicense</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_User_License</targetReference>
+            </connector>
+            <label>User License</label>
+        </rules>
+        <rules>
+            <name>Permission_Set_License</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.AlertScope</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>LicenseType_PermissionSetLicense</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Permission_Set_License</targetReference>
+            </connector>
+            <label>Permission Set License</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Validates that custom notification type with name “Send License Utilization Alert” exists in the org.</description>
+        <name>Validate_Notification_Type</name>
+        <label>Validate Notification Type</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Update_Notification_Status</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Valid_Notification_Type</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Notification_Type.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_License_Utilization_In_App</targetReference>
+            </connector>
+            <label>Valid Notification Type</label>
+        </rules>
+    </decisions>
+    <description>Sends notification (email) to system admin users based on License | Utilization Alert flow</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Get the remaining numbers of licenses available to assign to users.</description>
+        <name>LicensesRemaining</name>
+        <dataType>Number</dataType>
+        <expression>{!LicensesProvisioned}-{!LicensesAssigned}</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <description>Calculate the percentage of licenses assigned to active users.</description>
+        <name>PercentUtilized</name>
+        <dataType>Number</dataType>
+        <expression>IF({!LicensesProvisioned}&gt;0, (100*({!LicensesAssigned}/{!LicensesProvisioned})), 0)</expression>
+        <scale>0</scale>
+    </formulas>
+    <interviewLabel>License | Utilization Notification {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>License | Utilization Notification</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Retrieves the notification type used for sending a custom notification.</description>
+        <name>Get_Notification_Type</name>
+        <label>Get Notification Type</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Validate_Notification_Type</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>CustomNotifTypeName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Send License Utilization Alert</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CustomNotificationType</object>
+        <sortField>CustomNotifTypeName</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Get the permission set license details associated with the alerted value.</description>
+        <name>Get_Permission_Set_License</name>
+        <label>Get Permission Set License</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Assign_PermissionSet_License</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>MasterLabel</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.AlertSubScope1</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>PermissionSetLicense</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Get the profile with the name “System Administrator”.</description>
+        <name>Get_System_Administrator_Profile</name>
+        <label>Get System Administrator Profile</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Users</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>System Administrator</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Profile</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Get the user license details associated with the alerted value.</description>
+        <name>Get_User_License</name>
+        <label>Get User License</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Assign_User_License</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Name</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.AlertSubScope1</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>UserLicense</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Gets all users with the System Administrator profile in this org.</description>
+        <name>Get_Users</name>
+        <label>Get Users</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Collect_User_Emails</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>ProfileId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_System_Administrator_Profile.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <limit>
+            <numberValue>1000.0</numberValue>
+        </limit>
+        <object>User</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Email</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <description>Update the record and set SendNotification to true.</description>
+        <name>Update_Notification_Status</name>
+        <label>Update Notification Status</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputAssignments>
+            <field>IsNotificationSent</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <sourceTemplate>sflu__LicenseUtilizationNotification</sourceTemplate>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>AlertType</field>
+            <operator>Contains</operator>
+            <value>
+                <stringValue>LicenseUtilization</stringValue>
+            </value>
+        </filters>
+        <object>TenantConsumptionAlert</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <scheduledPaths>
+            <connector>
+                <targetReference>Get_System_Administrator_Profile</targetReference>
+            </connector>
+            <pathType>AsyncAfterCommit</pathType>
+        </scheduledPaths>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <transforms>
+        <description>Collect the email addresses from the user collection.</description>
+        <name>Collect_User_Emails</name>
+        <label>Collect User Emails</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Collect_User_Id</targetReference>
+        </connector>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <scale>0</scale>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+        <transformValues>
+            <transformValueActions>
+                <transformType>Map</transformType>
+                <value>
+                    <elementReference>Get_Users[$EachItem].Email</elementReference>
+                </value>
+            </transformValueActions>
+        </transformValues>
+    </transforms>
+    <transforms>
+        <description>Collects the user IDs for the recipients of the in-app notification.</description>
+        <name>Collect_User_Id</name>
+        <label>Collect User ID</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_License_Type</targetReference>
+        </connector>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <scale>0</scale>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+        <transformValues>
+            <transformValueActions>
+                <transformType>Map</transformType>
+                <value>
+                    <elementReference>Get_Users[$EachItem].Id</elementReference>
+                </value>
+            </transformValueActions>
+        </transformValues>
+    </transforms>
+    <variables>
+        <description>Get the total licenses assigned for the selected license.</description>
+        <name>LicensesAssigned</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+    <variables>
+        <description>Get the total licenses allocated for the selected license.</description>
+        <name>LicensesProvisioned</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+</Flow>

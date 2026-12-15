@@ -177,12 +177,6 @@ Created by: Elevation Solutions</description>
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>Laptop_Tablet_Agreement__c</field>
-            <value>
-                <stringValue>N/A, returning student</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
             <field>LearnerAccountId</field>
             <value>
                 <elementReference>$Record.LearnerAccountId</elementReference>
@@ -366,5 +360,5 @@ NOT(ISPICKVAL({!$Record__Prior.Intent_To_Return__c},&apos;Yes&apos;)))</filterFo
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
 </Flow>

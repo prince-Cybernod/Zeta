@@ -1,0 +1,185 @@
+/*
+ * Design tokens are declared once on the catalog and inherit through every
+ * shadow boundary below it, so this bundle carries rules and only its own
+ * level pill color tokens.
+ */
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+
+  --color-level-default-bg: #e8eaee;
+  --color-level-default-fg: #3d4452;
+  --color-level-elementary-school-bg: #ece4fb;
+  --color-level-elementary-school-fg: #3f2d78;
+  --color-level-middle-school-bg: #c9f3fb;
+  --color-level-middle-school-fg: #0d4f5c;
+  --color-level-high-school-bg: #fbe0f3;
+  --color-level-high-school-fg: #7a1f5f;
+}
+
+.event-image,
+.event-illustration {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ratio-card-image);
+}
+
+.event-image {
+  object-fit: cover;
+}
+
+.event-illustration {
+  --art-glyph-size: var(--size-illustration-icon);
+  --art-color: var(--color-brand);
+  --art-tour-bg: var(--color-tile-tour-bg);
+  --art-webinar-bg: var(--color-tile-webinar-bg);
+  --art-community-bg: var(--color-tile-community-bg);
+}
+
+.event-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: var(--space-18);
+}
+
+.event-type-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin-bottom: var(--space-8);
+}
+
+.event-type-icon,
+.event-type-label {
+  color: var(--color-card-eyebrow);
+}
+
+.event-type-label {
+  font-size: var(--font-size-event-type-label);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.event-name {
+  margin: 0 0 var(--space-8);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-card-title);
+  font-weight: 580;
+  color: var(--color-ink);
+}
+
+.event-meta {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-card-meta);
+  color: var(--color-muted);
+}
+
+.event-meta:last-of-type {
+  margin-bottom: var(--space-10);
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin: 0 0 var(--space-12);
+}
+
+.pill {
+  padding: var(--space-3) var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--color-pill-bg);
+  color: var(--color-pill-text);
+  font-size: var(--font-size-pill);
+  font-weight: 600;
+}
+
+.level-pill {
+  padding: var(--space-3) var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--color-level-default-bg);
+  color: var(--color-level-default-fg);
+  font-size: var(--font-size-pill);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.level-pill_elementary-school {
+  background: var(--color-level-elementary-school-bg);
+  color: var(--color-level-elementary-school-fg);
+}
+
+.level-pill_middle-school {
+  background: var(--color-level-middle-school-bg);
+  color: var(--color-level-middle-school-fg);
+}
+
+.level-pill_high-school {
+  background: var(--color-level-high-school-bg);
+  color: var(--color-level-high-school-fg);
+}
+
+.event-description {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 0 var(--space-16);
+  font-size: var(--font-size-card-description);
+  line-height: 1.5;
+  color: var(--color-body);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.event-cta-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: auto;
+}
+
+.btn {
+  flex: 1;
+  text-align: center;
+  padding: var(--space-12) var(--space-24);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: var(--font-size-btn);
+  font-weight: 600;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+.btn--outline {
+  border: 1px solid var(--color-border);
+  color: var(--color-ink);
+  background: var(--color-white);
+  cursor: pointer;
+}
+
+.btn--outline:hover {
+  background: var(--color-page-bg);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-outline-offset);
+}
+
+@media (width <= 480px) {
+  .event-card-body {
+    padding: var(--space-12);
+  }
+
+  .event-name {
+    font-size: var(--font-size-card-title-sm);
+  }
+
+  .event-meta {
+    font-size: var(--font-size-card-meta-sm);
+  }
+}

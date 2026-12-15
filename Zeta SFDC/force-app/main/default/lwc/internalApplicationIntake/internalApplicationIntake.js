@@ -243,14 +243,6 @@ export default class InternalApplicationIntake extends LightningElement {
     return `Submitting as ${this.currentUserName} · ${TEAM_ASSISTED}`;
   }
 
-  // Salesforce already draws navigation above this tab, so the wizard must not
-  // stick its own header to the top of the viewport here. A bound getter, not a
-  // bare attribute: `static-header` alone would set the empty string, which is
-  // falsy.
-  get hostSuppliesChrome() {
-    return true;
-  }
-
   get onBehalfOfText() {
     return `Submitting on behalf of ${this.selectedGuardian?.name || ''}`;
   }

@@ -2,6 +2,11 @@
 <StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <sorted>true</sorted>
     <standardValue>
+        <fullName>Active RSVP</fullName>
+        <default>false</default>
+        <label>Active RSVP</label>
+    </standardValue>
+    <standardValue>
         <fullName>Approved</fullName>
         <default>false</default>
         <label>Approved</label>
@@ -32,6 +37,11 @@
         <label>Denied</label>
     </standardValue>
     <standardValue>
+        <fullName>Invited</fullName>
+        <default>false</default>
+        <label>Invited</label>
+    </standardValue>
+    <standardValue>
         <fullName>No show, RSVPed</fullName>
         <default>false</default>
         <label>No show, RSVPed</label>
@@ -40,11 +50,6 @@
         <fullName>Pending for Approval</fullName>
         <default>false</default>
         <label>Pending for Approval</label>
-    </standardValue>
-    <standardValue>
-        <fullName>Registered</fullName>
-        <default>false</default>
-        <label>Registered</label>
     </standardValue>
     <standardValue>
         <fullName>Responded</fullName>

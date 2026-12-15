@@ -5,7 +5,7 @@ public without sharing class ZetaApplicationController {
   private static EventBusRepo eventBusRepo = new EventBusRepoImpl();
   @TestVisible
   private static String runningUserType = UserInfo.getUserType();
-  @AuraEnabled(cacheable=true)
+  @AuraEnabled
   public static Map<String, Object> getWizardState(Id applicationId) {
     Preconditions.checkNotNull(applicationId, 'Application Id is required');
 

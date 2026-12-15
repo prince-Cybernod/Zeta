@@ -52,7 +52,7 @@
     <formulas>
         <name>formURL</name>
         <dataType>String</dataType>
-        <expression>{!$Label.Parent_Portal_Base_URL}&amp;&apos;s&apos;&amp;{!ExperienceURL}&amp;&quot;/?&quot;&amp;{!formAlias}&amp;&quot;=&quot;&amp;{!$Record.Id}</expression>
+        <expression>{!$Label.Parent_Portal_Base_URL} &amp; {!ExperienceURL} &amp; &quot;/?&quot; &amp; {!formAlias} &amp; &quot;=&quot; &amp; {!$Record.Id}</expression>
     </formulas>
     <interviewLabel>Task (Before Save) Set Form URL {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Task (Before Save) Set Form URL</label>
@@ -134,7 +134,7 @@
         <recordTriggerType>Create</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <variables>
         <name>ExperienceURL</name>
         <dataType>String</dataType>

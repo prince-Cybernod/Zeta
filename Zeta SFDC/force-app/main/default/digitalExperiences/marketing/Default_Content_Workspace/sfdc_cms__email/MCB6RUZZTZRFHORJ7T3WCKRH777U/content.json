@@ -1,0 +1,114 @@
+{
+  "type" : "sfdc_cms__email",
+  "title" : "2026 Thanksgiving Email",
+  "contentBody" : {
+    "backgroundColor" : "#f3f3f3",
+    "lightning:backgroundImage" : {
+      "position" : "center center",
+      "repeat" : "no-repeat",
+      "size" : "cover"
+    },
+    "lightning:brandSource" : {
+      "defaultBrandOption" : "sfdcBrand"
+    },
+    "lightning:colorScheme" : "{!$brand.colorScheme}",
+    "lightning:dataProviders" : [ {
+      "attributes" : {
+        "dataGraphApiName" : "Unified_Individual_Full_Graph",
+        "dataspace" : "default"
+      },
+      "definition" : "sfdc_cms__dataGraphDataProvider",
+      "sfdcExpressionKey" : "$dataGraph"
+    } ],
+    "lightning:expressions" : [ ],
+    "lightning:padding" : "{!$brand.spacing.none}",
+    "messagePurpose" : "promotional",
+    "sfdc_cms:attachments" : [ ],
+    "sfdc_cms:block" : {
+      "definition" : "sfdc_cms/rootContentBlock",
+      "id" : "711fb23d-07bb-4a09-9bdd-28ac76fe3c8d",
+      "type" : "block",
+      "children" : [ {
+        "attributes" : {
+          "lightning:backgroundImage" : {
+            "position" : "center center",
+            "repeat" : "no-repeat",
+            "size" : "cover"
+          },
+          "lightning:borderRadius" : "{!$brand.borderRadius.square}",
+          "lightning:borderWidth" : "{!$brand.borderWeight.none}",
+          "lightning:colorScheme" : "{!$brand.colorScheme}",
+          "lightning:margin" : "{!$brand.spacing.none}",
+          "lightning:padding" : "{!$brand.spacing.xSmall}",
+          "reverseOrderOnMobile" : false,
+          "stackOnMobile" : true
+        },
+        "definition" : "lightning/section",
+        "id" : "1c14c5ec-14a8-4f81-9372-5f274525b634",
+        "type" : "block",
+        "children" : [ {
+          "attributes" : {
+            "columnWidth" : 12.0,
+            "lightning:backgroundImage" : {
+              "position" : "center center",
+              "repeat" : "no-repeat",
+              "size" : "cover"
+            },
+            "lightning:borderRadius" : "{!$brand.borderRadius.square}",
+            "lightning:borderWidth" : "{!$brand.borderWeight.none}",
+            "lightning:colorScheme" : "{!$brand.colorScheme}",
+            "lightning:margin" : "{!$brand.spacing.none}",
+            "lightning:padding" : "{!$brand.spacing.xSmall}",
+            "lightning:verticalAlignment" : "top"
+          },
+          "definition" : "lightning/column",
+          "id" : "10fea1e0-d2e0-4171-a2d8-480958fb9ae3",
+          "type" : "block",
+          "children" : [ {
+            "attributes" : {
+              "align" : "start",
+              "lightning:borderRadius" : "{!$brand.borderRadius.square}",
+              "lightning:borderWidth" : "{!$brand.borderWeight.none}",
+              "lightning:colorGroup" : {
+                "backgroundColor" : "{!$brand.colorScheme.root}",
+                "borderColor" : "{!$brand.colorScheme.neutral}",
+                "linkColor" : "{!$brand.colorScheme.primaryAccent}",
+                "textColor" : "{!$brand.colorScheme.contrast}"
+              },
+              "lightning:margin" : "{!$brand.spacing.none}",
+              "lightning:padding" : "{!$brand.spacing.none}",
+              "lightning:typography" : "{!$brand.typography.paragraph.paragraph1}",
+              "text" : "Dear {{$individual.firstName}} and family,<br /><br />Today, on Thanksgiving, I am grateful for the curiosity and hard work Zeta students bring to school every day. I am excited to share what our students accomplished on the 2025–26 New York State exams.<br /><br /><strong>Our fifth graders shine in science.</strong> They placed in the <strong>top 1% statewide</strong> and passed at <strong>twice the statewide rate.</strong><br /><br /><strong>Our students set the pace in math and ELA.</strong> Zeta students placed in the <strong>top 3% statewide in both subjects</strong> and outperformed the state at every grade level.<br /><br /><strong>Our students reach Level 4.</strong> In both math and English language arts, <strong>nearly half of Zeta test-takers earned Level 4</strong>, the highest performance level, meaning they exceeded grade-level expectations.<br /><br />Zeta also ranks among <strong>New York City’s top-performing charter school networks.</strong><br /><br />Come see how our students learn and how a Zeta education will help your child excel.<br /><br /><a href=\"https://zetaschools.org/events-for-prospective-families/\" target=\"_blank\" part=\"link\" rel=\"noopener noreferrer\"><u>Find a Zeta tour or event</u></a><br /><br />Wishing you and your family a Thanksgiving filled with rest and love.<br /><br />With love and gratitude,<br /><br />Emily Kim<br />Founder &amp; CEO<br />Zeta Charter Schools"
+            },
+            "definition" : "lightning/paragraph",
+            "id" : "2287c8a9-b694-498b-bbb2-d07dda87edae",
+            "type" : "block"
+          } ]
+        } ]
+      } ]
+    },
+    "sfdc_cms:template" : {
+      "attributes" : {
+        "schemaMap" : {
+          "10fea1e0-d2e0-4171-a2d8-480958fb9ae3" : {
+            "readOnly" : true
+          },
+          "1c14c5ec-14a8-4f81-9372-5f274525b634" : {
+            "readOnly" : true
+          },
+          "2287c8a9-b694-498b-bbb2-d07dda87edae" : {
+            "readOnly" : true
+          },
+          "711fb23d-07bb-4a09-9bdd-28ac76fe3c8d" : {
+            "readOnly" : true
+          }
+        }
+      },
+      "definition" : "@cms/marketing/Default_Content_Workspace.sfdc_cms__emailTemplate/MCCRFFUDFJE5CDTJVUVYRUKDH53A"
+    },
+    "sfdc_cms:title" : "2026 Thanksgiving Email",
+    "subjectLine" : "Something to celebrate this Thanksgiving: Zeta Students Excel Beyond Grade-Level Expectations",
+    "sfdc_cms:variants" : [ ]
+  },
+  "urlName" : "2026-thanksgiving-email"
+}

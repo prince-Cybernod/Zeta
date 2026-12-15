@@ -484,7 +484,7 @@ Flow Designer: Elevation Solutions</description>
         <dataType>Boolean</dataType>
         <expression>AND(
   CONTAINS(TEXT({!$Record.Classification__c}), &quot;N&quot;),
-  {!$Record.Has_504_Plan__c} = TRUE,
+  TEXT({!$Record.Has_504_Plan__c}) = &quot;Yes&quot;,
   NOT(ISBLANK({!$Record.Accommodations_504__c}))
 )</expression>
     </formulas>
@@ -509,17 +509,17 @@ Flow Designer: Elevation Solutions</description>
   ISBLANK({!$Record.Primary_Math_Mandate__c}),
   ISBLANK({!$Record.Primary_ELA_Mandate__c}),
 
-  /* --- Missing Service Checkboxes --- */
-  NOT({!$Record.SETSS__c}),
-  NOT({!$Record.Para__c}),
-  NOT({!$Record.Speech__c}),
-  NOT({!$Record.OT__c}),
-  NOT({!$Record.PT__c}),
-  NOT({!$Record.Counseling__c}),
-  NOT({!$Record.Other_Services__c}),
-  NOT({!$Record.Assistive_Technology__c}),
-  NOT({!$Record.Has_504_Plan__c}),
-  NOT({!$Record.Specialized_Transportation__c}),
+  /* --- Unanswered Service Picklists (Yes/No) --- */
+  ISBLANK(TEXT({!$Record.SETSS__c})),
+  ISBLANK(TEXT({!$Record.Para__c})),
+  ISBLANK(TEXT({!$Record.Speech__c})),
+  ISBLANK(TEXT({!$Record.OT__c})),
+  ISBLANK(TEXT({!$Record.PT__c})),
+  ISBLANK(TEXT({!$Record.Counseling__c})),
+  ISBLANK(TEXT({!$Record.Other_Services__c})),
+  ISBLANK(TEXT({!$Record.Assistive_Technology__c})),
+  ISBLANK(TEXT({!$Record.Has_504_Plan__c})),
+  ISBLANK(TEXT({!$Record.Specialized_Transportation__c})),
 
   /* --- Needs Review Case --- */
   AND(
@@ -555,9 +555,9 @@ Flow Designer: Elevation Solutions</description>
 
   /* --- SETSS --- */
   OR(
-    NOT({!$Record.SETSS__c}),
+    TEXT({!$Record.SETSS__c}) = &quot;No&quot;,
     AND(
-      {!$Record.SETSS__c},
+      TEXT({!$Record.SETSS__c}) = &quot;Yes&quot;,
       NOT(ISBLANK(TEXT({!$Record.SETSS_Language__c}))),
       NOT(ISBLANK({!$Record.SETSS_ELA_Mandate__c})),
       NOT(ISBLANK({!$Record.SETSS_Math_Mandate__c}))
@@ -566,18 +566,18 @@ Flow Designer: Elevation Solutions</description>
 
   /* --- Para --- */
   OR(
-    NOT({!$Record.Para__c}),
+    TEXT({!$Record.Para__c}) = &quot;No&quot;,
     AND(
-      {!$Record.Para__c},
+      TEXT({!$Record.Para__c}) = &quot;Yes&quot;,
       NOT(ISBLANK({!$Record.Para_Mandate__c}))
     )
   ),
 
   /* --- Speech --- */
   OR(
-    NOT({!$Record.Speech__c}),
+    TEXT({!$Record.Speech__c}) = &quot;No&quot;,
     AND(
-      {!$Record.Speech__c},
+      TEXT({!$Record.Speech__c}) = &quot;Yes&quot;,
       NOT(ISBLANK(TEXT({!$Record.Speech_Language_of_Service__c}))),
       NOT(ISBLANK({!$Record.Individual_Speech_Mandate__c})),
       NOT(ISBLANK({!$Record.Group_Speech_Mandate__c}))
@@ -586,9 +586,9 @@ Flow Designer: Elevation Solutions</description>
 
   /* --- OT --- */
   OR(
-    NOT({!$Record.OT__c}),
+    TEXT({!$Record.OT__c}) = &quot;No&quot;,
     AND(
-      {!$Record.OT__c},
+      TEXT({!$Record.OT__c}) = &quot;Yes&quot;,
       NOT(ISBLANK({!$Record.Individual_OT_Mandate__c})),
       NOT(ISBLANK({!$Record.Group_OT_Mandate__c}))
     )
@@ -596,9 +596,9 @@ Flow Designer: Elevation Solutions</description>
 
   /* --- PT --- */
   OR(
-    NOT({!$Record.PT__c}),
+    TEXT({!$Record.PT__c}) = &quot;No&quot;,
     AND(
-      {!$Record.PT__c},
+      TEXT({!$Record.PT__c}) = &quot;Yes&quot;,
       NOT(ISBLANK({!$Record.Individual_PT_Mandate__c})),
       NOT(ISBLANK({!$Record.Group_PT_Mandate__c}))
     )
@@ -606,9 +606,9 @@ Flow Designer: Elevation Solutions</description>
 
   /* --- Counseling --- */
   OR(
-    NOT({!$Record.Counseling__c}),
+    TEXT({!$Record.Counseling__c}) = &quot;No&quot;,
     AND(
-      {!$Record.Counseling__c},
+      TEXT({!$Record.Counseling__c}) = &quot;Yes&quot;,
       NOT(ISBLANK(TEXT({!$Record.Counseling_Language_of_Service__c}))),
       NOT(ISBLANK({!$Record.Individual_Counseling_Mandate__c})),
       NOT(ISBLANK({!$Record.Group_Counseling_Mandate__c}))
@@ -617,35 +617,32 @@ Flow Designer: Elevation Solutions</description>
 
   /* --- Other Services --- */
   OR(
-    NOT({!$Record.Other_Services__c}),
+    TEXT({!$Record.Other_Services__c}) = &quot;No&quot;,
     AND(
-      {!$Record.Other_Services__c},
+      TEXT({!$Record.Other_Services__c}) = &quot;Yes&quot;,
       NOT(ISBLANK({!$Record.Other_Services_Type__c})),
       NOT(ISBLANK({!$Record.Individual_Other_Mandate__c})),
       NOT(ISBLANK({!$Record.Group_Other_Mandate__c}))
     )
   ),
 
-  /* --- Assistive Technology --- */
-  OR(
-    NOT({!$Record.Assistive_Technology__c}),
-    {!$Record.Assistive_Technology__c}
-  ),
+  /* --- Assistive Technology (must be answered, Yes or No) --- */
+  NOT(ISBLANK(TEXT({!$Record.Assistive_Technology__c}))),
 
   /* --- 504 Plan --- */
   OR(
-    NOT({!$Record.Has_504_Plan__c}),
+    TEXT({!$Record.Has_504_Plan__c}) = &quot;No&quot;,
     AND(
-      {!$Record.Has_504_Plan__c},
+      TEXT({!$Record.Has_504_Plan__c}) = &quot;Yes&quot;,
       NOT(ISBLANK({!$Record.Accommodations_504__c}))
     )
   ),
 
   /* --- Specialized Transportation --- */
   OR(
-    NOT({!$Record.Specialized_Transportation__c}),
+    TEXT({!$Record.Specialized_Transportation__c}) = &quot;No&quot;,
     AND(
-      {!$Record.Specialized_Transportation__c},
+      TEXT({!$Record.Specialized_Transportation__c}) = &quot;Yes&quot;,
       NOT(ISBLANK(TEXT({!$Record.Specialized_Transportation_Criteria__c})))
     )
   )
@@ -719,7 +716,7 @@ Returns TRUE only when both are met — meaning, “no valid upload and no SESIS
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordBeforeSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <variables>
         <description>Used in the IEP Status formula</description>
         <name>VarPhase</name>

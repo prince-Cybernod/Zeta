@@ -1,0 +1,28 @@
+<template>
+  <template lwc:if={event.isRegistered}>
+    <span class="btn btn--registered">
+      {labels.registered} <span aria-hidden="true">&check;</span>
+    </span>
+  </template>
+  <template lwc:elseif={event.isFull}>
+    <span class="btn btn--closed">{labels.soldOut}</span>
+  </template>
+  <template lwc:elseif={event.registrationClosed}>
+    <span class="btn btn--closed">{labels.registrationClosed}</span>
+  </template>
+  <template lwc:elseif={hasRegistrationUrl}>
+    <a
+      class="btn btn--primary"
+      href={event.registrationUrl}
+      aria-label={registerLabel}
+      onclick={handleRegister}
+    >
+      {labels.register}
+    </a>
+  </template>
+  <template lwc:else>
+    <button type="button" class="btn btn--primary" disabled>
+      {labels.register}
+    </button>
+  </template>
+</template>

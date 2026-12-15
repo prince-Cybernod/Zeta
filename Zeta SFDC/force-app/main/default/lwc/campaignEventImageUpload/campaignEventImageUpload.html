@@ -1,0 +1,17 @@
+<template>
+    <lightning-card title="Event Image" icon-name="standard:image">
+        <div class="slds-p-horizontal_small slds-p-bottom_small">
+            <p class="slds-text-body_small slds-m-bottom_small">
+                Upload an image to attach to this Campaign and use as its event image.
+            </p>
+            <lightning-file-upload
+                label="Upload Event Image"
+                name="eventImageUpload"
+                record-id={recordId}
+                accept={acceptedFormats}
+                disabled={isUploading}
+                onuploadfinished={handleUploadFinished}
+            ></lightning-file-upload>
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Event_Image_Focus__c</fullName>
+    <description>Which part of the event image stays in view when the public events catalog and event page crop it to a 16:9 frame.</description>
+    <inlineHelpText>The event image is cropped to a wide 16:9 frame on the public events pages. Choose which part of the image to keep in view.</inlineHelpText>
+    <label>Event Image Focus</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Top</fullName>
+                <default>false</default>
+                <label>Top</label>
+            </value>
+            <value>
+                <fullName>Center</fullName>
+                <default>true</default>
+                <label>Center</label>
+            </value>
+            <value>
+                <fullName>Bottom</fullName>
+                <default>false</default>
+                <label>Bottom</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

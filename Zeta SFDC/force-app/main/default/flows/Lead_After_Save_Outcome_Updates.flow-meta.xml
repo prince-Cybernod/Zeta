@@ -208,7 +208,7 @@
             <assignToReference>var_rec_Lead.Reason_Not_Converted__c</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>var_txt_Outcome</elementReference>
+                <elementReference>fx_ReasonNotConverted</elementReference>
             </value>
         </assignmentItems>
         <connector>
@@ -402,6 +402,13 @@
                 <stringValue>Low</stringValue>
             </value>
         </assignmentItems>
+        <assignmentItems>
+            <assignToReference>var_rec_Lead.Email_Only_Lead__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
         <connector>
             <isGoTo>true</isGoTo>
             <targetReference>Update_Lead</targetReference>
@@ -418,12 +425,19 @@
         <defaultConnectorLabel>!= Bounced</defaultConnectorLabel>
         <rules>
             <name>Bounced</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>or</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.Email_Bounce_Status__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Bounced</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Email</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -443,12 +457,26 @@
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>Wrong_Number_or_3x_calls</name>
-            <conditionLogic>1 OR (2 AND 3)</conditionLogic>
+            <conditionLogic>1 OR (2 AND 3 AND 4 AND 5)</conditionLogic>
             <conditions>
                 <leftValueReference>var_txt_Outcome</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Unreachable – Wrong phone number / OOO</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Outreach_1_Outcome__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Unreachable – No answer</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Outreach_2_Outcome__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Unreachable – No answer</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
@@ -459,10 +487,10 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.Outreach_Attempt_Count__c</leftValueReference>
-                <operator>GreaterThanOrEqualTo</operator>
+                <leftValueReference>$Record.Outreach_3_Outcome__c</leftValueReference>
+                <operator>EqualTo</operator>
                 <rightValue>
-                    <numberValue>3.0</numberValue>
+                    <stringValue>Unreachable – No answer</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -813,9 +841,8 @@
             <label>False</label>
         </rules>
     </decisions>
-    <description>When an Outreach # Outcome field is updated on a Lead record, evaluate and update its Status accordingly.
-
-Created By: Elevation Solutions</description>
+    <description>SFR-359
+Closes after 3 &quot;No answer&quot; calls with the right reason.</description>
     <environments>Default</environments>
     <formulas>
         <description>Outcome of the latest Outreach # Outcome field to be changed (i.e. Outreach 3 Outcome value take priority over Outreach 2 Outcome which takes priority over Outreach 1 Outcome)</description>
@@ -835,6 +862,12 @@ IF(ISCHANGED({!$Record.Outreach_1_Outcome__c}), TEXT({!$Record.Outreach_1_Outcom
         <name>fx_next_year_txt</name>
         <dataType>String</dataType>
         <expression>TEXT(YEAR({!$Flow.CurrentDate})+1)</expression>
+    </formulas>
+    <formulas>
+        <description>Reason Not Converted for an unreachable lead: &apos;Unreachable – No answer&apos; becomes &apos;Unreachable – No answer (3+ attempts)&apos;.</description>
+        <name>fx_ReasonNotConverted</name>
+        <dataType>String</dataType>
+        <expression>IF({!var_txt_Outcome} = &apos;Unreachable – No answer&apos;, &apos;Unreachable – No answer (3+ attempts)&apos;, {!var_txt_Outcome})</expression>
     </formulas>
     <interviewLabel>Lead {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Lead (After Save) Outcome Updates</label>

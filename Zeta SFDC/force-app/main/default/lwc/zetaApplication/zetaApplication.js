@@ -19,7 +19,6 @@ import labelApplyingFor from '@salesforce/label/c.AppUI_ApplyingFor';
 import labelAppSubmittedFor from '@salesforce/label/c.AppUI_AppSubmittedFor';
 import labelAriaAppProgress from '@salesforce/label/c.AppUI_AriaAppProgress';
 import labelAriaLoadingApp from '@salesforce/label/c.AppUI_AriaLoadingApp';
-import labelAriaLoadingNextStep from '@salesforce/label/c.AppUI_AriaLoadingNextStep';
 import labelAriaSubmittingApp from '@salesforce/label/c.AppUI_AriaSubmittingApp';
 import labelBack from '@salesforce/label/c.AppUI_Back';
 import labelCancelReturnToReview from '@salesforce/label/c.AppUI_CancelReturnToReview';
@@ -88,13 +87,6 @@ export default class ZetaApplication extends LightningElement {
   @api timelineName = '';
   @api forceNew = false;
   @api contactSupportUrl;
-
-  // The header sticks to the top of the viewport, which is what the parent
-  // portal wants because the wizard owns the page there. A host that already
-  // supplies page chrome — the internal staff tab, sitting under the Salesforce
-  // navigation — sets this so the header scrolls with the content instead of
-  // covering that navigation.
-  @api staticHeader = false;
 
   currentStep = 1;
   saveStatus = 'saved';
@@ -169,8 +161,8 @@ export default class ZetaApplication extends LightningElement {
     resume: labelResume,
     ariaAppProgress: labelAriaAppProgress,
     ariaLoadingApp: labelAriaLoadingApp,
-    ariaLoadingNextStep: labelAriaLoadingNextStep,
-    ariaSubmittingApp: labelAriaSubmittingApp
+    ariaSubmittingApp: labelAriaSubmittingApp,
+    saving: labelSaving
   };
 
   @wire(CurrentPageReference)
@@ -259,9 +251,7 @@ export default class ZetaApplication extends LightningElement {
     // component-owned element (not window.scrollTo) because in Experience Cloud the
     // scroll container is a theme wrapper, not reliably window; instant (not smooth)
     // because the step content fully swaps and auto-smooth-scroll is a
-    // reduced-motion hazard. Anchor on the host element, NOT .zeta-header: the
-    // header is position:sticky, so it is always "in view" at the viewport top and
-    // scrollIntoView on it is a no-op when the page is scrolled.
+    // reduced-motion hazard. Anchor on the host element, the wizard's top edge.
     if (prevStep !== null && prevStep !== this.currentStep) {
       requestAnimationFrame(() => {
         this.template.host.scrollIntoView({
@@ -475,7 +465,6 @@ export default class ZetaApplication extends LightningElement {
   get _stepReady() {
     return (
       !this.isLoading &&
-      !this.isTransitioning &&
       !this.enrollmentClosed &&
       !this.justSubmitted
     );
@@ -498,7 +487,9 @@ export default class ZetaApplication extends LightningElement {
   get isStubStep() {
     return this._stepReady && ![1, 2, 3, 4, 5].includes(this.currentStep);
   }
-  get showTransitionSkeleton() {
+  // The step stays on screen under a spinner while it saves, so nothing can be
+  // typed mid-save and a failed save keeps the answers on the same form.
+  get showSavingOverlay() {
     return this.isTransitioning && !this.isLoading;
   }
 
@@ -537,19 +528,18 @@ export default class ZetaApplication extends LightningElement {
   }
 
   get isContinueDisabled() {
-    return this.isSubmitting || this._step1Duplicate || this._step1Saving;
+    return (
+      this.isSubmitting ||
+      this._step1Duplicate ||
+      this._step1Saving ||
+      this.isTransitioning
+    );
   }
 
   // Exposed to the step-1 student picker so it hides the grade fields when the
   // selected student already has a submitted application (duplicate).
   get step1DuplicateBlocked() {
     return this._step1Duplicate;
-  }
-
-  get headerClass() {
-    return this.staticHeader
-      ? 'zeta-header zeta-header--static'
-      : 'zeta-header';
   }
 
   get saveStatusDotClass() {
@@ -598,7 +588,7 @@ export default class ZetaApplication extends LightningElement {
   }
 
   handleStepClick(event) {
-    if (this.postSubmitMode) {
+    if (this.postSubmitMode || this.isTransitioning) {
       return;
     }
     const step = Number(event.currentTarget.dataset.step);
@@ -860,6 +850,21 @@ export default class ZetaApplication extends LightningElement {
   }
 
   async handleSaveAndExit() {
+    this.transitionError = '';
+    this.isTransitioning = true;
+    try {
+      await this._saveForExit();
+    } catch (err) {
+      this.transitionError =
+        err.body?.message || err.message || labelSaveFailedRetry;
+      this.isTransitioning = false;
+      return;
+    }
+    this._persistStep();
+    window.location.href = this.exitUrl;
+  }
+
+  async _saveForExit() {
     if (this.currentStep === 1) {
       if (!this.resolvedRecordId && this._step1Complete) {
         await this._createApplicationFromStep1();
@@ -894,8 +899,6 @@ export default class ZetaApplication extends LightningElement {
       }
       await this._flushStep4();
     }
-    this._persistStep();
-    window.location.href = this.exitUrl;
   }
 
   async _flushStep4() {

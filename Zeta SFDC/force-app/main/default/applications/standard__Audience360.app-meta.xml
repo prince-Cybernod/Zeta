@@ -16,6 +16,42 @@
     <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
     <label>Audience360</label>
     <navType>Standard</navType>
+    <profileActionOverrides>
+        <actionName>View</actionName>
+        <content>Campaign_Record_Page</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>Campaign</pageOrSobjectType>
+        <recordType>Campaign.Event</recordType>
+        <type>Flexipage</type>
+        <profile>Zeta Standard User</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>View</actionName>
+        <content>Campaign_Record_Page</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>Campaign</pageOrSobjectType>
+        <recordType>Campaign.Event</recordType>
+        <type>Flexipage</type>
+        <profile>Zeta Platform User</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>View</actionName>
+        <content>Campaign_Record_Page</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>Campaign</pageOrSobjectType>
+        <recordType>Campaign.Event</recordType>
+        <type>Flexipage</type>
+        <profile>Zeta Integration User</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>View</actionName>
+        <content>Campaign_Record_Page</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>Campaign</pageOrSobjectType>
+        <recordType>Campaign.Event</recordType>
+        <type>Flexipage</type>
+        <profile>Admin</profile>
+    </profileActionOverrides>
     <tabs>standard-home</tabs>
     <tabs>standard-DataStream</tabs>
     <tabs>standard-DataLakeObjectInstance</tabs>
@@ -50,6 +86,6 @@
     <tabs>standard-Dashboard</tabs>
     <tabs>standard-DataCleanRoom</tabs>
     <tabs>standard-DataQuickAttribute</tabs>
-    <tabs>standard-Agents</tabs>
+    <tabs>standard-AgentContextEngine</tabs>
     <uiType>Lightning</uiType>
 </CustomApplication>

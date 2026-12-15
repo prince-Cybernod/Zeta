@@ -20,5 +20,15 @@
         <operation>equals</operation>
         <value>1</value>
     </filters>
+    <filters>
+        <field>Email_Only_Lead__c</field>
+        <operation>equals</operation>
+        <value>0</value>
+    </filters>
+    <filters>
+        <field>Created_for_Testing__c</field>
+        <operation>equals</operation>
+        <value>0</value>
+    </filters>
     <label>All Open Leads</label>
 </ListView>

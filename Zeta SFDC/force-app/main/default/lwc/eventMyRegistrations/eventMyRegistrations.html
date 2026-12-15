@@ -1,0 +1,82 @@
+<template>
+  <div class="my-registrations">
+    <template lwc:if={isLoading}>
+      <div class="state-panel">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>{labels.loading}</span>
+      </div>
+    </template>
+
+    <template lwc:elseif={loadError}>
+      <div class="state-panel state-panel--error">
+        <span>{loadError}</span>
+        <button type="button" class="retry-button" onclick={handleRetry}>
+          {labels.tryAgain}
+        </button>
+      </div>
+    </template>
+
+    <template lwc:elseif={showEmptyState}>
+      <div class="state-panel state-panel--empty">
+        <p>{labels.empty}</p>
+        <a href={eventsUrl}>{labels.backToEvents}</a>
+      </div>
+    </template>
+
+    <template lwc:elseif={showList}>
+      <ul class="registration-list">
+        <template for:each={events} for:item="ev">
+          <li class="registration-item" key={ev.id}>
+            <c-event-card event={ev} onviewdetails={handleViewDetails}></c-event-card>
+            <p class="tickets-count">{ev.ticketsLabel}</p>
+            <template lwc:if={ev.isConfirming}>
+              <div
+                class="cancel-confirm"
+                role="group"
+                aria-label={ev.confirmText}
+              >
+                <p class="cancel-confirm-text">{ev.confirmText}</p>
+                <div class="cancel-actions">
+                  <button
+                    type="button"
+                    class="cancel-yes"
+                    data-id={ev.id}
+                    aria-label={ev.yesAriaLabel}
+                    disabled={ev.isCancelling}
+                    onclick={handleConfirmCancel}
+                  >
+                    {labels.cancelYes}
+                  </button>
+                  <button
+                    type="button"
+                    class="cancel-keep"
+                    data-id={ev.id}
+                    aria-label={ev.keepAriaLabel}
+                    disabled={ev.isCancelling}
+                    onclick={handleKeep}
+                  >
+                    {labels.cancelKeep}
+                  </button>
+                </div>
+              </div>
+            </template>
+            <template lwc:else>
+              <button
+                type="button"
+                class="cancel-button"
+                data-id={ev.id}
+                aria-label={ev.cancelAriaLabel}
+                onclick={handleStartCancel}
+              >
+                {labels.cancelReservation}
+              </button>
+            </template>
+            <template lwc:if={ev.cancelError}>
+              <p class="cancel-error" role="alert">{ev.cancelError}</p>
+            </template>
+          </li>
+        </template>
+      </ul>
+    </template>
+  </div>
+</template>

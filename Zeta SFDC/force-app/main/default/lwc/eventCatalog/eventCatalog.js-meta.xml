@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>64.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Public Events Catalog</masterLabel>
+    <description>Guest-accessible card grid of published Zeta events, filterable by type, grade, Zeta School, borough, date, and keyword.</description>
+    <targets>
+        <target>lightning__AppPage</target>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Default,lightning__AppPage">
+            <property default="Zeta Family Events" description="Small line above the headline." label="Hero eyebrow" name="heroEyebrow" type="String" />
+            <property default="Find your next Zeta event" description="Main headline at the top of the page." label="Hero headline" name="heroTitle" type="String" />
+            <property default="Tour a school, join us online, or meet Zeta in your neighborhood." description="Sentence under the headline." label="Hero subtext" name="heroSubtext" type="String" />
+            <property default="false" description="Hide the photo column in the hero so the text fills the width." label="Hide hero photos" name="hideHeroCarousel" type="Boolean" />
+            <property default="false" description="Hide the hero banner, for pages that already show a page header." label="Hide Header" name="hideHero" type="Boolean" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

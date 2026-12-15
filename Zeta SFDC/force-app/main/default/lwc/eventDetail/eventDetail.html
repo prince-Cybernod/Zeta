@@ -1,0 +1,169 @@
+<template>
+  <div class="event-detail">
+    <div class="visually-hidden" aria-live="polite">{statusMessage}</div>
+
+    <template lwc:if={isLoading}>
+      <div class="state-panel">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>{labels.detailLoading}</span>
+      </div>
+    </template>
+
+    <template lwc:elseif={event}>
+      <div class="detail">
+        <a class="detail-back" href={eventsUrl}>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M15 19L8 12L15 5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          {labels.backToEvents}
+        </a>
+
+        <div class={layoutClass}>
+          <div class="detail-main">
+            <template lwc:if={showImage}>
+              <div class="detail-image-wrap">
+                <template lwc:if={hasImage}>
+                  <img
+                    class="detail-image"
+                    src={event.imageUrl}
+                    style={imageStyle}
+                    alt=""
+                  />
+                </template>
+                <template lwc:else>
+                  <c-event-category-art
+                    class="detail-illustration"
+                    bucket={event.typeBucket}
+                  ></c-event-category-art>
+                </template>
+              </div>
+            </template>
+
+            <div class="event-type-row">
+              <c-event-type-icon
+                class="event-type-icon"
+                bucket={event.typeBucket}
+              ></c-event-type-icon>
+              <span class="event-type-label">{event.typeCategoryLabel}</span>
+            </div>
+            <h1 class="detail-title">{event.name}</h1>
+            <lightning-formatted-rich-text
+              class="detail-description"
+              value={event.description}
+            ></lightning-formatted-rich-text>
+          </div>
+
+          <div class="detail-sidebar">
+            <template lwc:if={event.eventDate}>
+              <div class="detail-info-block">
+                <p class="detail-info-label">{labels.dateTime}</p>
+                <p class="detail-info-value">{event.whenLabel}</p>
+              </div>
+            </template>
+            <template lwc:if={event.location}>
+              <div class="detail-info-block">
+                <p class="detail-info-label">{labels.location}</p>
+                <p class="detail-info-value">{event.location}</p>
+              </div>
+            </template>
+            <template lwc:if={event.gradeBandLabel}>
+              <div class="detail-info-block">
+                <p class="detail-info-label">{labels.gradeBand}</p>
+                <p class="detail-info-value">{event.gradeBandLabel}</p>
+              </div>
+            </template>
+            <template lwc:if={hasAddress}>
+              <div class="detail-info-block detail-map-block">
+                <p class="detail-info-label">{labels.addressHeading}</p>
+                <a
+                  class="detail-address-link"
+                  href={mapsUrl}
+                  aria-label={addressLinkLabel}
+                  target="_blank"
+                  rel="noopener"
+                  >{fullAddress}</a
+                >
+                <lightning-map
+                  map-markers={mapMarkers}
+                  options={mapOptions}
+                  zoom-level="15"
+                  list-view="hidden"
+                ></lightning-map>
+              </div>
+            </template>
+
+            <template lwc:if={showRegistrationDetails}>
+              <div class="detail-register">
+                <c-event-registration-cta
+                  event={event}
+                ></c-event-registration-cta>
+                <template lwc:if={showSoldOutMessage}>
+                  <p class="detail-message detail-message--sold-out">
+                    <template for:each={soldOutMessageParts} for:item="part">
+                      <template lwc:if={part.isLink}>
+                        <a
+                          key={part.key}
+                          class="detail-message-link"
+                          href={part.href}
+                          >{part.text}</a
+                        >
+                      </template>
+                      <template lwc:else>
+                        <span key={part.key}>{part.text}</span>
+                      </template>
+                    </template>
+                  </p>
+                </template>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template lwc:elseif={loadError}>
+      <div class="state-panel state-panel--error">
+        <span>{loadError}</span>
+        <button type="button" class="retry-button" onclick={handleRetry}>
+          {labels.tryAgain}
+        </button>
+      </div>
+    </template>
+
+    <template lwc:elseif={isPast}>
+      <div class="state-panel state-panel--past">
+        <p class="detail-message">
+          <template for:each={pastEventMessageParts} for:item="part">
+            <template lwc:if={part.isLink}>
+              <a key={part.key} class="detail-message-link" href={part.href}
+                >{part.text}</a
+              >
+            </template>
+            <template lwc:else>
+              <span key={part.key}>{part.text}</span>
+            </template>
+          </template>
+        </p>
+      </div>
+    </template>
+
+    <template lwc:else>
+      <div class="state-panel state-panel--not-found">
+        <p>{labels.notFound}</p>
+        <a class="detail-back" href={eventsUrl}>{labels.backToEvents}</a>
+      </div>
+    </template>
+  </div>
+</template>

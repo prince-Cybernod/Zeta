@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Manage Flow (with required View Setup and View Roles) so marketing users can create new versions of Marketing Cloud flows. Added 2026-12-10 for Natalia Martin.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Zeta Marketing Flow Editor</label>
+    <userPermissions>
+        <enabled>true</enabled>
+        <name>ManageInteraction</name>
+    </userPermissions>
+    <userPermissions>
+        <enabled>true</enabled>
+        <name>ViewRoles</name>
+    </userPermissions>
+    <userPermissions>
+        <enabled>true</enabled>
+        <name>ViewSetup</name>
+    </userPermissions>
+</PermissionSet>

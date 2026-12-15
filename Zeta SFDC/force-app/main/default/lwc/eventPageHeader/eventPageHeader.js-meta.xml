@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>64.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Zeta Page Header</masterLabel>
+    <description>Zeta hero header with an optional eyebrow and subtext, optionally with the rotating event photos, whose text can greet the signed-in user by name.</description>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Default">
+            <property description="Small line above the headline. Leave blank to hide it." label="Eyebrow" name="eyebrow" type="String" />
+            <property default="Welcome, {!CurrentUser.lastName} Family!" description="Main headline. {!CurrentUser.lastName} and {!CurrentUser.firstName} fill in the signed-in user's name." label="Headline" name="headline" type="String" />
+            <property description="Sentence under the headline. Leave blank to hide it." label="Subtext" name="subtext" type="String" />
+            <property default="false" description="Show the rotating event photos beside the header text." label="Show photos" name="showPhotos" type="Boolean" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

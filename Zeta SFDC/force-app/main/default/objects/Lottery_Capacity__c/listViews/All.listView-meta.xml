@@ -7,5 +7,15 @@
     <columns>Total_Available_Seats__c</columns>
     <columns>SchoolMint_Lottery_Capacity_Id__c</columns>
     <filterScope>Everything</filterScope>
+    <filters>
+        <field>NAME</field>
+        <operation>contains</operation>
+        <value>2027 - 2028</value>
+    </filters>
+    <filters>
+        <field>NAME</field>
+        <operation>notContain</operation>
+        <value>test timeline</value>
+    </filters>
     <label>All</label>
 </ListView>

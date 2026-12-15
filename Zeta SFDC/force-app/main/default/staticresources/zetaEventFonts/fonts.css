@@ -1,0 +1,32 @@
+/*
+ * Self-hosted, latin subset only. Served same-origin via this static resource
+ * so Experience Cloud CSP never has to allow an external font host.
+ *
+ * Inter and DM Sans are variable fonts: one face each covers the whole weight
+ * range the component uses, so no weight is browser-synthesised. DM Sans
+ * carries the spec's 580 exactly. Sentinel SSm is Book only — the hero
+ * headline is the sole place the design uses it.
+ */
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('inter-latin-var.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url('dmsans-latin-var.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Sentinel SSm';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('sentinelssm-book.woff2') format('woff2');
+}

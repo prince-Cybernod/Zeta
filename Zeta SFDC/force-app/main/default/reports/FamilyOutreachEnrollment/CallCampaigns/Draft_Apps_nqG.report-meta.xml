@@ -30,9 +30,12 @@
     <columns>
         <field>IndividualApplication$Parent_Guardian_1_Phone__c</field>
     </columns>
+    <columns>
+        <field>IndividualApplication$Converting_Team_Member__c</field>
+    </columns>
     <description>Applications with status &quot;draft&quot; for FO&amp;E outreach to complete.</description>
     <filter>
-        <booleanFilter>1 AND 2 AND 3 AND (4 OR 5)</booleanFilter>
+        <booleanFilter>1 AND 2 AND 3 AND (4 OR 5) AND 6 AND 7</booleanFilter>
         <criteriaItems>
             <column>IndividualApplication$Application_Timeline__c</column>
             <columnToColumn>false</columnToColumn>
@@ -68,9 +71,28 @@
             <operator>equals</operator>
             <value></value>
         </criteriaItems>
+        <criteriaItems>
+            <column>IndividualApplication$Draft_App_Attempt_3__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value></value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>IndividualApplication$Not_Contactable__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>0</value>
+        </criteriaItems>
         <language>en_US</language>
     </filter>
-    <format>Tabular</format>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>IndividualApplication$Owner</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
     <name>27-28 | Draft Applications</name>
     <params>
         <name>co</name>
@@ -81,6 +103,8 @@
     <showDetails>true</showDetails>
     <showGrandTotal>true</showGrandTotal>
     <showSubTotals>true</showSubTotals>
+    <sortColumn>IndividualApplication$Name</sortColumn>
+    <sortOrder>Asc</sortOrder>
     <timeFrameFilter>
         <dateColumn>IndividualApplication$CreatedDate</dateColumn>
         <endDate>2027-09-30</endDate>

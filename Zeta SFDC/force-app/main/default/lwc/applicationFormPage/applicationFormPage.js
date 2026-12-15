@@ -94,6 +94,7 @@ export default class ApplicationFormPage extends LightningElement {
 
   _autoSaveTimerId;
   _visibilityTimerId;
+  _savePromise;
   _visibilityMap = {};
   _controllingFields = new Set();
   _visibilityRules = []; // { devName, kind: 'section'|'question', formula }
@@ -728,6 +729,14 @@ export default class ApplicationFormPage extends LightningElement {
     const livesWith = this.answers.Lives_With_Guardian_1 === true;
     const isCheckboxFlip =
       developerName === 'Lives_With_Guardian_1' && value === true;
+    if (isCheckboxFlip && this.answers[studentQDevName] === null) {
+      // Drop the blank set when the box was ticked: the student address is
+      // hidden again, and saveFormAnswers rejects a blank required answer,
+      // so every later save would fail.
+      const rest = { ...this.answers };
+      delete rest[studentQDevName];
+      this.answers = rest;
+    }
     const isAddressEdit = developerName === addressQ.developerName && livesWith;
     if (!isCheckboxFlip && !isAddressEdit) {
       return;
@@ -824,22 +833,31 @@ export default class ApplicationFormPage extends LightningElement {
     }, AUTO_SAVE_DELAY);
   }
 
-  async _performAutoSave() {
-    if (this.isSaving) {
-      return;
+  // One save at a time: a call made while a save is running gets that save.
+  _performAutoSave() {
+    if (!this.isSaving) {
+      this._savePromise = this._saveAnswers();
     }
+    return this._savePromise;
+  }
 
+  async _saveAnswers() {
     this.isSaving = true;
     this.saveStatusMessage = labelSaving;
     this._dispatchSaveStatus('saving');
 
+    const answersJson = JSON.stringify(this.answers);
     try {
       await saveFormAnswers({
         applicationId: this.recordId,
-        answersJson: JSON.stringify(this.answers)
+        answersJson
       });
-      this.saveStatusMessage = labelAllChangesSaved;
-      this._dispatchSaveStatus('saved');
+      // Answers changed while this save was running are not in it, so they
+      // stay marked unsaved for the next save.
+      if (JSON.stringify(this.answers) === answersJson) {
+        this.saveStatusMessage = labelAllChangesSaved;
+        this._dispatchSaveStatus('saved');
+      }
       if (this.wiredBundleResult) {
         // Best-effort refresh — don't fail the save if cache invalidation breaks.
         refreshApex(this.wiredBundleResult).catch((err) => {
@@ -914,11 +932,24 @@ export default class ApplicationFormPage extends LightningElement {
     }
   }
 
+  // Continue and Save & Exit call this. It waits for a save that is already
+  // running, then saves what that save missed or retries a failed one, and
+  // rejects if the answers still are not saved so the wizard stays on the step.
   @api
   async flushAndSave() {
     clearTimeout(this._autoSaveTimerId);
-    if (this.recordId && this.saveStatusMessage === labelUnsavedChanges) {
+    if (!this.recordId) {
+      return;
+    }
+    await this._savePromise;
+    if (
+      this.saveStatusMessage === labelUnsavedChanges ||
+      this.saveStatusMessage === labelSaveFailed
+    ) {
       await this._performAutoSave();
+    }
+    if (this.saveStatusMessage === labelSaveFailed) {
+      throw new Error(labelSaveFailed);
     }
   }
 
