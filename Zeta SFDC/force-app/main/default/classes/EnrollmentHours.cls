@@ -25,20 +25,22 @@ public with sharing class EnrollmentHours {
   }
 
   /**
-   * Flow action for endOfWorkingDay. Keeps the given time if Enrollment Hours is missing.
+   * Flow action for endOfWorkingDay. What came in before opening time on a working day counts as
+   * the day before. Keeps the given time if Enrollment Hours is missing.
    * @param requests one per flow interview
    * @return one result per request, in the same order
    */
   @InvocableMethod(
     Label='End of Working Day'
-    Description='Closing time (5 pm) of the first Enrollment Hours working day on or after the given date and time. Keeps the given time if Enrollment Hours is missing.'
+    Description='Closing time (5 pm) of the first Enrollment Hours working day on or after the given date and time, or one day sooner if received before opening time. Keeps the given time if Enrollment Hours is missing.'
     Category='Enrollment'
   )
   public static List<Result> endOfWorkingDays(List<Request> requests) {
     List<Result> results = new List<Result>();
     for (Request request : requests) {
       Result result = new Result();
-      result.dueAt = endOfWorkingDay(request.day) ?? request.day;
+      Datetime day = isBeforeOpening(request.receivedAt) ? request.day?.addDays(-1) : request.day;
+      result.dueAt = endOfWorkingDay(day) ?? request.day;
       results.add(result);
     }
     return results;
@@ -51,12 +53,27 @@ public with sharing class EnrollmentHours {
       Description='Date and time to start from, for example 2 days after the family wrote.'
     )
     public Datetime day;
+
+    @InvocableVariable(
+      Label='Received At'
+      Description='When the family wrote. Before opening time (9 am) on a working day, it counts as the day before.'
+    )
+    public Datetime receivedAt;
   }
 
   /** Flow output. */
   public class Result {
     @InvocableVariable(Label='Due At' Description='Closing time of the first working day on or after Day.')
     public Datetime dueAt;
+  }
+
+  // False on days off, which have no opening time
+  private static Boolean isBeforeOpening(Datetime moment) {
+    if (moment == null || hours == null) {
+      return false;
+    }
+    Datetime opens = BusinessHours.nextStartDate(hours.Id, moment);
+    return moment < opens && opens < startOfDay(moment).addDays(1);
   }
 
   private static Datetime startOfDay(Datetime moment) {
