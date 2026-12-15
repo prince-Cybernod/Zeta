@@ -1315,6 +1315,26 @@
                 </componentInstanceProperties>
                 <componentName>Mogli_SMS:TextMessageComponentEmpApi</componentName>
                 <identifier>Mogli_SMS_TextMessageComponentEmpApi</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.Zeta_Calls_With_This_Number}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>callsWithThisNumber</componentName>
+                <identifier>c_callsWithThisNumber</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.Zeta_Calls_With_This_Number}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>

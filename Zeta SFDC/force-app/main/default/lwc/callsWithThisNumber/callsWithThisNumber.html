@@ -1,0 +1,33 @@
+<template>
+  <article class="box">
+    <header class="box-header">
+      <lightning-icon icon-name="standard:call" size="small"></lightning-icon>
+      <h2 class="box-title">{title}</h2>
+    </header>
+    <p lwc:if={error} class="message slds-text-color_error">{error}</p>
+    <ul lwc:elseif={hasCalls} class="calls">
+      <template for:each={days} for:item="day">
+        <li key={day.key} class="day">{day.label}</li>
+        <template for:each={day.calls} for:item="call">
+          <li key={call.id} class={call.rowClass}>
+            <span class="badge"><lightning-icon icon-name={call.icon} size="x-small"></lightning-icon></span>
+            <div>
+              <lightning-formatted-phone class="number" value={call.number}></lightning-formatted-phone>
+              <p class="status">{call.heading}</p>
+              <p lwc:if={call.staff} class="staff">{call.staff}</p>
+              <p lwc:if={call.notes} class="notes">{call.notes}</p>
+              <a lwc:if={call.voicemail} class="voicemail" href={call.voicemail} target="_blank" rel="noopener noreferrer">
+                <lightning-icon icon-name="utility:play" size="xx-small"></lightning-icon>Play voicemail
+              </a>
+            </div>
+            <lightning-formatted-date-time class="when" value={call.startedAt} hour="numeric" minute="2-digit"></lightning-formatted-date-time>
+          </li>
+        </template>
+      </template>
+    </ul>
+    <div lwc:elseif={loaded} class="empty">
+      <span class="badge"><lightning-icon icon-name="utility:call" size="x-small"></lightning-icon></span>
+      <p>No calls with this family's numbers yet.</p>
+    </div>
+  </article>
+</template>
