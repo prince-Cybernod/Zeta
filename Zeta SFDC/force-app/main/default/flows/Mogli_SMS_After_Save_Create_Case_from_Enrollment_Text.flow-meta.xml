@@ -2,7 +2,7 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <description>SFR-230
-5 pm on the first Enrollment Hours working day on or after the 2-day date (EnrollmentHours).</description>
+5 pm on the first Enrollment Hours working day on or after the 2-day date, a day sooner if received before 9 am (EnrollmentHours).</description>
         <name>Get_Response_Due</name>
         <label>Get Response Due</label>
         <locationX>0</locationX>
@@ -20,6 +20,13 @@
             <name>day</name>
             <value>
                 <elementReference>fmResponseDueDate</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>receivedAt</name>
+            <value>
+                <elementReference>$Record.CreatedDate</elementReference>
                 <inputConfiguratorMode>Resource</inputConfiguratorMode>
             </value>
         </inputParameters>
@@ -97,7 +104,7 @@
         </rules>
     </decisions>
     <description>SFR-230
-New and reopened text cases are due at 5 pm on a working day, 2 days after the text.</description>
+New and reopened text cases are due at 5 pm on a working day, 2 days after the text (1 day if before 9 am).</description>
     <environments>Default</environments>
     <formulas>
         <description>SFR-230

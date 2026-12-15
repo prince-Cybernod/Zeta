@@ -79,6 +79,38 @@ private class EnrollmentHoursTest {
   }
 
   @IsTest
+  private static void receivedBefore9am_onAWorkingDay_countsAsTheDayBefore() {
+    Assert.areEqual('2026-12-15 17:00', dueFor(newYork7am(14)), 'Monday 7 am should be due Tuesday');
+    Assert.areEqual('2026-12-16 17:00', dueFor(newYork7am(15)), 'Tuesday 7 am should be due Wednesday');
+    Assert.areEqual('2026-12-17 17:00', dueFor(newYork7am(16)), 'Wednesday 7 am should be due Thursday');
+    Assert.areEqual('2026-12-18 17:00', dueFor(newYork7am(17)), 'Thursday 7 am should be due Friday');
+    Assert.areEqual('2026-12-21 17:00', dueFor(newYork7am(18)), 'Friday 7 am should be due Monday');
+  }
+
+  @IsTest
+  private static void receivedFrom9am_keepsThe2Days() {
+    Assert.areEqual(
+      '2026-12-18 17:00',
+      dueFor(Datetime.newInstanceGmt(2026, 12, 17, 13, 59, 59)),
+      'Thursday 8:59 am is before opening, so it should be due Friday'
+    );
+    Assert.areEqual(
+      '2026-12-21 17:00',
+      dueFor(Datetime.newInstanceGmt(2026, 12, 17, 14, 0, 0)),
+      'Thursday 9:00 am is opening time, so 2 days later is Saturday and it should be due Monday'
+    );
+  }
+
+  @IsTest
+  private static void receivedEarlyOnADayOff_keepsThe2Days() {
+    Assert.areEqual(
+      '2026-12-22 17:00',
+      dueFor(newYork7am(20)),
+      'Sunday has no opening time, so 7 am should be due Tuesday like the rest of Sunday'
+    );
+  }
+
+  @IsTest
   private static void withoutADay_givesNoDueDateAndNoError() {
     Assert.isNull(EnrollmentHours.endOfWorkingDay(null), 'No day should give no due date');
     Assert.isNull(
@@ -130,6 +162,7 @@ private class EnrollmentHoursTest {
     EnrollmentHours.hours = null;
     EnrollmentHours.Request request = new EnrollmentHours.Request();
     request.day = WEDNESDAY_10AM;
+    request.receivedAt = newYork7am(14);
 
     Assert.areEqual(
       WEDNESDAY_10AM,
@@ -140,6 +173,17 @@ private class EnrollmentHoursTest {
       EnrollmentHours.endOfWorkingDay(WEDNESDAY_10AM),
       'Without Enrollment Hours a lead should get no due date, as before'
     );
+  }
+
+  private static String dueFor(Datetime receivedAt) {
+    EnrollmentHours.Request request = new EnrollmentHours.Request();
+    request.day = receivedAt.addDays(2);
+    request.receivedAt = receivedAt;
+    return newYork(EnrollmentHours.endOfWorkingDays(new List<EnrollmentHours.Request>{ request })[0].dueAt);
+  }
+
+  private static Datetime newYork7am(Integer dayInDecember) {
+    return Datetime.newInstanceGmt(2026, 12, dayInDecember, 12, 0, 0);
   }
 
   private static String newYork(Datetime moment) {
