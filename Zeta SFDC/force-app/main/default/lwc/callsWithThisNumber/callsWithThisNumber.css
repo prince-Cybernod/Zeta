@@ -1,0 +1,352 @@
+/* Liquid Glass, matching the Lead siblings panel: a soft colour wash with clear
+   panes of glass on it (glass only reads over colour). Each call is a thick
+   glass pane with a bright bevelled edge and a faint iridescent rim. */
+:host {
+  --tone: #6e6e73;
+  --glass-sheen: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 50%) 0%,
+    rgb(255 255 255 / 0%) 32%,
+    rgb(255 255 255 / 0%) 68%,
+    rgb(255 255 255 / 22%) 100%
+  );
+  /* Light entering the top edge, the glass's own thickness at the rim, a faint
+     shade along the bottom edge. */
+  --glass-edge:
+    inset 0 1px 0 rgb(255 255 255 / 95%),
+    inset 0 0 0 0.5px rgb(255 255 255 / 60%),
+    inset 0 -1px 1px rgb(0 0 0 / 5%),
+    inset 0 0 14px rgb(255 255 255 / 30%);
+  --spring-bouncy: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.box {
+  position: relative;
+  padding-bottom: 0.5rem;
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(60% 45% at 8% 10%, rgb(0 122 255 / 20%), transparent 75%),
+    radial-gradient(55% 45% at 92% 26%, rgb(175 82 222 / 16%), transparent 75%),
+    radial-gradient(60% 50% at 85% 96%, rgb(52 199 89 / 15%), transparent 75%),
+    radial-gradient(50% 45% at 10% 90%, rgb(255 149 0 / 14%), transparent 75%),
+    #f7f8fc;
+  box-shadow: var(--glass-edge), 0 0 0 0.5px rgb(0 0 0 / 6%);
+  color: #1d1d1f;
+}
+
+/* A 1.25px iridescent rim (light splitting into colour along the glass edge),
+   drawn as a masked ring so the centre stays clear. */
+.box::after,
+.call::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  background: conic-gradient(
+    from 200deg,
+    rgb(0 122 255 / 60%),
+    rgb(175 82 222 / 50%),
+    rgb(255 55 95 / 45%),
+    rgb(255 204 0 / 45%),
+    rgb(52 199 89 / 50%),
+    rgb(0 122 255 / 60%)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.box::after {
+  opacity: 0.3;
+}
+
+/* Same spacing and title as the page's other cards. */
+.box-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem 1rem 0;
+}
+
+.box-title {
+  color: var(--slds-g-color-on-surface-3, #242137);
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.5625rem;
+}
+
+.message,
+.empty {
+  padding: 0 1rem;
+}
+
+.calls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  max-height: 22rem;
+  padding: 0.125rem 0.5rem 0.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Each call is a thick pane of clear glass: see-through in the middle, a light
+   6px bevel all round (inner shadows, cheap to draw), brightest where light
+   enters the top-left, a soft shade bottom-right. */
+.call {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  column-gap: 0.75rem;
+  padding: 0.5rem 0.625rem 0.5rem 0.875rem;
+  border-radius: 0.875rem;
+  background: linear-gradient(180deg, rgb(255 255 255 / 46%), rgb(255 255 255 / 24%));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 85%),
+    inset 0 0 0 6px rgb(255 255 255 / 14%),
+    inset 3px 3px 4px rgb(255 255 255 / 85%),
+    inset 0 0 12px 2px rgb(255 255 255 / 40%),
+    inset -2px -3px 6px rgb(0 0 0 / 6%),
+    0 0 0 0.5px rgb(0 0 0 / 7%),
+    0 2px 4px rgb(0 0 0 / 5%),
+    0 14px 28px -14px rgb(0 0 0 / 30%);
+  transition:
+    transform 400ms var(--spring-bouncy),
+    box-shadow 200ms ease-out;
+  animation: settle 420ms var(--spring-bouncy);
+  /* Up to 200 calls: rows out of view are not drawn until scrolled to. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 4rem;
+}
+
+.call::after {
+  opacity: 0.35;
+  transition: opacity 200ms ease-out;
+}
+
+/* The pane lifts and its rim brightens under the pointer. */
+.call:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 90%),
+    inset 0 0 0 6px rgb(255 255 255 / 18%),
+    inset 3px 3px 4px rgb(255 255 255 / 95%),
+    inset 0 0 12px 2px rgb(255 255 255 / 50%),
+    inset -2px -3px 6px rgb(0 0 0 / 6%),
+    0 0 0 0.5px rgb(0 0 0 / 8%),
+    0 3px 8px rgb(0 0 0 / 7%),
+    0 18px 34px -14px rgb(0 0 0 / 34%);
+}
+
+.call:hover::after {
+  opacity: 0.7;
+}
+
+/* Only the rows you first see animate in. */
+.call:nth-child(n + 7),
+.call:nth-child(n + 7) .badge {
+  animation: none;
+}
+
+.call_in {
+  --tone: #34c759;
+}
+
+.call_out {
+  --tone: #0a84ff;
+}
+
+.call_missed {
+  --tone: #ff3b30;
+}
+
+/* The direction icon in a circle of tinted Liquid Glass, like an iOS glass
+   button: a crisp bright rim, a small shine top-left, the colour deepening
+   toward the bottom like a lens, and a soft shadow in the same colour. */
+.badge {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 22%, rgb(255 255 255 / 85%) 0 9%, rgb(255 255 255 / 0%) 36%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--tone) 12%, rgb(255 255 255 / 60%)),
+      color-mix(in srgb, var(--tone) 26%, rgb(255 255 255 / 35%))
+    );
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 85%),
+    inset 0 1.5px 1px rgb(255 255 255 / 95%),
+    inset 0 -1.5px 2px color-mix(in srgb, var(--tone) 22%, transparent),
+    inset 0 0 6px rgb(255 255 255 / 45%),
+    0 0 0 0.5px color-mix(in srgb, var(--tone) 18%, rgb(0 0 0 / 6%)),
+    0 1px 2px rgb(0 0 0 / 8%),
+    0 3px 8px -3px color-mix(in srgb, var(--tone) 45%, transparent);
+  --slds-c-icon-color-foreground-default: color-mix(in srgb, var(--tone) 80%, black);
+  animation: pop 480ms var(--spring-bouncy);
+}
+
+.number {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.status,
+.staff,
+.when,
+.notes {
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.status {
+  font-weight: 600;
+}
+
+.call_missed .status {
+  color: #d70015;
+}
+
+.call_unreached .status,
+.staff,
+.when,
+.empty {
+  color: #4f4f55;
+}
+
+.when {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The day above its calls, as a small glass pill like the dates in the Mogli view. */
+.day {
+  flex: none;
+  align-self: center;
+  margin-top: 0.25rem;
+  padding: 0.0625rem 0.625rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 55%);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 80%), 0 1px 2px rgb(0 0 0 / 6%);
+  color: #4f4f55;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Notes sit in a clearer inner pane of the same glass. */
+.notes {
+  margin-top: 0.375rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(160deg, rgb(255 255 255 / 50%), rgb(255 255 255 / 26%));
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 70%), inset 0 1px 0 rgb(255 255 255 / 90%), 0 1px 2px rgb(0 0 0 / 4%);
+  white-space: pre-line;
+}
+
+/* A simple glass pill. */
+.voicemail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+  padding: 0.1875rem 0.625rem;
+  border-radius: 999px;
+  background: var(--glass-sheen), rgb(255 255 255 / 40%);
+  box-shadow: var(--glass-edge), 0 0 0 0.5px rgb(0 0 0 / 10%), 0 6px 14px -8px rgb(0 0 0 / 30%);
+  color: var(--slds-s-link-color, #0b5cab);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  --slds-c-icon-color-foreground-default: currentColor;
+  transition:
+    transform 400ms var(--spring-bouncy),
+    background-color 150ms ease-out;
+}
+
+.voicemail:hover,
+.voicemail:focus-visible {
+  background-color: rgb(255 255 255 / 70%);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.voicemail:active {
+  transform: scale(0.96);
+  transition-duration: 100ms;
+}
+
+.voicemail:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call,
+  .badge {
+    animation: none;
+  }
+
+  .call:hover,
+  .voicemail:hover {
+    transform: none;
+  }
+
+  .call,
+  .voicemail,
+  .call::after {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .box,
+  .call,
+  .notes,
+  .voicemail {
+    background: #fff;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .box,
+  .call,
+  .voicemail {
+    background: #fff;
+    box-shadow: 0 0 0 1px #747474;
+  }
+
+  .box::after,
+  .call::after {
+    display: none;
+  }
+}
