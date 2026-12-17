@@ -2,9 +2,9 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <description>SFR-TBD
-Pick the high school (grades 9-12) email template here.</description>
-        <name>Send_High_School_Email</name>
-        <label>Send High School Email</label>
+Pick the grades 6-12 email template here.</description>
+        <name>Send_Grades_6_to_12_Email</name>
+        <label>Send Grades 6-12 Email</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <actionName>sendEmailMessage</actionName>
@@ -108,16 +108,13 @@ Pick the high school (grades 9-12) email template here.</description>
     </actionCalls>
     <actionCalls>
         <description>SFR-TBD
-Pick the middle school (grades 6-8) email template here.</description>
-        <name>Send_Middle_School_Email</name>
-        <label>Send Middle School Email</label>
+Pick the PreK-5 email template here.</description>
+        <name>Send_PreK_to_5_Email</name>
+        <label>Send PreK-5 Email</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <actionName>sendEmailMessage</actionName>
         <actionType>sendEmailMessage</actionType>
-        <connector>
-            <targetReference>Also_High_School</targetReference>
-        </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
             <name>contentId</name>
@@ -220,70 +217,45 @@ Pick the middle school (grades 6-8) email template here.</description>
     <dataSpace>default</dataSpace>
     <decisions>
         <description>SFR-TBD
-Guardians with both levels get the high school email too.</description>
-        <name>Also_High_School</name>
-        <label>Also High School?</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>Also_High_School_Yes</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_High_School_Application</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <isGoTo>true</isGoTo>
-                <targetReference>Send_High_School_Email</targetReference>
-            </connector>
-            <label>Yes</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <description>SFR-TBD
-Splits guardians into middle school and high school.</description>
-        <name>Which_School</name>
-        <label>Which School?</label>
+PreK-5 wins when a guardian has children in both groups.</description>
+        <name>Which_Template</name>
+        <label>Which Template?</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnectorLabel>No Application</defaultConnectorLabel>
         <rules>
-            <name>Middle_School</name>
+            <name>PreK_to_5</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Middle_School_Application</leftValueReference>
+                <leftValueReference>Get_PreK_to_5_Application</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Send_Middle_School_Email</targetReference>
+                <targetReference>Send_PreK_to_5_Email</targetReference>
             </connector>
-            <label>Middle School</label>
+            <label>PreK to 5</label>
         </rules>
         <rules>
-            <name>High_School</name>
+            <name>Grades_6_to_12</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_High_School_Application</leftValueReference>
+                <leftValueReference>Get_Grades_6_to_12_Application</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Send_High_School_Email</targetReference>
+                <targetReference>Send_Grades_6_to_12_Email</targetReference>
             </connector>
-            <label>High School</label>
+            <label>Grades 6 to 12</label>
         </rules>
     </decisions>
     <description>SFR-TBD
-Emails middle and high school applicants, one template each.</description>
+Emails applicants: one PreK-5 template, one grades 6-12 template.</description>
     <environments>Default</environments>
     <interviewLabel>MC | FY27 | Applicant | Email | MS and HS Flow {!$Flow.CurrentDateTime}</interviewLabel>
     <label>MC | FY27 | Applicant | Email | MS and HS Flow</label>
@@ -308,16 +280,16 @@ Emails middle and high school applicants, one template each.</description>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
         <description>SFR-TBD
-Finds a submitted current-year application for grades 9-12.</description>
-        <name>Get_High_School_Application</name>
-        <label>Get High School Application</label>
+Finds a current-year application for grades 6-12.</description>
+        <name>Get_Grades_6_to_12_Application</name>
+        <label>Get Grades 6-12 Application</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Which_School</targetReference>
+            <targetReference>Which_Template</targetReference>
         </connector>
-        <filterLogic>1 AND 2 AND 3 AND (4 OR 5) AND (6 OR 7 OR 8 OR 9)</filterLogic>
+        <filterLogic>1 AND 2 AND 3 AND 4 AND (5 OR 6 OR 7 OR 8 OR 9 OR 10 OR 11)</filterLogic>
         <filters>
             <field>Primary_Guardian__c</field>
             <operator>EqualTo</operator>
@@ -347,10 +319,24 @@ Finds a submitted current-year application for grades 9-12.</description>
             </value>
         </filters>
         <filters>
-            <field>Status</field>
+            <field>Grade_Applying_To__c</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Eligible</stringValue>
+                <stringValue>6</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Grade_Applying_To__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>7</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Grade_Applying_To__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>8</stringValue>
             </value>
         </filters>
         <filters>
@@ -388,16 +374,16 @@ Finds a submitted current-year application for grades 9-12.</description>
     </recordLookups>
     <recordLookups>
         <description>SFR-TBD
-Finds a submitted current-year application for grades 6-8.</description>
-        <name>Get_Middle_School_Application</name>
-        <label>Get Middle School Application</label>
+Finds a current-year application for PreK-5.</description>
+        <name>Get_PreK_to_5_Application</name>
+        <label>Get PreK-5 Application</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_High_School_Application</targetReference>
+            <targetReference>Get_Grades_6_to_12_Application</targetReference>
         </connector>
-        <filterLogic>1 AND 2 AND 3 AND (4 OR 5) AND (6 OR 7 OR 8)</filterLogic>
+        <filterLogic>1 AND 2 AND 3 AND 4 AND (5 OR 6 OR 7 OR 8 OR 9 OR 10 OR 11 OR 12)</filterLogic>
         <filters>
             <field>Primary_Guardian__c</field>
             <operator>EqualTo</operator>
@@ -427,31 +413,59 @@ Finds a submitted current-year application for grades 6-8.</description>
             </value>
         </filters>
         <filters>
-            <field>Status</field>
+            <field>Grade_Applying_To__c</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Eligible</stringValue>
+                <stringValue>PK</stringValue>
             </value>
         </filters>
         <filters>
             <field>Grade_Applying_To__c</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>6</stringValue>
+                <stringValue>TK</stringValue>
             </value>
         </filters>
         <filters>
             <field>Grade_Applying_To__c</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>7</stringValue>
+                <stringValue>K</stringValue>
             </value>
         </filters>
         <filters>
             <field>Grade_Applying_To__c</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>8</stringValue>
+                <stringValue>1</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Grade_Applying_To__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>2</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Grade_Applying_To__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>3</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Grade_Applying_To__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>4</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Grade_Applying_To__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>5</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -463,7 +477,7 @@ Finds a submitted current-year application for grades 6-8.</description>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Middle_School_Application</targetReference>
+            <targetReference>Get_PreK_to_5_Application</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -496,7 +510,9 @@ Finds a submitted current-year application for grades 6-8.</description>
         </filters>
         <object>Contact</object>
         <schedule>
+            <dayOfMonthToRun>0</dayOfMonthToRun>
             <frequency>Once</frequency>
+            <frequencyNumber>0</frequencyNumber>
         </schedule>
         <triggerType>RecordQuery</triggerType>
     </start>
