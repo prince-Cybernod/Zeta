@@ -116,7 +116,7 @@ Pick the middle school (grades 6-8) email template here.</description>
         <actionName>sendEmailMessage</actionName>
         <actionType>sendEmailMessage</actionType>
         <connector>
-            <targetReference>Get_High_School_Application</targetReference>
+            <targetReference>Also_High_School</targetReference>
         </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
@@ -220,14 +220,14 @@ Pick the middle school (grades 6-8) email template here.</description>
     <dataSpace>default</dataSpace>
     <decisions>
         <description>SFR-TBD
-Yes when a grades 9-12 application was found.</description>
-        <name>Has_High_School_Application</name>
-        <label>Has High School Application?</label>
+Guardians with both levels get the high school email too.</description>
+        <name>Also_High_School</name>
+        <label>Also High School?</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
-            <name>High_School_Yes</name>
+            <name>Also_High_School_Yes</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>Get_High_School_Application</leftValueReference>
@@ -237,6 +237,7 @@ Yes when a grades 9-12 application was found.</description>
                 </rightValue>
             </conditions>
             <connector>
+                <isGoTo>true</isGoTo>
                 <targetReference>Send_High_School_Email</targetReference>
             </connector>
             <label>Yes</label>
@@ -244,17 +245,14 @@ Yes when a grades 9-12 application was found.</description>
     </decisions>
     <decisions>
         <description>SFR-TBD
-Yes when a grades 6-8 application was found.</description>
-        <name>Has_Middle_School_Application</name>
-        <label>Has Middle School Application?</label>
+Splits guardians into middle school and high school.</description>
+        <name>Which_School</name>
+        <label>Which School?</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>Get_High_School_Application</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <defaultConnectorLabel>No Application</defaultConnectorLabel>
         <rules>
-            <name>Middle_School_Yes</name>
+            <name>Middle_School</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>Get_Middle_School_Application</leftValueReference>
@@ -266,7 +264,22 @@ Yes when a grades 6-8 application was found.</description>
             <connector>
                 <targetReference>Send_Middle_School_Email</targetReference>
             </connector>
-            <label>Yes</label>
+            <label>Middle School</label>
+        </rules>
+        <rules>
+            <name>High_School</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_High_School_Application</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_High_School_Email</targetReference>
+            </connector>
+            <label>High School</label>
         </rules>
     </decisions>
     <description>SFR-TBD
@@ -302,7 +315,7 @@ Finds a submitted current-year application for grades 9-12.</description>
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Has_High_School_Application</targetReference>
+            <targetReference>Which_School</targetReference>
         </connector>
         <filterLogic>1 AND 2 AND 3 AND (4 OR 5) AND (6 OR 7 OR 8 OR 9)</filterLogic>
         <filters>
@@ -382,7 +395,7 @@ Finds a submitted current-year application for grades 6-8.</description>
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Has_Middle_School_Application</targetReference>
+            <targetReference>Get_High_School_Application</targetReference>
         </connector>
         <filterLogic>1 AND 2 AND 3 AND (4 OR 5) AND (6 OR 7 OR 8)</filterLogic>
         <filters>
