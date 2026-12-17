@@ -1,12 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
-    <apiVersion>67.0</apiVersion>
+    <actionCalls>
+        <description>SFR-230
+5 pm on the first Enrollment Hours working day on or after the 2-day date, a day sooner if received before 9 am (EnrollmentHours).</description>
+        <name>Get_Response_Due</name>
+        <label>Get Response Due</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>EnrollmentHours</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Update_Case_Due_Date</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Keep_Email_On_Error</targetReference>
+        </faultConnector>
+        <flowTransactionModel>Automatic</flowTransactionModel>
+        <inputParameters>
+            <name>day</name>
+            <value>
+                <elementReference>case_reply_due_date</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>receivedAt</name>
+            <value>
+                <elementReference>$Record.MessageDate</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>EnrollmentHours</nameSegment>
+        <offset>0</offset>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
-    <description>SFR-175
-Doesn&apos;t reopen a case that was closed when it was created.</description>
+    <assignments>
+        <description>SFR-230
+Keeps the family&apos;s email saved if the due date can&apos;t be worked out.</description>
+        <name>Keep_Email_On_Error</name>
+        <label>Keep Email On Error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>varFaultMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.FaultMessage</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <description>SFR-230
+Due at 5 pm on a working day, 2 days after the family&apos;s email (1 day if before 9 am).</description>
     <environments>Default</environments>
     <formulas>
-        <description>48 hrs since last external email entered the system</description>
+        <description>SFR-230
+2 days after the family&apos;s email. Get Response Due moves it to 5 pm on a working day.</description>
         <name>case_reply_due_date</name>
         <dataType>DateTime</dataType>
         <expression>{!$Record.MessageDate} + 2</expression>
@@ -82,7 +132,7 @@ Doesn&apos;t reopen a case that was closed when it was created.</description>
         <inputAssignments>
             <field>Response_Due_Date__c</field>
             <value>
-                <elementReference>case_reply_due_date</elementReference>
+                <elementReference>Get_Response_Due.dueAt</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -97,7 +147,7 @@ Doesn&apos;t reopen a case that was closed when it was created.</description>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Update_Case_Due_Date</targetReference>
+            <targetReference>Get_Response_Due</targetReference>
         </connector>
         <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
         <filterFormula>AND(
@@ -110,4 +160,11 @@ Doesn&apos;t reopen a case that was closed when it was created.</description>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
+    <variables>
+        <name>varFaultMessage</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
 </Flow>
