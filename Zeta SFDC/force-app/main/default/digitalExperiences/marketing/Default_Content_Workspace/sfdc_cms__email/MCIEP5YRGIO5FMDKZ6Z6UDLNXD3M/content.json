@@ -1,0 +1,169 @@
+{
+  "type" : "sfdc_cms__email",
+  "title" : "January HS Open House",
+  "contentBody" : {
+    "backgroundColor" : "#f3f3f3",
+    "lightning:backgroundImage" : {
+      "position" : "center center",
+      "repeat" : "no-repeat",
+      "size" : "cover"
+    },
+    "lightning:brandSource" : {
+      "defaultBrandOption" : "sfdcBrand"
+    },
+    "lightning:colorScheme" : "{!$brand.colorScheme}",
+    "lightning:dataProviders" : [ {
+      "attributes" : {
+        "dataGraphApiName" : "Unified_Individual_Full_Graph",
+        "dataspace" : "default"
+      },
+      "definition" : "sfdc_cms__dataGraphDataProvider",
+      "sfdcExpressionKey" : "$dataGraph"
+    } ],
+    "lightning:expressions" : [ ],
+    "lightning:padding" : "{!$brand.spacing.none}",
+    "messagePurpose" : "promotional",
+    "sfdc_cms:attachments" : [ ],
+    "sfdc_cms:block" : {
+      "definition" : "sfdc_cms/rootContentBlock",
+      "id" : "94607f86-ebb3-499d-a516-c987d34d257d",
+      "type" : "block",
+      "children" : [ {
+        "attributes" : {
+          "lightning:backgroundImage" : {
+            "position" : "center center",
+            "repeat" : "no-repeat",
+            "size" : "cover"
+          },
+          "lightning:borderRadius" : "{!$brand.borderRadius.square}",
+          "lightning:borderWidth" : "{!$brand.borderWeight.none}",
+          "lightning:colorScheme" : "{!$brand.colorScheme}",
+          "lightning:margin" : "{!$brand.spacing.none}",
+          "lightning:padding" : "{!$brand.spacing.xSmall}",
+          "reverseOrderOnMobile" : false,
+          "stackOnMobile" : true
+        },
+        "definition" : "lightning/section",
+        "id" : "e97d1ba5-a819-4ad6-aba1-98d0d084e01e",
+        "type" : "block",
+        "children" : [ {
+          "attributes" : {
+            "columnWidth" : 12.0,
+            "lightning:backgroundImage" : {
+              "position" : "center center",
+              "repeat" : "no-repeat",
+              "size" : "cover"
+            },
+            "lightning:borderRadius" : "{!$brand.borderRadius.square}",
+            "lightning:borderWidth" : "{!$brand.borderWeight.none}",
+            "lightning:colorScheme" : "{!$brand.colorScheme}",
+            "lightning:margin" : "{!$brand.spacing.none}",
+            "lightning:padding" : "{!$brand.spacing.xSmall}",
+            "lightning:verticalAlignment" : "top"
+          },
+          "definition" : "lightning/column",
+          "id" : "de420333-0222-4c76-8794-ed3ec7a7724b",
+          "type" : "block",
+          "children" : [ {
+            "attributes" : {
+              "imageFitConfig" : {
+                "width" : {
+                  "unit" : "%",
+                  "value" : 100.0
+                }
+              },
+              "imageInfo" : {
+                "altText" : "",
+                "overrideAltText" : false,
+                "source" : {
+                  "mimeType" : "image/jpeg",
+                  "ref" : "MCOZCTIYZ7ARASPFVJENJVQFNH3I",
+                  "size" : 1.519845E7,
+                  "type" : "imageReference"
+                },
+                "url" : "/cms/media/MCOZCTIYZ7ARASPFVJENJVQFNH3I?fileName=Zeta%2820260817_ZetaHS-FirstDayOfSchool%29_0028+%281%29.jpg&fileHash=c4a074fbb115003ac8c891b69ca9e811"
+              },
+              "lightning:borderRadius" : "{!$brand.borderRadius.square}",
+              "lightning:borderWidth" : "{!$brand.borderWeight.none}",
+              "lightning:colorGroup" : {
+                "backgroundColor" : "{!$brand.colorScheme.root}",
+                "borderColor" : "{!$brand.colorScheme.neutral}",
+                "linkColor" : "{!$brand.colorScheme.primaryAccent}",
+                "textColor" : "{!$brand.colorScheme.contrast}"
+              },
+              "lightning:horizontalAlignment" : "center",
+              "lightning:margin" : "{!$brand.spacing.none}",
+              "lightning:padding" : "{!$brand.spacing.none}",
+              "lightning:typography" : "{!$brand.typography.paragraph.paragraph1}"
+            },
+            "definition" : "lightning/image",
+            "id" : "a715c4b3-e677-4b22-b62c-3e7832256a17",
+            "type" : "block"
+          } ]
+        } ]
+      }, {
+        "attributes" : {
+          "lightning:backgroundImage" : {
+            "position" : "center center",
+            "repeat" : "no-repeat",
+            "size" : "cover"
+          },
+          "lightning:borderRadius" : "{!$brand.borderRadius.square}",
+          "lightning:borderWidth" : "{!$brand.borderWeight.none}",
+          "lightning:colorScheme" : "{!$brand.colorScheme}",
+          "lightning:margin" : "{!$brand.spacing.none}",
+          "lightning:padding" : "{!$brand.spacing.xSmall}",
+          "reverseOrderOnMobile" : false,
+          "stackOnMobile" : true
+        },
+        "definition" : "lightning/section",
+        "id" : "821f00ef-abdb-43b3-8d1d-53f6eacfe402",
+        "type" : "block",
+        "children" : [ {
+          "attributes" : {
+            "columnWidth" : 12.0,
+            "lightning:backgroundImage" : {
+              "position" : "center center",
+              "repeat" : "no-repeat",
+              "size" : "cover"
+            },
+            "lightning:borderRadius" : "{!$brand.borderRadius.square}",
+            "lightning:borderWidth" : "{!$brand.borderWeight.none}",
+            "lightning:colorScheme" : "{!$brand.colorScheme}",
+            "lightning:margin" : "{!$brand.spacing.none}",
+            "lightning:padding" : "{!$brand.spacing.xSmall}",
+            "lightning:verticalAlignment" : "top"
+          },
+          "definition" : "lightning/column",
+          "id" : "11142738-179b-4b78-8b15-23e81a987ed4",
+          "type" : "block",
+          "children" : [ {
+            "attributes" : {
+              "align" : "start",
+              "lightning:borderRadius" : "{!$brand.borderRadius.square}",
+              "lightning:borderWidth" : "{!$brand.borderWeight.none}",
+              "lightning:colorGroup" : {
+                "backgroundColor" : "{!$brand.colorScheme.root}",
+                "borderColor" : "{!$brand.colorScheme.neutral}",
+                "linkColor" : "{!$brand.colorScheme.primaryAccent}",
+                "textColor" : "{!$brand.colorScheme.contrast}"
+              },
+              "lightning:margin" : "{!$brand.spacing.none}",
+              "lightning:padding" : "{!$brand.spacing.none}",
+              "lightning:typography" : "{!$brand.typography.paragraph.paragraph1}",
+              "text" : "Dear Families,<br /><br />I'm Kendall Quan, Principal of Zeta High School, and I'm excited to personally invite you and your student to our upcoming Zeta High School Open House!<br /><br />This is an opportunity to experience our school firsthand, connect with our students, and discover what makes a Zeta High School education so special.<br /><br />WHEN: Wednesday, January 13, 2027 | 4:00–6:00 PM<br /><br />WHERE: Zeta High School  517 W 164th St, New York, NY 10032<br /><br />Join us for an exciting afternoon where you and your student will have the opportunity to:<br /><br />✨ Experience our student talent through live performances.<br /><br />✨ Explore our classrooms and programs, including Z Lab and robotics, theater, art, academics, and college preparation.<br /><br />✨ Hear directly from our students through an interactive student panel and learn what it's like to be a Zeta High School student.<br /><br /><a href=\"https://www.eventbrite.com/e/zeta-high-school-open-house-tickets-2004480425913?aff&#61;oddtdtcreator\" target=\"_blank\" part=\"link\" rel=\"noopener noreferrer\">CLICK HERE TO RSVP</a><br /><br />We encourage you to bring your student so they can explore our school, ask questions, and envision their future at Zeta High School.<br /><br />I look forward to meeting your family and welcoming you to our Zeta High School community!<br /><br />Warmly,<br /><br />Kendall Quan<br /><br />Principal, Zeta High School"
+            },
+            "definition" : "lightning/paragraph",
+            "id" : "2f0cfea1-17f6-464c-adcd-821b3211e33a",
+            "type" : "block"
+          } ]
+        } ]
+      } ]
+    },
+    "sfdc_cms:title" : "January HS Open House",
+    "sfdc_cms:urlName" : "january-hs-open-house",
+    "subjectLine" : "You're Invited! Come Experience Zeta High School \uD83D\uDC9C",
+    "sfdc_cms:variants" : [ ]
+  },
+  "urlName" : "january-hs-open-house"
+}

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Confirm registration immediately on sign up.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Generic registraton confirmation email - Spanish</name>
+    <pageDevName>Generic_registraton_confirmation_email_Spanish</pageDevName>
+    <relatedEntityType>Campaign</relatedEntityType>
+    <style>none</style>
+    <subject>¡Todo listo! ¡Estamos emocionados de verle! 💜</subject>
+    <textOnly>¡Todo listo para {{{Campaign.Name}}}! ¡Estamos emocionados de verle! 💜 ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌
+
+Hola,
+
+¡Gracias por registrarse a {{{Campaign.Name}}}! ¡Estamos muy emocionados de verle!
+
+Detalles del evento:
+
+📅 Cuándo: {{{Campaign.Event_Date__c}}} a las {{{Campaign.Start_Time__c}}}
+
+📍 Dónde: {{{Campaign.Location__c}}} 
+
+¿Preguntas antes del evento? ¡Simplemente responda a este correo y con gusto le ayudaremos!
+
+¡Nos vemos pronto! ¡Estamos ansiosos por darle la bienvenida a la familia Zeta! 💜
+
+Zeta Charter Schools</textOnly>
+    <type>custom</type>
+    <uiType>SFX</uiType>
+</EmailTemplate>

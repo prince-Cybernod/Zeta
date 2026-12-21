@@ -20,5 +20,10 @@
         <operation>equals</operation>
         <value>Case.Parent_Inquiry</value>
     </filters>
+    <filters>
+        <field>CASES.STATUS</field>
+        <operation>equals</operation>
+        <value>Escalated</value>
+    </filters>
     <label>All Open Cases</label>
 </ListView>

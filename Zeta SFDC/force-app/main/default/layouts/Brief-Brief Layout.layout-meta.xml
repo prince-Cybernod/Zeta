@@ -44,6 +44,12 @@
         <fields>BusinessUnitId</fields>
     </miniLayout>
     <relatedLists>
+        <fields>CAMPAIGN.NAME</fields>
+        <fields>CAMPAIGN.STATUS</fields>
+        <fields>CAMPAIGN.LAST_UPDATE</fields>
+        <relatedList>RelatedCampaignBriefList</relatedList>
+    </relatedLists>
+    <relatedLists>
         <relatedList>RelatedAttachmentList</relatedList>
     </relatedLists>
     <showEmailCheckbox>false</showEmailCheckbox>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Flow xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Applicant_Rolling_Email_2</name>
         <label>Applicant | Rolling | Email 2</label>
@@ -8,7 +8,7 @@
         <actionName>sendEmailMessage</actionName>
         <actionType>sendEmailMessage</actionType>
         <connector>
-            <targetReference>Engagement_Frequency_1</targetReference>
+            <targetReference>Copy_1_of_Wait_1_1_Month</targetReference>
         </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
@@ -644,114 +644,6 @@
         <offset>0</offset>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </actionCalls>
-    <actionCalls>
-        <name>Engagement_Frequency_1</name>
-        <label>Engagement Frequency 1</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <actionCallPaths>
-            <connector xsi:nil="true"/>
-            <pathName>saturated</pathName>
-        </actionCallPaths>
-        <actionName>einsteinDecidePath</actionName>
-        <actionType>einsteinDecidePath</actionType>
-        <connector>
-            <targetReference>Applicant_Rolling_Email_3</targetReference>
-        </connector>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>einsteinDecisionModel</name>
-            <value>
-                <stringValue>FREQUENCY</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>einsteinDecisionModelMetric</name>
-        </inputParameters>
-        <nameSegment>einsteinDecidePath</nameSegment>
-        <offset>0</offset>
-    </actionCalls>
-    <actionCalls>
-        <name>Engagement_Frequency_2</name>
-        <label>Engagement Frequency 2</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <actionCallPaths>
-            <connector xsi:nil="true"/>
-            <pathName>saturated</pathName>
-        </actionCallPaths>
-        <actionName>einsteinDecidePath</actionName>
-        <actionType>einsteinDecidePath</actionType>
-        <connector>
-            <targetReference>Applicant_Rolling_Email_4</targetReference>
-        </connector>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>einsteinDecisionModel</name>
-            <value>
-                <stringValue>FREQUENCY</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>einsteinDecisionModelMetric</name>
-        </inputParameters>
-        <nameSegment>einsteinDecidePath</nameSegment>
-        <offset>0</offset>
-    </actionCalls>
-    <actionCalls>
-        <name>Engagement_Frequency_3</name>
-        <label>Engagement Frequency 3</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <actionCallPaths>
-            <connector xsi:nil="true"/>
-            <pathName>saturated</pathName>
-        </actionCallPaths>
-        <actionName>einsteinDecidePath</actionName>
-        <actionType>einsteinDecidePath</actionType>
-        <connector>
-            <targetReference>Applicant_Rolling_Email_5</targetReference>
-        </connector>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>einsteinDecisionModel</name>
-            <value>
-                <stringValue>FREQUENCY</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>einsteinDecisionModelMetric</name>
-        </inputParameters>
-        <nameSegment>einsteinDecidePath</nameSegment>
-        <offset>0</offset>
-    </actionCalls>
-    <actionCalls>
-        <name>Engagement_Frequency_4</name>
-        <label>Engagement Frequency 4</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <actionCallPaths>
-            <connector xsi:nil="true"/>
-            <pathName>saturated</pathName>
-        </actionCallPaths>
-        <actionName>einsteinDecidePath</actionName>
-        <actionType>einsteinDecidePath</actionType>
-        <connector>
-            <targetReference>Applicant_Rolling_Email_6</targetReference>
-        </connector>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>einsteinDecisionModel</name>
-            <value>
-                <stringValue>FREQUENCY</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>einsteinDecisionModelMetric</name>
-        </inputParameters>
-        <nameSegment>einsteinDecidePath</nameSegment>
-        <offset>0</offset>
-    </actionCalls>
     <apiVersion>67.0</apiVersion>
     <areMetricsLoggedToDataCloud>true</areMetricsLoggedToDataCloud>
     <dataSpace>default</dataSpace>
@@ -831,6 +723,23 @@
         </value>
     </variables>
     <waits>
+        <name>Copy_1_of_Wait_1_1_Month</name>
+        <elementSubtype>WaitDuration</elementSubtype>
+        <label>Copy 1 of Wait 1 - 1 Month</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Default Path</defaultConnectorLabel>
+        <waitEvents>
+            <conditionLogic>and</conditionLogic>
+            <connector>
+                <targetReference>Applicant_Rolling_Email_3</targetReference>
+            </connector>
+            <label>el_2</label>
+            <offset>1</offset>
+            <offsetUnit>Months</offsetUnit>
+        </waitEvents>
+    </waits>
+    <waits>
         <name>Pause_7</name>
         <elementSubtype>WaitDuration</elementSubtype>
         <label>Wait 7 Days</label>
@@ -857,9 +766,9 @@
         <waitEvents>
             <conditionLogic>and</conditionLogic>
             <connector>
-                <targetReference>Engagement_Frequency_4</targetReference>
+                <targetReference>Applicant_Rolling_Email_6</targetReference>
             </connector>
-            <label>el_4</label>
+            <label>el_5</label>
             <offset>1</offset>
             <offsetUnit>Months</offsetUnit>
         </waitEvents>
@@ -874,9 +783,9 @@
         <waitEvents>
             <conditionLogic>and</conditionLogic>
             <connector>
-                <targetReference>Engagement_Frequency_2</targetReference>
+                <targetReference>Applicant_Rolling_Email_4</targetReference>
             </connector>
-            <label>el_2</label>
+            <label>el_3</label>
             <offset>1</offset>
             <offsetUnit>Months</offsetUnit>
         </waitEvents>
@@ -891,9 +800,9 @@
         <waitEvents>
             <conditionLogic>and</conditionLogic>
             <connector>
-                <targetReference>Engagement_Frequency_3</targetReference>
+                <targetReference>Applicant_Rolling_Email_5</targetReference>
             </connector>
-            <label>el_3</label>
+            <label>el_4</label>
             <offset>1</offset>
             <offsetUnit>Months</offsetUnit>
         </waitEvents>

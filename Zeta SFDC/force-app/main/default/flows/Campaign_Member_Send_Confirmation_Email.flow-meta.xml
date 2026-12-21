@@ -27,33 +27,34 @@
             <name>senderAddress</name>
             <value>
                 <inputConfiguratorMode>Custom</inputConfiguratorMode>
-                <stringValue>unicorn+zetacharterschools@elevation.solutions</stringValue>
+                <stringValue>enroll@connect.zetaschools.org</stringValue>
             </value>
         </inputParameters>
         <inputParameters>
-            <name>composeEmailContent</name>
+            <name>useEmailTemplate</name>
             <value>
                 <stringValue>True</stringValue>
             </value>
         </inputParameters>
         <inputParameters>
-            <name>emailSubject</name>
+            <name>emailTemplateName</name>
             <value>
-                <elementReference>fxSubject</elementReference>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <setupReference>Events/Generic_registraton_confirmation_email_1797349554597</setupReference>
+                <setupReferenceType>EmailTemplate</setupReferenceType>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientId</name>
+            <value>
+                <elementReference>fx_Recipient_Id</elementReference>
                 <inputConfiguratorMode>Resource</inputConfiguratorMode>
             </value>
         </inputParameters>
         <inputParameters>
-            <name>emailBody</name>
+            <name>relatedRecordId</name>
             <value>
-                <elementReference>tt_email_body</elementReference>
-                <inputConfiguratorMode>Resource</inputConfiguratorMode>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>sendRichBody</name>
-            <value>
-                <booleanValue>true</booleanValue>
+                <elementReference>fx_Campaign_Id</elementReference>
                 <inputConfiguratorMode>Resource</inputConfiguratorMode>
             </value>
         </inputParameters>
@@ -61,14 +62,197 @@
         <offset>0</offset>
         <versionString>3.0.1</versionString>
     </actionCalls>
+    <actionCalls>
+        <name>Send_Confirmation_Email_Chinese</name>
+        <label>Send Confirmation Email - Chinese</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recipientAddresses</name>
+            <value>
+                <collectionElements>
+                    <elementReference>fx_Lead_or_Contact_email</elementReference>
+                </collectionElements>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <stringValue>OrgWideEmailAddress</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderAddress</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <stringValue>enroll@connect.zetaschools.org</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>useEmailTemplate</name>
+            <value>
+                <stringValue>True</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailTemplateName</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <setupReference>Events/Generic_registraton_confirmation_email_Chinese_1797353389839</setupReference>
+                <setupReferenceType>EmailTemplate</setupReferenceType>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientId</name>
+            <value>
+                <elementReference>fx_Recipient_Id</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>relatedRecordId</name>
+            <value>
+                <elementReference>fx_Campaign_Id</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+        <versionString>3.0.1</versionString>
+    </actionCalls>
+    <actionCalls>
+        <name>Send_Confirmation_Email_Spanish</name>
+        <label>Send Confirmation Email - Spanish</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recipientAddresses</name>
+            <value>
+                <collectionElements>
+                    <elementReference>fx_Lead_or_Contact_email</elementReference>
+                </collectionElements>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <stringValue>OrgWideEmailAddress</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderAddress</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <stringValue>enroll@connect.zetaschools.org</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>useEmailTemplate</name>
+            <value>
+                <stringValue>True</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailTemplateName</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <setupReference>Events/Generic_registraton_confirmation_email_Spanish_1797350827954</setupReference>
+                <setupReferenceType>EmailTemplate</setupReferenceType>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientId</name>
+            <value>
+                <elementReference>fx_Recipient_Id</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>relatedRecordId</name>
+            <value>
+                <elementReference>fx_Campaign_Id</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>logEmailOnSend</name>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+        <versionString>3.0.1</versionString>
+    </actionCalls>
     <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <name>Check_Preferred_Language</name>
+        <label>Check Preferred Language</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Send_Confirmation_Email</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>English (Default)</defaultConnectorLabel>
+        <rules>
+            <name>Spanish</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fx_Preferred_Language</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>es</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Confirmation_Email_Spanish</targetReference>
+            </connector>
+            <label>Spanish</label>
+        </rules>
+        <rules>
+            <name>Mandarin</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fx_Preferred_Language</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>zh_CN</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Confirmation_Email_Chinese</targetReference>
+            </connector>
+            <label>Mandarin</label>
+        </rules>
+    </decisions>
     <description>When a new Campaign Member is created and their parent Campaign notes to send confirmation emails, send a confirmation email to the Lead related to the triggering Campaign Member.</description>
     <environments>Default</environments>
+    <formulas>
+        <name>fx_Campaign_Id</name>
+        <dataType>String</dataType>
+        <expression>{!$Record.CampaignId}</expression>
+    </formulas>
     <formulas>
         <name>fx_Lead_or_Contact_email</name>
         <dataType>String</dataType>
         <expression>IF(ISBLANK({!$Record.LeadId}), {!$Record.Contact.Email}, {!$Record.Lead.Email})</expression>
+    </formulas>
+    <formulas>
+        <name>fx_Preferred_Language</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!$Record.ContactId}), TEXT({!$Record.Lead.Preferred_Contact_Language__c}), TEXT({!$Record.Contact.Language_Preference__c}))</expression>
+    </formulas>
+    <formulas>
+        <description>returns contact ID if there&apos;s a contact, otherwise lead ID</description>
+        <name>fx_Recipient_Id</name>
+        <dataType>String</dataType>
+        <expression>BLANKVALUE({!$Record.ContactId}, {!$Record.LeadId})</expression>
     </formulas>
     <formulas>
         <name>fxSubject</name>
@@ -107,17 +291,24 @@
                 <booleanValue>true</booleanValue>
             </value>
         </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Active RSVP</stringValue>
+            </value>
+        </filters>
         <object>CampaignMember</object>
         <recordTriggerType>Create</recordTriggerType>
         <scheduledPaths>
             <connector>
-                <targetReference>Send_Confirmation_Email</targetReference>
+                <targetReference>Check_Preferred_Language</targetReference>
             </connector>
             <pathType>AsyncAfterCommit</pathType>
         </scheduledPaths>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <textTemplates>
         <name>tt_email_body</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>

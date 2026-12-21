@@ -35,7 +35,7 @@
     </columns>
     <description>Applications with status &quot;draft&quot; for FO&amp;E outreach to complete.</description>
     <filter>
-        <booleanFilter>1 AND 2 AND 3 AND (4 OR 5) AND 6 AND 7</booleanFilter>
+        <booleanFilter>1 AND 2 AND 3 AND (4 OR 5) AND 6 AND 7 AND 8</booleanFilter>
         <criteriaItems>
             <column>IndividualApplication$Application_Timeline__c</column>
             <columnToColumn>false</columnToColumn>
@@ -80,6 +80,13 @@
         </criteriaItems>
         <criteriaItems>
             <column>IndividualApplication$Not_Contactable__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>0</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>IndividualApplication$Created_for_Testing__c</column>
             <columnToColumn>false</columnToColumn>
             <isUnlocked>true</isUnlocked>
             <operator>equals</operator>

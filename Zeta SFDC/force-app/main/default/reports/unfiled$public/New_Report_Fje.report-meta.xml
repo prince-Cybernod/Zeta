@@ -35,6 +35,13 @@
             <operator>equals</operator>
             <value>Applied,Eligible</value>
         </criteriaItems>
+        <criteriaItems>
+            <column>AcademicInterest$IndividualApplication.AppliedDate</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>THIS_MONTH</value>
+        </criteriaItems>
         <language>en_US</language>
     </filter>
     <format>Summary</format>
@@ -55,6 +62,6 @@
     <showSubTotals>true</showSubTotals>
     <timeFrameFilter>
         <dateColumn>AcademicInterest$CreatedDate</dateColumn>
-        <interval>INTERVAL_THISMONTH</interval>
+        <interval>INTERVAL_CUSTOM</interval>
     </timeFrameFilter>
 </Report>

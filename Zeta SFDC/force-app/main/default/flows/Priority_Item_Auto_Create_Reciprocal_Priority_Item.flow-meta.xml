@@ -52,6 +52,7 @@
         <label>Create Priority Item</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
+        <assignRecordIdToReference>CreatedPriorityItem</assignRecordIdToReference>
         <connector>
             <targetReference>Update_Triggering_Priority_Item</targetReference>
         </connector>
@@ -110,7 +111,6 @@
             </value>
         </inputAssignments>
         <object>Priority_Item__c</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
         <name>Get_Reciprocal_Priority_Item</name>
@@ -148,7 +148,7 @@
         <inputAssignments>
             <field>Reciprocal_Priority_Item__c</field>
             <value>
-                <elementReference>Create_Priority_Item.Id</elementReference>
+                <elementReference>CreatedPriorityItem</elementReference>
             </value>
         </inputAssignments>
         <inputReference>$Record</inputReference>
@@ -188,5 +188,12 @@
         </scheduledPaths>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
+    <variables>
+        <name>CreatedPriorityItem</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
 </Flow>

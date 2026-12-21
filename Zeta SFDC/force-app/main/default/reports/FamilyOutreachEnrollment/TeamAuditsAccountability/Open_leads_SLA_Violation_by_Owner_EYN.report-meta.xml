@@ -7,10 +7,49 @@
         <field>LAST_NAME</field>
     </columns>
     <columns>
-        <field>TITLE</field>
+        <field>Lead.Lead_Source__c</field>
     </columns>
     <columns>
-        <field>LEAD_SOURCE</field>
+        <field>STATUS</field>
+    </columns>
+    <columns>
+        <field>CREATED_DATE</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Lead.Outreach_Attempt_Count__c</field>
+    </columns>
+    <columns>
+        <field>Lead.Outreach_Attempt_1__c</field>
+    </columns>
+    <columns>
+        <field>Lead.Outreach_Attempt_2__c</field>
+    </columns>
+    <columns>
+        <field>Lead.Outreach_Attempt_3__c</field>
+    </columns>
+    <columns>
+        <field>Lead.Outreach_1_Outcome__c</field>
+    </columns>
+    <columns>
+        <field>Lead.Outreach_2_Outcome__c</field>
+    </columns>
+    <columns>
+        <field>Lead.Outreach_3_Outcome__c</field>
+    </columns>
+    <columns>
+        <field>Lead.Email_Bounce_Status__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Lead.Mogli_SMS__Mogli_Opt_Out__c</field>
+    </columns>
+    <columns>
+        <field>Lead.Next_Follow_Up_Due__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Lead.Email_Only_Lead__c</field>
     </columns>
     <description>Open leads with SLA violation by owner</description>
     <filter>
@@ -28,17 +67,47 @@
             <operator>lessThan</operator>
             <value>TODAY</value>
         </criteriaItems>
+        <criteriaItems>
+            <column>OWNER</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>Charlene Matos</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>OWNER</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>Charlene Matos</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>OWNER</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>Charlene Matos</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>OWNER</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>false</isUnlocked>
+            <operator>equals</operator>
+            <value>Charlene Matos</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>Lead.Email_Only_Lead__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>0</value>
+        </criteriaItems>
         <language>en_US</language>
     </filter>
     <format>Summary</format>
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>
         <field>OWNER</field>
-        <sortOrder>Asc</sortOrder>
-    </groupingsDown>
-    <groupingsDown>
-        <dateGranularity>Day</dateGranularity>
-        <field>Lead.Lead_Source__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>Open leads Response Overdue by Owner</name>

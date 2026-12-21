@@ -2,17 +2,22 @@
 <ListView xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>All_Events</fullName>
     <columns>CAMPAIGN.NAME</columns>
-    <columns>CAMPAIGN.START_DATE</columns>
-    <columns>CAMPAIGN.END_DATE</columns>
     <columns>CAMPAIGN.CAMPAIGN_TYPE</columns>
     <columns>CAMPAIGN.STATUS</columns>
-    <columns>CAMPAIGN.BUDGETED_COST</columns>
-    <columns>CAMPAIGN.ACTUAL_COST</columns>
+    <columns>Event_Date__c</columns>
+    <columns>Event_Time__c</columns>
+    <columns>External_Event_Page_Listing__c</columns>
+    <columns>Ticket_Open_Date__c</columns>
+    <columns>Ticket_Close_Date__c</columns>
+    <columns>Event_Capacity__c</columns>
+    <columns>Total_Tickets_Sold__c</columns>
+    <columns>Total_Unique_Orders__c</columns>
+    <columns>Tickets_Remaining__c</columns>
     <filterScope>Everything</filterScope>
     <filters>
         <field>CAMPAIGN.CAMPAIGN_TYPE</field>
         <operation>equals</operation>
-        <value>Event,Tour,Meet Your Principal,Information Session,Webinar,Community Events,School Open House,School Tours</value>
+        <value>School Open House,School Tours,Community Events,Event,Welcome Event,Tour,Webinar,Zoom Webinar</value>
     </filters>
     <label>All Events</label>
 </ListView>

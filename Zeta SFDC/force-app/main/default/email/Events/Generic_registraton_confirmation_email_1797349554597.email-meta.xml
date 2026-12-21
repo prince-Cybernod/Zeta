@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Confirm registration immediately on sign up.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Generic registraton confirmation email</name>
+    <pageDevName>Generic_registraton_confirmation_email</pageDevName>
+    <relatedEntityType>Campaign</relatedEntityType>
+    <style>none</style>
+    <subject>You’re all set! We can’t wait to see you 💜</subject>
+    <textOnly>You’re all set for {{{Campaign.Name}}}! We can’t wait to see you 💜 ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌
+
+Hello,
+
+Thank you for registering for {{{Campaign.Name}}}. We are so excited to see you there!
+
+Event details:
+
+📅 When: {{{Campaign.Event_Date__c}}} at {{{Campaign.Start_Time__c}}}
+
+📍 Where: {{{Campaign.Location__c}}}
+
+Questions before the event? Just reply to this email and we’ll be happy to help!
+
+See you soon! We can’t wait to welcome you to the Zeta family! 💜
+
+Zeta Charter Schools</textOnly>
+    <type>custom</type>
+    <uiType>SFX</uiType>
+</EmailTemplate>

@@ -9,6 +9,39 @@
         <actionType>sendEmailMessage</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
+            <name>contentId</name>
+            <value>
+                <stringValue>marketing--Default_Content_Workspace.sfdc_cms__email--MCTXGO7EONBJHNTPMOV6GKPFSRNA</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>isTemplate</name>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderId</name>
+        </inputParameters>
+        <inputParameters>
+            <name>fromAddress</name>
+        </inputParameters>
+        <inputParameters>
+            <name>fromName</name>
+        </inputParameters>
+        <inputParameters>
+            <name>fromFallbackAddress</name>
+        </inputParameters>
+        <inputParameters>
+            <name>replyToAddress</name>
+        </inputParameters>
+        <inputParameters>
+            <name>replyToName</name>
+        </inputParameters>
+        <inputParameters>
+            <name>replyToFallbackAddress</name>
+        </inputParameters>
+        <inputParameters>
             <name>clickTracking</name>
             <value>
                 <booleanValue>true</booleanValue>
@@ -21,15 +54,46 @@
             </value>
         </inputParameters>
         <inputParameters>
-            <name>contentId</name>
+            <name>outreachSourceCodeId</name>
+        </inputParameters>
+        <inputParameters>
+            <name>selectedOfferIds</name>
+        </inputParameters>
+        <inputParameters>
+            <name>ccRecipientAddresses</name>
+        </inputParameters>
+        <inputParameters>
+            <name>isCcEnabled</name>
             <value>
-                <stringValue>marketing--Default_Content_Workspace.sfdc_cms__email--MCTXGO7EONBJHNTPMOV6GKPFSRNA</stringValue>
+                <booleanValue>false</booleanValue>
             </value>
         </inputParameters>
+        <inputParameters>
+            <name>isSyntheticCcEnabled</name>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>shouldArchiveEmail</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>disableComplianceBcc</name>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailContentSaveFolderId</name>
+        </inputParameters>
         <nameSegment>sendEmailMessage</nameSegment>
+        <offset>0</offset>
     </actionCalls>
     <apiVersion>68.0</apiVersion>
-    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <areMetricsLoggedToDataCloud>true</areMetricsLoggedToDataCloud>
     <dataSpace>default</dataSpace>
     <environments>Default</environments>
     <interviewLabel>Holiday Email Flow {!$Flow.CurrentDateTime}</interviewLabel>
@@ -59,7 +123,11 @@
         <connector>
             <targetReference>Send_Email_Message_Action</targetReference>
         </connector>
-        <triggerType>Segment</triggerType>
+        <object>Lead</object>
+        <schedule>
+            <frequency>Once</frequency>
+        </schedule>
+        <triggerType>RecordQuery</triggerType>
     </start>
     <status>InvalidDraft</status>
 </Flow>

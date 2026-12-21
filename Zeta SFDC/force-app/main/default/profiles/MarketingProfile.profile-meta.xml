@@ -146,6 +146,11 @@
         <visible>true</visible>
     </applicationVisibilities>
     <applicationVisibilities>
+        <application>standard__Evidence</application>
+        <default>false</default>
+        <visible>true</visible>
+    </applicationVisibilities>
+    <applicationVisibilities>
         <application>standard__ExpressionSetConsole</application>
         <default>false</default>
         <visible>true</visible>
@@ -177,6 +182,11 @@
     </applicationVisibilities>
     <applicationVisibilities>
         <application>standard__Insights</application>
+        <default>false</default>
+        <visible>true</visible>
+    </applicationVisibilities>
+    <applicationVisibilities>
+        <application>standard__ItCompliance</application>
         <default>false</default>
         <visible>true</visible>
     </applicationVisibilities>
@@ -217,6 +227,11 @@
     </applicationVisibilities>
     <applicationVisibilities>
         <application>standard__Marketing</application>
+        <default>false</default>
+        <visible>true</visible>
+    </applicationVisibilities>
+    <applicationVisibilities>
+        <application>standard__MarketingOps</application>
         <default>false</default>
         <visible>true</visible>
     </applicationVisibilities>
@@ -767,6 +782,14 @@
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>CallsWithThisNumberController</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>CallsWithThisNumberControllerTest</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>CampaignEventImageUploadController</apexClass>
         <enabled>false</enabled>
     </classAccesses>
@@ -1048,6 +1071,14 @@
     </classAccesses>
     <classAccesses>
         <apexClass>EmployeePriorityRollupServiceMock</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EnrollmentHours</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EnrollmentHoursTest</apexClass>
         <enabled>false</enabled>
     </classAccesses>
     <classAccesses>
@@ -2942,7 +2973,6 @@
         <apexClass>ers_QueryNRecordsTest</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-    <custom>false</custom>
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
         <name>omnistudio__DocumentTemplateSetting__mdt</name>
@@ -4394,6 +4424,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>AcademicTermEnrollment.Offer_Call_Notes__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>AcademicTermEnrollment.On_Student_Information_System__c</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -4540,11 +4575,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>AcademicTermEnrollment.Secondary_Guardian_Full_Name__c</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>AcademicTermEnrollment.Spanish_Call_Notes__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -6248,6 +6278,16 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>ApprovalSubmission.IsEligibleForSmartApproval</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ApprovalSubmission.IsSmartApprovalRun</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>ApprovalSubmission.RelatedRecordId</field>
         <readable>true</readable>
@@ -6256,6 +6296,11 @@
         <editable>true</editable>
         <field>ApprovalSubmission.RelatedRecordObjectName</field>
         <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ApprovalSubmission.SmartApprvlBasisSubmissionId</field>
+        <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
@@ -6309,6 +6354,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>ApprovalWorkItem.ApprovalChainName</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>ApprovalWorkItem.ApprovalConditionName</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6334,6 +6384,21 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>ApprovalWorkItem.IsAutoReviewed</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ApprovalWorkItem.IsEligibleForAutoApproval</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ApprovalWorkItem.IsEligibleForSmartApproval</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>ApprovalWorkItem.ParentWorkItemId</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -6356,6 +6421,11 @@
         <editable>true</editable>
         <field>ApprovalWorkItem.ReviewedDate</field>
         <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ApprovalWorkItem.SmartApprovalBasisWorkItemId</field>
+        <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
@@ -7729,6 +7799,31 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>BusinessOperationsProcess.Comments</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>BusinessOperationsProcess.Description</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>BusinessOperationsProcess.FunctionalRepresentativeId</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>BusinessOperationsProcess.ParentBusOperProcessId</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>BusinessOperationsProcess.TechnicalRepresentativeId</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>BusinessProfile.BusinessOperatingName</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -8565,6 +8660,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Campaign.Zeta_School__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>CampaignExt.OverallComplianceStatus</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -9454,6 +9554,46 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>ComplianceControl.Description</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ComplianceControl.IsValidationControl</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ComplianceControlVersion.AssignedAdminId</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ComplianceControlVersion.Description</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ComplianceControlVersion.ImplementationContext</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ComplianceControlVersion.ImplementerReference</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ComplianceControlVersion.ImplementerType</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ComplianceControlVersion.RuleProcessorId</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>ConstituentRole.ContextRecordId</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -9680,6 +9820,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Contact.Record_Type_Name__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Contact.Relaxed_Phone__c</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -19589,17 +19734,22 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>MarketingGoal.LastRefreshStatus</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>MarketingGoal.LastRollupRunDate</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>MarketingGoal.LastRollupStatus</field>
+        <field>MarketingGoal.MarketingGoalTemplateId</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>MarketingGoal.MarketingGoalTemplateId</field>
+        <field>MarketingGoal.MarketingProgramId</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -19660,21 +19810,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>MarketingGoal.Type</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>MarketingGoalTemplate.DataSpaceId</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>MarketingGoalTemplate.SemanticMetricDefinitionId</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>MarketingGoalTemplate.SemanticModelId</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -22994,6 +23129,61 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>PartyExpense.ApprovedRecordId</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>PartyExpense.EndDateTime</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>PartyExpense.RecurrenceInterval</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>PartyExpense.Status</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PartyExpense.VerifiedById</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PartyFinancialAsset.ApprovedRecordId</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>PartyFinancialAsset.Description</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>PartyFinancialAsset.OwnershipPercent</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>PartyFinancialAsset.SourceSystemIdentifier</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>PartyFinancialAsset.ValuationDateTime</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PartyFinancialAsset.VerifiedById</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>PartyIncome.ApprovedRecordId</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -23310,6 +23500,46 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>PartyProfile.Type</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PartyProfileAddress.AddressType</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PartyProfileAddress.ApprovedRecordId</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PartyProfileAddress.IsPrimaryAddress</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PartyProfileAddress.PartyId</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PartyProfileAddress.PartyProfileId</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PartyProfileAddress.ValidityEndDate</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PartyProfileAddress.ValidityStartDate</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PartyProfileAddress.VerifiedById</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -24694,11 +24924,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>ProductRelatedMaterial.ComponentLifecycleStatus</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>ProductRelatedMaterial.Description</field>
         <readable>false</readable>
     </fieldPermissions>
@@ -24745,11 +24970,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>ProductRelatedMaterial.QuantityUomId</field>
-        <readable>false</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>ProductRelatedMaterial.SourcingType</field>
         <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -25126,6 +25346,116 @@
         <editable>true</editable>
         <field>Referral.UsageType</field>
         <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Regulation.Comments</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Regulation.Description</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Regulation.ReferenceDocumentList</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Regulation.RegulationManagerId</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Regulation.Scope</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>RegulationClause.Comments</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>RegulationClause.Description</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>RegulationClause.ParentRegulationClauseId</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>RegulationClause.ReferenceDocumentList</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>RegulationClauseVersion.ChangeSummary</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>RegulationClauseVersion.Checksum</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>RegulationClauseVersion.ClauseText</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>RegulationClauseVersion.ContentDocumentId</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>RegulationClauseVersion.EffectiveFrom</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>RegulationClauseVersion.EffectiveTo</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>RegulationClauseVersion.IsAiGenerated</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>RegulationVersion.BulkUpdateProgress</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>RegulationVersion.ChangeSummary</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>RegulationVersion.EffectiveFrom</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>RegulationVersion.EffectiveTo</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>RegulationVersion.ImpactAnalysisJobId</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>RegulationVersion.ReferenceDocumentList</field>
+        <readable>false</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
@@ -30185,6 +30515,14 @@
     </flowAccesses>
     <flowAccesses>
         <enabled>false</enabled>
+        <flow>MC_FY27_Applicant_Email_MS_HS_Flow</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>MC_FY27_Lead_Email_PreK5_6_12_Flow</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
         <flow>Mentoring_Create_Mentee_Enrollment_Records</flow>
     </flowAccesses>
     <flowAccesses>
@@ -30310,6 +30648,10 @@
     <flowAccesses>
         <enabled>false</enabled>
         <flow>Program_Term_Application_Timeline_Screen_Flow_Create_Lottery_Capacity_records</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>Remembering_Jie_Cai_Jacky_Liang</flow>
     </flowAccesses>
     <flowAccesses>
         <enabled>false</enabled>
@@ -30521,6 +30863,42 @@
     </flowAccesses>
     <flowAccesses>
         <enabled>false</enabled>
+        <flow>flow_701cv00001o5UpmAAE_1796743018296</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>flow_701cv00001qKxXCAA0_1797304156999</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>flow_701cv00001qZCb2AAG_1797359642537</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>flow_701cv00001qv1P7AAI_1797429699660</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>flow_701cv00001qv1P7AAI_1797432906538</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>flow_701cv00001qv1P7AAI_1797621359183</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>flow_701cv00001qv1P7AAI_1797622035827</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>flow_701cv00001rtRrnAAE_1797609016178</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
+        <flow>flow_701cv00001rtRrnAAE_1797609716781</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>false</enabled>
         <flow>net_promoter_score</flow>
     </flowAccesses>
     <flowAccesses>
@@ -30694,6 +31072,9 @@
         <layout>AppointmentInvitation-Appointment Invitation Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
+        <layout>ApprovalAlertContentDef-Approval Alert Content Definition Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
         <layout>Assessment-Assessment Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
@@ -30787,13 +31168,25 @@
         <layout>Block__c-Block Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
+        <layout>Brief-Brief Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
         <layout>BrowserPolicyViolation-Browser Policy Violation Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>BusOperProcControlVer-Business Operations Process Control Version Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>BusOperProcRegClVer-Business Operations Process Regulation Clause Version Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
         <layout>BusinessBrand-Business Brand Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
         <layout>BusinessMilestone-Business Milestone Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>BusinessOperationsProcess-Business Operations Process Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
         <layout>CalcMatrixColumnRange-Decision Matrix Column Range Layout</layout>
@@ -30917,6 +31310,12 @@
     </layoutAssignments>
     <layoutAssignments>
         <layout>CompetencyRelatedObject-Competency Related Object Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>ComplianceControl-Compliance Control Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>ComplianceControlVersion-Compliance Control Version Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
         <layout>ConstituentRole-Constituent Role Layout</layout>
@@ -31475,6 +31874,9 @@
         <layout>PartyProfile-Party Profile</layout>
     </layoutAssignments>
     <layoutAssignments>
+        <layout>PartyProfileAddress-Party Profile Address</layout>
+    </layoutAssignments>
+    <layoutAssignments>
         <layout>PartyRelationshipGroup-Party Relationship Group Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
@@ -31583,6 +31985,27 @@
     </layoutAssignments>
     <layoutAssignments>
         <layout>Referral-Referral Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>RegClCmplControlVer-Regulation Clause Compliance Control Version Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Regulation-Regulation Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>RegulationClause-Regulation Clause Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>RegulationClauseVersion-Regulation Clause Version Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>RegulationVerRegClauseVer-Regulation Version Regulation Clause Version Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>RegulationVersion-Regulation Version Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>RegulatoryAuthority-Regulatory Authority Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
         <layout>ResourceAbsence-Resource Absence Layout</layout>
@@ -33500,6 +33923,10 @@
         <visibility>DefaultOn</visibility>
     </tabVisibilities>
     <tabVisibilities>
+        <tab>standard-ApprovalAlertContentDef</tab>
+        <visibility>Hidden</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
         <tab>standard-ApprovalSubmission</tab>
         <visibility>DefaultOn</visibility>
     </tabVisibilities>
@@ -33672,11 +34099,19 @@
         <visibility>DefaultOn</visibility>
     </tabVisibilities>
     <tabVisibilities>
+        <tab>standard-Brief</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
         <tab>standard-BusinessBrand</tab>
         <visibility>Hidden</visibility>
     </tabVisibilities>
     <tabVisibilities>
         <tab>standard-BusinessMilestone</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
+        <tab>standard-BusinessOperationsProcess</tab>
         <visibility>DefaultOn</visibility>
     </tabVisibilities>
     <tabVisibilities>
@@ -33694,6 +34129,10 @@
     <tabVisibilities>
         <tab>standard-Campaign</tab>
         <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
+        <tab>standard-CampaignExt</tab>
+        <visibility>Hidden</visibility>
     </tabVisibilities>
     <tabVisibilities>
         <tab>standard-CampaignOptimActionLog</tab>
@@ -33802,6 +34241,14 @@
     <tabVisibilities>
         <tab>standard-CompetencyRelatedObject</tab>
         <visibility>Hidden</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
+        <tab>standard-ComplianceControl</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
+        <tab>standard-ComplianceControlVersion</tab>
+        <visibility>DefaultOn</visibility>
     </tabVisibilities>
     <tabVisibilities>
         <tab>standard-ConstituentRole</tab>
@@ -34560,11 +35007,23 @@
         <visibility>DefaultOn</visibility>
     </tabVisibilities>
     <tabVisibilities>
+        <tab>standard-PartyExpense</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
+        <tab>standard-PartyFinancialAsset</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
         <tab>standard-PartyIncome</tab>
         <visibility>DefaultOn</visibility>
     </tabVisibilities>
     <tabVisibilities>
         <tab>standard-PartyProfile</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
+        <tab>standard-PartyProfileAddress</tab>
         <visibility>DefaultOn</visibility>
     </tabVisibilities>
     <tabVisibilities>
@@ -34757,6 +35216,26 @@
     </tabVisibilities>
     <tabVisibilities>
         <tab>standard-Referral</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
+        <tab>standard-Regulation</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
+        <tab>standard-RegulationClause</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
+        <tab>standard-RegulationClauseVersion</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
+        <tab>standard-RegulationVersion</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
+        <tab>standard-RegulatoryAuthority</tab>
         <visibility>DefaultOn</visibility>
     </tabVisibilities>
     <tabVisibilities>
@@ -34987,7 +35466,6 @@
         <tab>tfa__YourAccount</tab>
         <visibility>Hidden</visibility>
     </tabVisibilities>
-    <userLicense>Salesforce</userLicense>
     <userPermissions>
         <enabled>true</enabled>
         <name>AccessOrchestrationObjects</name>

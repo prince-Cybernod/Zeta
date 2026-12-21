@@ -857,7 +857,7 @@ export default class EventCatalog extends NavigationMixin(LightningElement) {
       if (f.type !== ALL_TYPES && ev.typeBucket !== f.type) return false;
       if (!this._matchesGrade(ev, f.grade)) return false;
       if (f.school !== ALL_SCHOOLS && ev.zetaSchool !== f.school) return false;
-      if (f.borough !== ALL_BOROUGHS && ev.borough !== f.borough) return false;
+      if (!this._matchesBorough(ev, f.borough)) return false;
       if (search && !ev.searchText.includes(search)) return false;
       if (f.dateStart && ev.eventDate < f.dateStart) return false;
       if (f.dateEnd && ev.eventDate > f.dateEnd) return false;
@@ -869,6 +869,12 @@ export default class EventCatalog extends NavigationMixin(LightningElement) {
     if (selectedGrade === ALL_GRADES || ev.isAllGrades) return true;
     if (!ev.gradeBand) return false;
     return ev.gradeBand.split(';').includes(selectedGrade);
+  }
+
+  _matchesBorough(ev, selectedBorough) {
+    if (selectedBorough === ALL_BOROUGHS) return true;
+    if (!ev.borough) return false;
+    return ev.borough.split(';').includes(selectedBorough);
   }
 
   // Per-event display state for the card grid. eventDetail.js reproduces this

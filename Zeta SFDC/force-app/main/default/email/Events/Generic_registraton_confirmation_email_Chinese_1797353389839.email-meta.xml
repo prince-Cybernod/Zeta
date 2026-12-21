@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Confirm registration immediately on sign up.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Generic registraton confirmation email - Chinese</name>
+    <pageDevName>Generic_registraton_confirmation_email_Chinese</pageDevName>
+    <relatedEntityType>Campaign</relatedEntityType>
+    <style>none</style>
+    <subject>您已成功报名参加! 期待与您见面 💜</subject>
+    <textOnly>您已成功报名参加 {{{Campaign.Name}}}! 期待与您见面 💜 ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌
+
+您好！
+
+感谢您报名参加 {{{Campaign.Name}}}。我们很期待在活动中见到您！
+
+活动详情：
+
+📅 时间：{{{Campaign.Event_Date__c}}} {{{Campaign.Start_Time__c}}}
+
+📍 地点：{{{Campaign.Location__c}}}
+
+如果您在活动前有任何疑问，欢迎直接回复这封邮件，我们很乐意为您解答！
+
+到时见！我们期待您加入 Zeta 大家庭！💜
+
+Zeta Charter Schools</textOnly>
+    <type>custom</type>
+    <uiType>SFX</uiType>
+</EmailTemplate>
