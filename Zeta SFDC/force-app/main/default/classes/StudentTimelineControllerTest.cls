@@ -17,8 +17,8 @@ private class StudentTimelineControllerTest {
     );
   }
 
-  private static User user(String profileName, String alias) {
-    return new User(
+  private static User newUser(String profileName, String alias) {
+    User person = new User(
       ProfileId = [SELECT Id FROM Profile WHERE Name = :profileName LIMIT 1].Id,
       Username = alias + '.' + UserInfo.getOrganizationId() + '@example.invalid',
       Email = alias + '@example.invalid',
@@ -29,10 +29,31 @@ private class StudentTimelineControllerTest {
       EmailEncodingKey = 'UTF-8',
       LanguageLocaleKey = 'en_US'
     );
+    insert person;
+    return person;
   }
 
   private static FeedItem post(Id parentId, String body) {
     return new FeedItem(ParentId = parentId, Body = body);
+  }
+
+  private static Id addPost(Id parentId, String body) {
+    FeedItem saved = post(parentId, body);
+    insert saved;
+    return saved.Id;
+  }
+
+  private static Id applicationId(String firstName) {
+    return [SELECT Id FROM IndividualApplication WHERE Account.FirstName = :firstName AND Account.LastName = 'Timeline Test'].Id;
+  }
+
+  private static void assertNoAccess(Id recordId, String why) {
+    try {
+      StudentTimelineController.getTimeline(recordId);
+      Assert.fail(why);
+    } catch (AuraHandledException error) {
+      Assert.isTrue(error.getMessage().contains('access'), error.getMessage());
+    }
   }
 
   private static Id accountId(String firstName) {
@@ -131,7 +152,7 @@ private class StudentTimelineControllerTest {
     Id mayaId = accountId('Maya');
     Set<String> expected = new Set<String>{ 'on Maya', 'on Maya application', 'on Maya enrollment', 'on One', 'on Two' };
     Assert.areEqual(expected, texts(mayaId), 'student page');
-    Assert.areEqual(expected, texts([SELECT Id FROM IndividualApplication WHERE AccountId = :mayaId].Id), 'application page');
+    Assert.areEqual(expected, texts(applicationId('Maya')), 'application page');
     Assert.areEqual(expected, texts([SELECT Id FROM AcademicTermEnrollment WHERE LearnerAccountId = :mayaId].Id), 'enrollment page');
   }
 
@@ -146,7 +167,7 @@ private class StudentTimelineControllerTest {
   @IsTest
   static void showsOpenTasksAndCommentedOnesButNoEmails() {
     Id mayaId = accountId('Maya');
-    Id appId = [SELECT Id FROM IndividualApplication WHERE AccountId = :mayaId].Id;
+    Id appId = applicationId('Maya');
     insert new List<Task>{
       new Task(WhatId = appId, Subject = 'Open task', Status = 'Not Started', ActivityDate = Date.today()),
       new Task(WhoId = contactId(mayaId), Subject = 'Call', Status = 'Completed', TaskSubtype = 'Call', Description = 'Mom will call back'),
@@ -164,7 +185,7 @@ private class StudentTimelineControllerTest {
   static void taskShowsItsRecordDueDateAndOwner() {
     Id mayaId = accountId('Maya');
     Id oneId = accountId('One');
-    Id appId = [SELECT Id FROM IndividualApplication WHERE AccountId = :mayaId].Id;
+    Id appId = applicationId('Maya');
     Task onBoth = new Task(WhatId = appId, WhoId = contactId(oneId), Subject = 'Both', Status = 'Not Started', ActivityDate = Date.today());
     Task onGuardian = new Task(WhoId = contactId(oneId), Subject = 'Call', Status = 'Completed', Description = 'Called mom');
     insert new List<Task>{ onBoth, onGuardian };
@@ -183,7 +204,7 @@ private class StudentTimelineControllerTest {
   @IsTest
   static void guardianTaskAboutASiblingStaysOffTheOtherChildsPage() {
     Id oneId = accountId('One');
-    Id leoAppId = [SELECT Id FROM IndividualApplication WHERE Account.FirstName = 'Leo'].Id;
+    Id leoAppId = applicationId('Leo');
     Task aboutLeo = new Task(WhatId = leoAppId, WhoId = contactId(oneId), Subject = 'About Leo', Status = 'Not Started');
     insert aboutLeo;
     Assert.isFalse(entriesById(accountId('Maya')).containsKey(aboutLeo.Id), 'sibling page');
@@ -194,10 +215,9 @@ private class StudentTimelineControllerTest {
   @IsTest
   static void entryHasAuthorSourceCommentsAndSafeText() {
     Id leoId = accountId('Leo');
-    FeedItem plain = post(leoId, 'Likes <b>math</b>\nand art');
-    insert plain;
-    insert new FeedComment(FeedItemId = plain.Id, CommentBody = 'Noted');
-    StudentTimelineController.Entry entry = entriesById(leoId).get(plain.Id);
+    Id plainId = addPost(leoId, 'Likes <b>math</b>\nand art');
+    insert new FeedComment(FeedItemId = plainId, CommentBody = 'Noted');
+    StudentTimelineController.Entry entry = entriesById(leoId).get(plainId);
     Assert.areEqual('Likes &lt;b&gt;math&lt;/b&gt;<br>and art', entry.body, 'plain text is never read as HTML');
     Assert.areEqual(UserInfo.getName(), entry.author);
     Assert.areEqual('Student · Leo Timeline Test', entry.source);
@@ -231,8 +251,7 @@ private class StudentTimelineControllerTest {
   @IsTest
   static void colleagueSeesNotesFromRecordsTheyCannotOpen() {
     Id mayaId = accountId('Maya');
-    User colleague = user('Standard User', 'timemate');
-    insert colleague;
+    User colleague = newUser('Standard User', 'timemate');
     System.runAs(colleague) {
       Assert.isTrue(texts(mayaId).contains('on Maya application'), 'Notes are shared between staff');
     }
@@ -241,15 +260,8 @@ private class StudentTimelineControllerTest {
   @IsTest
   static void userWithoutAccessGetsAHandledError() {
     Id mayaId = accountId('Maya');
-    User outsider = user('Minimum Access - Salesforce', 'notime');
-    insert outsider;
-    System.runAs(outsider) {
-      try {
-        StudentTimelineController.getTimeline(mayaId);
-        Assert.fail('A user who cannot open the record must not get its notes');
-      } catch (AuraHandledException error) {
-        Assert.isTrue(error.getMessage().contains('access'), error.getMessage());
-      }
+    System.runAs(newUser('Minimum Access - Salesforce', 'notime')) {
+      assertNoAccess(mayaId, 'A user who cannot open the record must not get its notes');
     }
   }
 
@@ -270,7 +282,7 @@ private class StudentTimelineControllerTest {
     }
     insert posts;
     insert tasks;
-    insert post(leoId, 'Added last');
+    addPost(leoId, 'Added last');
     Integer queriesBefore = Limits.getQueries();
     List<StudentTimelineController.Entry> entries = StudentTimelineController.getTimeline(leoId);
     Assert.areEqual(queriesForAFewNotes, Limits.getQueries() - queriesBefore, 'more notes must not mean more queries');
@@ -281,13 +293,16 @@ private class StudentTimelineControllerTest {
   @IsTest
   static void notesOfferRepliesOnlyWhereTheUserCanOpenTheRecord() {
     Id mayaId = accountId('Maya');
-    User colleague = user('Standard User', 'replymat');
-    insert colleague;
+    User colleague = newUser('Standard User', 'replymat');
     System.runAs(colleague) {
+      Set<Boolean> offered = new Set<Boolean>();
       for (StudentTimelineController.Entry entry : StudentTimelineController.getTimeline(mayaId)) {
         Boolean canOpen = [SELECT RecordId, HasReadAccess FROM UserRecordAccess WHERE UserId = :colleague.Id AND RecordId = :entry.sourceId].HasReadAccess;
         Assert.areEqual(canOpen, entry.canReply, entry.body);
+        offered.add(entry.canReply);
       }
+      // Applications are private, so a colleague can open Maya's page but not her application.
+      Assert.areEqual(new Set<Boolean>{ true, false }, offered, 'some notes offer a reply and some do not');
     }
     for (StudentTimelineController.Entry entry : StudentTimelineController.getTimeline(mayaId)) {
       Assert.isTrue(entry.canReply, 'the owner can reply to ' + entry.body);
@@ -295,13 +310,30 @@ private class StudentTimelineControllerTest {
   }
 
   @IsTest
+  static void applicationWithNoStudentShowsItsOwnNotes() {
+    IndividualApplication noStudent = new IndividualApplication(
+      Category = 'Education',
+      Status = 'Applied',
+      Application_Timeline__c = [SELECT Id FROM ApplicationTimeline].Id
+    );
+    insert noStudent;
+    Id ownId = addPost(noStudent.Id, 'on an application with no student');
+    Map<Id, StudentTimelineController.Entry> entries = entriesById(noStudent.Id);
+    Assert.areEqual(new Set<Id>{ ownId }, entries.keySet(), 'its own note, and nothing from other families');
+    Assert.areEqual('Application ' + [SELECT Name FROM IndividualApplication WHERE Id = :noStudent.Id].Name, entries.get(ownId).source);
+  }
+
+  @IsTest
+  static void tagsShowAsPlainTextWhenChatterCannotBeRead() {
+    // Chatter can't be read in a test without SeeAllData, like when it is down.
+    Id leoId = accountId('Leo');
+    Id taggedId = addPost(leoId, 'Hi @Pat, please call mom');
+    Assert.areEqual('Hi @Pat, please call mom', entriesById(leoId).get(taggedId).body);
+  }
+
+  @IsTest
   static void missingRecordGetsAHandledError() {
     Id missing = IndividualApplication.SObjectType.getDescribe().getKeyPrefix() + '000000000000AAA';
-    try {
-      StudentTimelineController.getTimeline(missing);
-      Assert.fail('A record that does not exist has no notes');
-    } catch (AuraHandledException error) {
-      Assert.isTrue(error.getMessage().contains('access'), error.getMessage());
-    }
+    assertNoAccess(missing, 'A record that does not exist has no notes');
   }
 }

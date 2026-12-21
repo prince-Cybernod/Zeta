@@ -11,6 +11,7 @@ public with sharing class StudentTimelineController {
   private static final String NOT_FOUND = 'Unable to search for staff. ';
   private static final String NOT_LIKED = 'Unable to save the like. ';
   private static final Pattern TAG = Pattern.compile('\\{(005[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?)\\}');
+  private static final Pattern WEB_LINK = Pattern.compile('(?i)(https?://|mailto:)');
   private static final Set<SObjectType> STUDENT_RECORDS = new Set<SObjectType>{
     Account.SObjectType,
     IndividualApplication.SObjectType,
@@ -203,8 +204,11 @@ public with sharing class StudentTimelineController {
     private final Map<Id, String> sources = new Map<Id, String>();
     // Tasks logged on a person hold their contact, so each contact points to its account.
     private final Map<Id, Id> accountByContact = new Map<Id, Id>();
+    // The page's record: an application or enrollment with no student linked still shows its own notes.
+    private final Id pageId;
 
     Timeline(Id recordId) {
+      pageId = recordId;
       if (isGuardian(recordId)) {
         // A guardian's page leaves out the other guardian.
         addStudentRecords(childrenOf(recordId));
@@ -262,25 +266,30 @@ public with sharing class StudentTimelineController {
       for (IndividualApplication app : [
         SELECT Name, Account.Name, Primary_Guardian__c, Secondary_Guardian__c
         FROM IndividualApplication
-        WHERE AccountId IN :students
+        WHERE AccountId IN :students OR Id = :pageId
         WITH SYSTEM_MODE
       ]) {
-        sources.put(app.Id, 'Application ' + app.Name + ' · ' + app.Account.Name);
+        sources.put(app.Id, label('Application', app.Name, app.Account?.Name));
         guardians.addAll(new List<Id>{ app.Primary_Guardian__c, app.Secondary_Guardian__c });
       }
       for (AcademicTermEnrollment enrollment : [
         SELECT Name, LearnerAccount.Name, Primary_Guardian__c
         FROM AcademicTermEnrollment
-        WHERE LearnerAccountId IN :students
+        WHERE LearnerAccountId IN :students OR Id = :pageId
         WITH SYSTEM_MODE
       ]) {
-        sources.put(enrollment.Id, 'Enrollment ' + enrollment.Name + ' · ' + enrollment.LearnerAccount.Name);
+        sources.put(enrollment.Id, label('Enrollment', enrollment.Name, enrollment.LearnerAccount?.Name));
         guardians.add(enrollment.Primary_Guardian__c);
       }
       for (Lead lead : [SELECT Name FROM Lead WHERE ConvertedAccountId IN :students WITH SYSTEM_MODE]) {
         sources.put(lead.Id, 'Lead · ' + lead.Name);
       }
       return guardians;
+    }
+
+    // "Application A-123 · Maya Smith", or just "Application A-123" when no student is linked.
+    private String label(String kind, String name, String studentName) {
+      return kind + ' ' + name + (studentName == null ? '' : ' · ' + studentName);
     }
 
     // Returns the guardians set on these people's accounts.
@@ -349,7 +358,7 @@ public with sharing class StudentTimelineController {
           for (ConnectApi.BatchResult result : ConnectApi.ChatterFeeds.getFeedElementBatch(null, new List<String>(taggedPosts.keySet()))) {
             if (result.isSuccess()) {
               ConnectApi.FeedElement post = (ConnectApi.FeedElement) result.getResult();
-              taggedPosts.get(post.id).body = toHtml(post.body.messageSegments);
+              showTags(taggedPosts.get(post.id), post.body);
             }
           }
         }
@@ -357,30 +366,49 @@ public with sharing class StudentTimelineController {
           for (ConnectApi.BatchResult result : ConnectApi.ChatterFeeds.getCommentBatch(null, new List<String>(taggedComments.keySet()))) {
             if (result.isSuccess()) {
               ConnectApi.Comment comment = (ConnectApi.Comment) result.getResult();
-              taggedComments.get(comment.id).body = toHtml(comment.body.messageSegments);
+              showTags(taggedComments.get(comment.id), comment.body);
             }
           }
         }
       } catch (Exception chatterUnavailable) {
         // The note still shows, with its tags as plain text.
+        System.debug(LoggingLevel.WARN, 'SFR-215 tags shown as plain text: ' + chatterUnavailable.getMessage());
       }
     }
 
+    // Keeps the saved text when the rebuilt one can't be trusted to look the same.
+    private void showTags(Entry entry, ConnectApi.FeedBody body) {
+      entry.body = toHtml(body.messageSegments) ?? entry.body;
+    }
+
+    // Null when the note has no tag, or has a part only the saved note shows right, like a picture.
     private String toHtml(List<ConnectApi.MessageSegment> segments) {
       String html = '';
+      Boolean tagged = false;
       for (ConnectApi.MessageSegment segment : segments) {
         if (segment instanceof ConnectApi.MentionSegment) {
+          tagged = true;
           Id taggedId = ((ConnectApi.MentionSegment) segment).record.id;
           html += '<a href="/lightning/r/' + taggedId + '/view">' + segment.text.escapeHtml4() + '</a>';
+        } else if (segment instanceof ConnectApi.LinkSegment) {
+          html += link(((ConnectApi.LinkSegment) segment).url) + segment.text.escapeHtml4() + '</a>';
         } else if (segment instanceof ConnectApi.MarkupBeginSegment) {
-          html += '<' + ((ConnectApi.MarkupBeginSegment) segment).htmlTag + '>';
+          ConnectApi.MarkupBeginSegment markup = (ConnectApi.MarkupBeginSegment) segment;
+          html += markup.markupType == ConnectApi.MarkupType.Hyperlink ? link(markup.url) : '<' + markup.htmlTag + '>';
         } else if (segment instanceof ConnectApi.MarkupEndSegment) {
           html += '</' + ((ConnectApi.MarkupEndSegment) segment).htmlTag + '>';
-        } else {
+        } else if (segment instanceof ConnectApi.TextSegment) {
           html += html(segment.text ?? '', false);
+        } else {
+          return null;
         }
       }
-      return html;
+      return tagged ? html : null;
+    }
+
+    // Only web and email links: a script address never becomes a link.
+    private String link(String url) {
+      return WEB_LINK.matcher(url ?? '').lookingAt() ? '<a href="' + url.escapeHtml4() + '">' : '<a>';
     }
 
     // Names read through CreatedBy and Owner come back blank in tests, so they are read from User directly.

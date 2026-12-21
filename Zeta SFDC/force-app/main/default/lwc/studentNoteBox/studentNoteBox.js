@@ -10,6 +10,8 @@ const TAG_SEARCH = /(?:^|\s)@([^\s@]+(?: [^\s@]*)?)$/;
 const SEARCH_DELAY = 250;
 const CURSOR_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown']);
 const OPTION = 'option slds-media slds-media_center slds-listbox__option slds-listbox__option_plain slds-media_small';
+// "@Name" not followed by a letter or digit, so "@Ana Lee" never matches the start of "@Ana Leeds".
+const wholeTag = (name) => new RegExp(`@${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_])`, 'gu');
 
 // SFR-215: the box for a new note, or for a reply when noteId is set. Type @ to tag staff.
 export default class StudentNoteBox extends LightningElement {
@@ -153,7 +155,7 @@ export default class StudentNoteBox extends LightningElement {
   get noteWithTags() {
     return [...this.tagged]
       .sort((a, b) => b.name.length - a.name.length)
-      .reduce((text, person) => text.replaceAll(`@${person.name}`, `{${person.id}}`), this.note.trim());
+      .reduce((text, person) => text.replace(wholeTag(person.name), `{${person.id}}`), this.note.trim());
   }
 
   async save() {

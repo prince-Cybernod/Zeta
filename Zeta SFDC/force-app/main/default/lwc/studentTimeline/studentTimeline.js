@@ -79,10 +79,14 @@ export default class StudentTimeline extends NavigationMixin(LightningElement) {
     const noteId = event.currentTarget.dataset.id;
     const liked = !this.entries.find(({ id }) => id === noteId).likedByMe;
     this.showLike(noteId, liked);
-    saveLike({ noteId, liked }).catch((error) => {
-      this.showLike(noteId, !liked);
-      this.dispatchEvent(new ShowToastEvent({ title: error.body?.message || LIKE_ERROR, variant: 'error' }));
-    });
+    saveLike({ noteId, liked }).then(
+      // Reloads the saved copy of the list, so the like is still right after leaving the page.
+      () => refreshApex(this.timeline).catch(() => {}),
+      (error) => {
+        this.showLike(noteId, !liked);
+        this.dispatchEvent(new ShowToastEvent({ title: error.body?.message || LIKE_ERROR, variant: 'error' }));
+      }
+    );
   }
 
   showLike(noteId, liked) {
