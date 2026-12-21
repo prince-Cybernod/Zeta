@@ -1,0 +1,40 @@
+<template>
+  <div class="slds-is-relative">
+    <textarea
+      class="slds-textarea"
+      aria-label={label}
+      placeholder={placeholder}
+      maxlength="10000"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-controls="people"
+      aria-expanded={hasPeople}
+      aria-activedescendant={activeId}
+      disabled={saving}
+      oninput={typeNote}
+      onkeydown={pickWithKeys}
+      onclick={closePeople}
+      onblur={closePeople}
+    ></textarea>
+    <ul lwc:if={hasPeople} id="people" class="slds-dropdown slds-dropdown_fluid slds-dropdown_left slds-listbox slds-listbox_vertical" role="listbox" aria-label="Staff to tag">
+      <template for:each={options} for:item="option">
+        <li key={option.id} role="presentation" class="slds-listbox__item">
+          <div id={option.id} role="option" class={option.className} aria-selected={option.ariaSelected} aria-disabled={option.ariaDisabled} data-id={option.id} onmousedown={pickWithMouse}>
+            <span class="slds-media__figure">
+              <lightning-icon icon-name="standard:user" size="x-small"></lightning-icon>
+            </span>
+            <span class="slds-media__body">
+              <span class="slds-truncate">{option.name}</span>
+              <span lwc:if={option.cannotOpen} class="meta slds-show">Can't open this record, so won't be notified</span>
+            </span>
+          </div>
+        </li>
+      </template>
+    </ul>
+  </div>
+  <p lwc:if={noteError} class="slds-text-color_error" role="alert">{noteError}</p>
+  <div class="slds-text-align_right slds-m-top_x-small">
+    <lightning-button class="cancel" label="Cancel" disabled={saving} onclick={cancel}></lightning-button>
+    <lightning-button class="save slds-m-left_x-small" variant="brand" label={label} disabled={cannotSave} onclick={save}></lightning-button>
+  </div>
+</template>

@@ -1,0 +1,78 @@
+/* Room for the spinner before the first notes arrive. */
+.body {
+  min-height: 4rem;
+}
+
+/* Same height as the Mogli and calls boxes above it. */
+.list {
+  max-height: 25rem;
+  color: var(--slds-g-color-on-surface-3, #242137);
+}
+
+.meta {
+  font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+  color: var(--slds-g-color-on-surface-1, #5c5c5c);
+}
+
+/* The record link stays quieter than the note. */
+.source {
+  --slds-c-button-font-weight: var(--slds-g-font-weight-4, 400);
+}
+
+/* Like and Comment look like the buttons in the Notes box. */
+.like {
+  display: inline-flex;
+  margin-left: var(--slds-g-spacing-2, 0.5rem);
+  padding: var(--slds-g-spacing-1, 0.25rem);
+  border-radius: 50%;
+  --slds-c-icon-color-foreground: var(--slds-g-color-on-surface-1, #5c5c5c);
+}
+
+/* Liked: the icon turns the page's purple on a soft purple circle, with a short pop. */
+.like.liked {
+  background: color-mix(in srgb, var(--slds-g-color-accent-2, #5c5688) 16%, transparent);
+  animation: pop 250ms ease-out;
+  --slds-c-icon-color-foreground: var(--slds-g-color-accent-2, #5c5688);
+}
+
+@keyframes pop {
+  50% {
+    transform: scale(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .like.liked {
+    animation: none;
+  }
+}
+
+.reply {
+  --slds-c-button-font-weight: var(--slds-g-font-weight-4, 400);
+  --slds-c-button-text-color: var(--slds-g-color-on-surface-1, #5c5c5c);
+  --slds-c-icon-color-foreground-default: var(--slds-g-color-on-surface-1, #5c5c5c);
+}
+
+.entry {
+  padding-bottom: var(--slds-g-spacing-5, 1.5rem);
+  animation: arrive 200ms ease-out;
+}
+
+/* A new note fades in at the top, so it is clear it was saved. */
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The line that joins each icon to the next one. */
+.entry:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset: 1.75rem auto var(--slds-g-spacing-1, 0.25rem) var(--slds-g-spacing-3, 0.75rem);
+  border-left: 1px solid var(--slds-g-color-border-1, #c9c9c9);
+}
+
+.comment {
+  border-left: 2px solid var(--slds-g-color-border-1, #c9c9c9);
+}

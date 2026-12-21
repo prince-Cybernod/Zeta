@@ -1,0 +1,43 @@
+:host {
+  display: block;
+  animation: arrive 200ms ease-out;
+}
+
+/* The box fades in, the same way new notes do in the list. */
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+.meta {
+  font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+  color: var(--slds-g-color-on-surface-1, #5c5c5c);
+}
+
+/* Staff list: the soft highlight Salesforce lists use, not a dark outline. */
+.option {
+  margin: 0 var(--slds-g-spacing-1, 0.25rem);
+  border-radius: var(--slds-g-radius-border-2, 0.5rem);
+  font-size: var(--slds-g-font-scale-1, 0.875rem);
+  cursor: pointer;
+}
+
+.option:hover,
+.option.active {
+  background: var(--slds-g-color-surface-container-2, #f3f3f3);
+}
+
+/* Someone who can't open the record can't be picked. */
+.option.unavailable {
+  color: var(--slds-g-color-on-surface-1, #5c5c5c);
+  cursor: not-allowed;
+}
+
+.option.unavailable lightning-icon {
+  opacity: 0.5;
+}
+
+.option.unavailable:hover {
+  background: none;
+}

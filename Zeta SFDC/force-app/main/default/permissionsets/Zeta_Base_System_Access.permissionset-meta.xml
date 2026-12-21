@@ -8,6 +8,10 @@
         <apexClass>LeadSiblingFlagsController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>StudentTimelineController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <description>Core system access: Flow User, send email, access to shared reports/dashboards, and CRED + tab access on Accounts, Contacts, relationships (CCR, ACR, AAR), Party Role Relationships, Tasks, and Events. Field access applied as appropriate for this persona.</description>
     <fieldPermissions>
         <editable>false</editable>
@@ -267,6 +271,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.SchoolMint_School_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.SchoolRunner_School_Id__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -622,6 +631,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Contact.fxPortal_User_Email__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ContactContactRelation.Contact_Form_Sort_Order__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
