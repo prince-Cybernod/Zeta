@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Turn on feed tracking for AcademicTermEnrollment first, from the target org's own object file: the enrollment page needs it. -->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>StudentTimelineController</members>
+        <members>StudentTimelineControllerTest</members>
+        <members>StudentTimelineNoteTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Zeta_Academic_Term_Enrollment_Record_Page</members>
+        <members>Zeta_Individual_Application_Record_Page</members>
+        <members>Zeta_Person_Account_Record_Page</members>
+        <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>studentNoteBox</members>
+        <members>studentTimeline</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <types>
+        <members>Zeta_Base_System_Access</members>
+        <name>PermissionSet</name>
+    </types>
+    <version>68.0</version>
+</Package>
