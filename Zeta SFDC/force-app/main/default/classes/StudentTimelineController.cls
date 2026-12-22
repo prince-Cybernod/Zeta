@@ -118,7 +118,7 @@ public with sharing class StudentTimelineController {
     checkStaff();
     Boolean isComment = noteId?.getSobjectType() == FeedComment.SObjectType;
     Boolean isWriter = isComment
-      ? ![SELECT Id FROM FeedComment WHERE Id = :noteId AND CreatedById = :UserInfo.getUserId() WITH SYSTEM_MODE].isEmpty()
+      ? wroteComment(noteId)
       : ![SELECT Id FROM FeedItem WHERE Id = :noteId AND CreatedById = :UserInfo.getUserId() WITH SYSTEM_MODE].isEmpty();
     if (!isWriter) {
       throw handled(NOT_SAVED + NOT_WRITER);
@@ -137,6 +137,15 @@ public with sharing class StudentTimelineController {
       }
     } catch (Exception error) {
       throw handled(NOT_SAVED + error.getMessage());
+    }
+  }
+
+  // Only admins may query FeedComment directly, so the writer comes from Chatter. A deleted comment counts as not theirs.
+  private static Boolean wroteComment(Id commentId) {
+    try {
+      return ConnectApi.ChatterFeeds.getComment(null, commentId).user.id == UserInfo.getUserId();
+    } catch (Exception error) {
+      return false;
     }
   }
 
