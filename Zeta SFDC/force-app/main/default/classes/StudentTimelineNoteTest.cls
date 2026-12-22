@@ -43,14 +43,17 @@ private class StudentTimelineNoteTest {
     return person;
   }
 
-  // A non-admin with Outreach & Enrollment access, like the staff who use the box.
+  // A non-admin who can read students. Its own permission set: the staff groups can't be assigned while a deploy updates them.
   private static User newStaff(String profileName) {
     User staff = newUser(profileName);
     System.runAs(new User(Id = UserInfo.getUserId())) {
-      insert new PermissionSetAssignment(
-        AssigneeId = staff.Id,
-        PermissionSetGroupId = [SELECT Id FROM PermissionSetGroup WHERE DeveloperName = 'Zeta_Outreach_Enrollment'].Id
-      );
+      PermissionSet readStudents = new PermissionSet(Name = 'Timeline_Test_Read_Students', Label = 'Timeline Test Read Students');
+      insert readStudents;
+      insert new List<ObjectPermissions>{
+        new ObjectPermissions(ParentId = readStudents.Id, SobjectType = 'Account', PermissionsRead = true),
+        new ObjectPermissions(ParentId = readStudents.Id, SobjectType = 'Contact', PermissionsRead = true)
+      };
+      insert new PermissionSetAssignment(AssigneeId = staff.Id, PermissionSetId = readStudents.Id);
     }
     return staff;
   }
@@ -463,7 +466,7 @@ private class StudentTimelineNoteTest {
   static void staffWhoCannotEditPostsGetNoEditBox() {
     Id studentId = newStudent();
     FeedItem mine = new FeedItem(ParentId = studentId, Body = 'My note');
-    // Outreach & Enrollment access on a profile without "Edit My Own Posts", so Salesforce would not save the change.
+    // Staff access on a profile without "Edit My Own Posts", so Salesforce would not save the change.
     User noEdit = newStaff('Minimum Access - Salesforce');
     System.runAs(noEdit) {
       insert mine;
