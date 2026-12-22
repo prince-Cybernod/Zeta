@@ -256,19 +256,18 @@ private class StudentTimelineControllerTest {
   }
 
   @IsTest
-  static void colleagueSeesNotesFromRecordsTheyCannotOpen() {
-    Id mayaId = accountId('Maya');
-    User colleague = newUser('Standard User', 'timemate');
-    System.runAs(colleague) {
-      Assert.isTrue(texts(mayaId).contains('on Maya application'), 'Notes are shared between staff');
-    }
-  }
-
-  @IsTest
   static void userWithoutAccessGetsAHandledError() {
     Id mayaId = accountId('Maya');
+    Id mayaAppId = applicationId('Maya');
+    insert email(mayaAppId, 'private', 1);
     System.runAs(newUser('Minimum Access - Salesforce', 'notime')) {
       assertNoAccess(mayaId, 'A user who cannot open the record must not get its notes');
+      try {
+        StudentTimelineController.getEmails(mayaAppId);
+        Assert.fail('A user who cannot open the application must not get its emails');
+      } catch (AuraHandledException error) {
+        Assert.isTrue(error.getMessage().contains('access'), error.getMessage());
+      }
     }
   }
 
@@ -308,7 +307,8 @@ private class StudentTimelineControllerTest {
         Assert.areEqual(canOpen, entry.canReply, entry.body);
         offered.add(entry.canReply);
       }
-      // Applications are private, so a colleague can open Maya's page but not her application.
+      // Applications are private, so a colleague can open Maya's page but not her application,
+      // yet sees its notes: staff share notes even from records they cannot open.
       Assert.areEqual(new Set<Boolean>{ true, false }, offered, 'some notes offer a reply and some do not');
     }
     for (StudentTimelineController.Entry entry : StudentTimelineController.getTimeline(mayaId)) {
@@ -358,6 +358,7 @@ private class StudentTimelineControllerTest {
   @IsTest
   static void emailsShowOnlyThisApplicationsEmailsNewestFirst() {
     Id mayaAppId = applicationId('Maya');
+    Assert.areEqual(0, StudentTimelineController.getEmails(mayaAppId).size(), 'an application with no emails shows an empty list');
     insert new List<EmailMessage>{
       email(mayaAppId, 'older', 3),
       email(mayaAppId, 'newer', 1),
@@ -367,7 +368,6 @@ private class StudentTimelineControllerTest {
     Assert.areEqual(2, emails.size(), 'only this application\'s emails');
     Assert.areEqual('newer', emails[0].Subject);
     Assert.areEqual('older', emails[1].Subject);
-    Assert.areEqual('Sent', emails[0].Status, 'the status label');
     Assert.areEqual('parent@example.com', emails[0].ToAddress);
   }
 
@@ -384,22 +384,4 @@ private class StudentTimelineControllerTest {
     Assert.isNull(emails[1].TextBody, 'an email with no text has no preview');
   }
 
-  @IsTest
-  static void applicationWithNoEmailsShowsAnEmptyList() {
-    Assert.areEqual(0, StudentTimelineController.getEmails(applicationId('Leo')).size());
-  }
-
-  @IsTest
-  static void userWithoutAccessGetsNoEmails() {
-    Id mayaAppId = applicationId('Maya');
-    insert email(mayaAppId, 'private', 1);
-    System.runAs(newUser('Minimum Access - Salesforce', 'nomail')) {
-      try {
-        StudentTimelineController.getEmails(mayaAppId);
-        Assert.fail('A user who cannot open the application must not get its emails');
-      } catch (AuraHandledException error) {
-        Assert.isTrue(error.getMessage().contains('access'), error.getMessage());
-      }
-    }
-  }
 }

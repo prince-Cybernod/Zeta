@@ -52,10 +52,7 @@ export default class StudentNoteBox extends LightningElement {
   }
 
   get label() {
-    if (this.editText) {
-      return 'Save';
-    }
-    return this.noteId ? 'Comment' : 'Add note';
+    return this.editText ? 'Save' : this.noteId ? 'Comment' : 'Add note';
   }
 
   get placeholder() {
@@ -86,13 +83,10 @@ export default class StudentNoteBox extends LightningElement {
 
   typeNote(event) {
     const box = event.target;
+    const end = box.selectionStart;
     this.note = box.value;
-    this.findPeople(box.value.slice(0, box.selectionStart), box.selectionStart);
-  }
-
-  findPeople(textBeforeCursor, end) {
     clearTimeout(this.searchTimer);
-    const term = textBeforeCursor.match(TAG_SEARCH)?.[1] ?? '';
+    const term = box.value.slice(0, end).match(TAG_SEARCH)?.[1] ?? '';
     const search = term.length > 1 ? { term, start: end - term.length - 1, end } : undefined;
     this.search = search;
     if (!search) {
@@ -191,8 +185,8 @@ export default class StudentNoteBox extends LightningElement {
     }
   }
 
+  // The box closes on cancel, and its blur and removal already close the staff list.
   cancel() {
-    this.closePeople();
     this.dispatchEvent(new CustomEvent('cancel'));
   }
 }
