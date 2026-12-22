@@ -10,8 +10,8 @@ import saveLike from '@salesforce/apex/StudentTimelineController.setLike';
 const LOAD_ERROR = 'Unable to load the notes and tasks. Refresh the page to try again.';
 const LIKE_ERROR = 'Unable to save the like. Try again.';
 const NOTE = { kind: 'Note', icon: 'standard:note' };
-const OPEN_TASK = { kind: 'Open task', icon: 'standard:task', isTask: true };
-const COMPLETED_TASK = { kind: 'Completed task', icon: 'standard:task', isTask: true };
+const OPEN_TASK = { kind: 'Open task', icon: 'standard:task', isTask: true, taskTag: 'Open', tagClass: 'slds-badge tag tag-open' };
+const COMPLETED_TASK = { kind: 'Completed task', icon: 'standard:task', isTask: true, taskTag: 'Closed', tagClass: 'slds-badge tag tag-closed' };
 
 // Only tasks have isOpen.
 const look = ({ isOpen }) => (isOpen ? OPEN_TASK : isOpen === false ? COMPLETED_TASK : NOTE);
@@ -23,7 +23,7 @@ export default class StudentTimeline extends NavigationMixin(LightningElement) {
   loading = true;
   timeline;
   isWriting = false;
-  // The note whose reply box, or edit box, is open.
+  // The note whose reply box is open, and the note or comment whose edit box is open.
   replyingTo;
   editing;
 
@@ -49,10 +49,10 @@ export default class StudentTimeline extends NavigationMixin(LightningElement) {
       ...entry,
       isReplying: entry.id === this.replyingTo,
       isEditing: entry.id === this.editing,
+      comments: entry.comments.map((comment) => ({ ...comment, isEditing: comment.id === this.editing })),
       taskName: entry.subject || entry.kind,
       likeAction: entry.likedByMe ? 'Unlike' : 'Like',
-      likeClass: entry.likedByMe ? 'like liked' : 'like',
-      likeTitle: entry.likeCount ? `${entry.likeCount} ${entry.likeCount === 1 ? 'like' : 'likes'}` : 'Like'
+      likeText: entry.likeCount ? `${entry.likeCount} ${entry.likeCount === 1 ? 'like' : 'likes'}` : null
     }));
   }
 
@@ -77,19 +77,22 @@ export default class StudentTimeline extends NavigationMixin(LightningElement) {
     this.showBox({ isWriting: true });
   }
 
-  openReply(event) {
-    this.showBox({ replyingTo: event.currentTarget.dataset.id });
-  }
-
-  openEdit(event) {
-    this.showBox({ editing: event.currentTarget.dataset.id });
+  // The menu on a note (Like, Comment or Edit) or on the user's own comment (Edit).
+  act(event) {
+    const noteId = event.currentTarget.dataset.id;
+    const choice = event.detail.value;
+    if (choice === 'like') {
+      this.toggleLike(noteId);
+    } else {
+      this.showBox(choice === 'edit' ? { editing: noteId } : { replyingTo: noteId });
+    }
   }
 
   closeNote() {
     this.showBox({});
   }
 
-  // One box at a time: a new note at the top, or a reply or an edit on a note.
+  // One box at a time: a new note at the top, a reply on a note, or an edit of a note or comment.
   showBox({ isWriting = false, replyingTo, editing }) {
     Object.assign(this, { isWriting, replyingTo, editing });
   }
@@ -100,9 +103,8 @@ export default class StudentTimeline extends NavigationMixin(LightningElement) {
     this.dispatchEvent(new RefreshEvent());
   }
 
-  // The button changes at once; if saving fails it changes back and says so.
-  toggleLike(event) {
-    const noteId = event.currentTarget.dataset.id;
+  // The like changes at once; if saving fails it changes back and says so.
+  toggleLike(noteId) {
     const liked = !this.entries.find(({ id }) => id === noteId).likedByMe;
     this.showLike(noteId, liked);
     saveLike({ noteId, liked }).then(
@@ -135,6 +137,7 @@ export default class StudentTimeline extends NavigationMixin(LightningElement) {
   }
 
   openRecord(event) {
+    event.preventDefault();
     this[NavigationMixin.Navigate]({
       type: 'standard__recordPage',
       attributes: { recordId: event.currentTarget.dataset.id, actionName: 'view' }

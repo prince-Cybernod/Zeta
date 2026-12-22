@@ -165,20 +165,27 @@ private class StudentTimelineControllerTest {
   }
 
   @IsTest
-  static void showsOpenTasksAndCommentedOnesButNoEmails() {
+  static void showsOpenAndCompletedTasksButNotBareCallsOrEmails() {
     Id mayaId = accountId('Maya');
     Id appId = applicationId('Maya');
+    // A completed task shows even with no notes; a call with no notes is in the calls box instead.
+    Task closedTask = new Task(WhatId = appId, Subject = 'Send the bus form', Status = 'Completed', TaskSubtype = 'Task');
+    Task bareCall = new Task(WhatId = appId, Subject = 'Call without notes', Status = 'Completed', TaskSubtype = 'Call');
     insert new List<Task>{
+      closedTask,
+      bareCall,
       new Task(WhatId = appId, Subject = 'Open task', Status = 'Not Started', ActivityDate = Date.today()),
       new Task(WhoId = contactId(mayaId), Subject = 'Call', Status = 'Completed', TaskSubtype = 'Call', Description = 'Mom will call back'),
-      new Task(WhatId = appId, Subject = 'Call without notes', Status = 'Completed', TaskSubtype = 'Call'),
       new Task(WhatId = appId, Subject = 'Email: Thank you', Status = 'Completed', TaskSubtype = 'Email', Description = 'Automatic email')
     };
     Set<String> found = texts(mayaId);
     Assert.isTrue(found.contains('Open task'), 'open task');
     Assert.isTrue(found.contains('Mom will call back'), 'completed call with notes');
-    Assert.isFalse(found.contains('Call without notes'), 'completed call without notes');
     Assert.isFalse(found.contains('Automatic email'), 'logged email');
+    Map<Id, StudentTimelineController.Entry> entries = entriesById(mayaId);
+    Assert.isTrue(entries.containsKey(closedTask.Id), 'completed task without notes');
+    Assert.isFalse(entries.get(closedTask.Id).isOpen, 'shown as closed');
+    Assert.isFalse(entries.containsKey(bareCall.Id), 'completed call without notes');
   }
 
   @IsTest

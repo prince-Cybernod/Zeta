@@ -115,18 +115,29 @@ public with sharing class StudentTimelineController {
     }
   }
 
-  // The writer only, even where Salesforce would let others (admins, record owners) change it.
+  // A note or a comment on one. The writer only, even where Salesforce would let others (admins, record owners) change it.
   @AuraEnabled
   public static void editNote(Id noteId, String body) {
     checkStaff();
-    if ([SELECT Id FROM FeedItem WHERE Id = :noteId AND CreatedById = :UserInfo.getUserId() WITH SYSTEM_MODE].isEmpty()) {
+    Boolean isComment = noteId?.getSobjectType() == FeedComment.SObjectType;
+    Boolean isWriter = isComment
+      ? ![SELECT Id FROM FeedComment WHERE Id = :noteId AND CreatedById = :UserInfo.getUserId() WITH SYSTEM_MODE].isEmpty()
+      : ![SELECT Id FROM FeedItem WHERE Id = :noteId AND CreatedById = :UserInfo.getUserId() WITH SYSTEM_MODE].isEmpty();
+    if (!isWriter) {
       throw handled(NOT_SAVED + NOT_WRITER);
     }
-    ConnectApi.FeedItemInput note = new ConnectApi.FeedItemInput();
-    note.body = new ConnectApi.MessageBodyInput();
-    note.body.messageSegments = segments(body ?? '');
+    ConnectApi.MessageBodyInput text = new ConnectApi.MessageBodyInput();
+    text.messageSegments = segments(body ?? '');
     try {
-      ConnectApi.ChatterFeeds.updateFeedElement(null, noteId, note);
+      if (isComment) {
+        ConnectApi.CommentInput comment = new ConnectApi.CommentInput();
+        comment.body = text;
+        ConnectApi.ChatterFeeds.updateComment(null, noteId, comment);
+      } else {
+        ConnectApi.FeedItemInput note = new ConnectApi.FeedItemInput();
+        note.body = text;
+        ConnectApi.ChatterFeeds.updateFeedElement(null, noteId, note);
+      }
     } catch (Exception error) {
       throw handled(NOT_SAVED + error.getMessage());
     }
@@ -221,7 +232,7 @@ public with sharing class StudentTimelineController {
     @AuraEnabled public Boolean likedByMe;
     @AuraEnabled public Integer likeCount;
     @AuraEnabled public List<Entry> comments = new List<Entry>();
-    // Set on the user's own notes they can edit here: the text with each tag as "@Name", and who is tagged.
+    // Set on the user's own notes and comments they can edit here: the text with each tag as "@Name", and who is tagged.
     @AuraEnabled public String editText;
     @AuraEnabled public List<Person> tagged;
     private Id authorId;
@@ -248,7 +259,8 @@ public with sharing class StudentTimelineController {
     private final Map<Id, Id> accountByContact = new Map<Id, Id>();
     // The page's record: an application or enrollment with no student linked still shows its own notes.
     private final Id pageId;
-    // The user's own plain posts, when they may edit posts: one with a file, link or question has parts the box can't show.
+    // The user's own plain posts and text comments, when they may edit posts, on notes they can reply to:
+    // a post with a file, link or question has parts the box can't show.
     private final Set<Id> editable = new Set<Id>();
 
     Timeline(Id recordId) {
@@ -380,11 +392,18 @@ public with sharing class StudentTimelineController {
       }
       for (Entry post : posts) {
         post.canReply = openable.contains(post.sourceId);
+        // Salesforce saves an edit only where the user can open the record, like a reply.
+        if (!post.canReply) {
+          editable.remove(post.id);
+          for (Entry comment : post.comments) {
+            editable.remove(comment.id);
+          }
+        }
       }
     }
 
     // Chatter keeps who was tagged outside the note text, so tags are read from it and shown as links,
-    // and kept in the Edit box. Salesforce saves an edit only where the user can open the record, like a reply.
+    // and kept in the Edit box.
     private void linkTags(List<Entry> posts) {
       Map<String, Entry> taggedPosts = new Map<String, Entry>();
       Map<String, Entry> taggedComments = new Map<String, Entry>();
@@ -393,7 +412,7 @@ public with sharing class StudentTimelineController {
           taggedPosts.put(post.id, post);
         }
         for (Entry comment : post.comments) {
-          if (comment.body?.contains('@') == true) {
+          if (comment.body?.contains('@') == true || editable.contains(comment.id)) {
             taggedComments.put(comment.id, comment);
           }
         }
@@ -405,7 +424,7 @@ public with sharing class StudentTimelineController {
               ConnectApi.FeedElement post = (ConnectApi.FeedElement) result.getResult();
               Entry entry = taggedPosts.get(post.id);
               showTags(entry, post.body);
-              if (entry.canReply && editable.contains(post.id)) {
+              if (editable.contains(post.id)) {
                 allowEdit(entry, post.body.messageSegments);
               }
             }
@@ -415,7 +434,11 @@ public with sharing class StudentTimelineController {
           for (ConnectApi.BatchResult result : ConnectApi.ChatterFeeds.getCommentBatch(null, new List<String>(taggedComments.keySet()))) {
             if (result.isSuccess()) {
               ConnectApi.Comment comment = (ConnectApi.Comment) result.getResult();
-              showTags(taggedComments.get(comment.id), comment.body);
+              Entry entry = taggedComments.get(comment.id);
+              showTags(entry, comment.body);
+              if (editable.contains(comment.id)) {
+                allowEdit(entry, comment.body.messageSegments);
+              }
             }
           }
         }
@@ -505,7 +528,7 @@ public with sharing class StudentTimelineController {
       Boolean canEditOwn = [SELECT PermissionsChatterEditOwnPost FROM UserPermissionAccess LIMIT 1].PermissionsChatterEditOwnPost;
       for (FeedItem post : [
         SELECT ParentId, Type, Title, Body, IsRichText, CreatedDate, CreatedById, LikeCount,
-          (SELECT CommentBody, IsRichText, CreatedDate, CreatedById FROM FeedComments ORDER BY CreatedDate),
+          (SELECT CommentBody, CommentType, IsRichText, CreatedDate, CreatedById FROM FeedComments ORDER BY CreatedDate),
           (SELECT Id FROM FeedLikes WHERE CreatedById = :UserInfo.getUserId())
         FROM FeedItem
         WHERE ParentId IN :sources.keySet() AND Type IN ('TextPost', 'ContentPost', 'LinkPost', 'QuestionPost')
@@ -523,19 +546,24 @@ public with sharing class StudentTimelineController {
         }
         for (FeedComment comment : post.FeedComments) {
           entry.comments.add(new Entry(comment.Id, comment.CreatedById, comment.CreatedDate, html(comment.CommentBody, comment.IsRichText)));
+          if (canEditOwn && comment.CreatedById == UserInfo.getUserId() && comment.CommentType == 'TextComment') {
+            editable.add(comment.Id);
+          }
         }
         entries.add(entry);
       }
       return entries;
     }
 
-    // Open tasks, and completed ones somebody wrote notes on. Emails are left out: almost all are automatic.
+    // Open and completed tasks, and calls somebody wrote notes on: calls without notes are mostly logged
+    // automatically and show in the calls box.
+    // Emails are left out: almost all are automatic.
     private List<Entry> tasks() {
       List<Entry> entries = new List<Entry>();
       // ALL ROWS: Salesforce archives tasks after a year, and their notes should still show.
       // Open tasks first, so the limit never cuts one.
       for (Task task : [
-        SELECT WhatId, WhoId, Subject, Description, IsClosed, ActivityDate, CreatedDate, OwnerId
+        SELECT WhatId, WhoId, Subject, Description, IsClosed, ActivityDate, CreatedDate, OwnerId, TaskSubtype
         FROM Task
         WHERE (WhatId IN :sources.keySet() OR WhoId IN :sources.keySet() OR WhoId IN :accountByContact.keySet())
           AND TaskSubtype != 'Email' AND IsDeleted = FALSE
@@ -549,7 +577,8 @@ public with sharing class StudentTimelineController {
           task.WhatId != null &&
           STUDENT_RECORDS.contains(task.WhatId.getSobjectType()) &&
           !sources.containsKey(task.WhatId);
-        if (aboutAnotherChild || (task.IsClosed && String.isBlank(task.Description))) {
+        Boolean bareCall = task.IsClosed && task.TaskSubtype != 'Task' && String.isBlank(task.Description);
+        if (aboutAnotherChild || bareCall) {
           continue;
         }
         Entry entry = new Entry(task.Id, task.OwnerId, task.CreatedDate, html(task.Description, false));

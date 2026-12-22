@@ -381,6 +381,43 @@ private class StudentTimelineNoteTest {
   }
 
   @IsTest
+  static void writerEditsTheirCommentAndTheTagStaysReal() {
+    Id studentId = newStudent();
+    User colleague = newUser('Standard User');
+    Id noteId = addNote(studentId, 'Mom called');
+    StudentTimelineController.addReply(noteId, 'Thanks ' + tagText(colleague.Id));
+    StudentTimelineController.Entry reply = entry(studentId, noteId).comments[0];
+    Assert.areEqual('Thanks @' + COLLEAGUE_NAME, reply.editText, 'the Edit box shows the tag as the name');
+    Assert.areEqual(new Set<Id>{ colleague.Id }, taggedInBox(reply), 'and knows who it is');
+    StudentTimelineController.editNote(reply.id, 'Thanks again ' + tagText(colleague.Id));
+    Assert.areEqual(1, [SELECT COUNT() FROM FeedComment WHERE FeedItemId = :noteId], 'changed, not added');
+    Assert.areEqual(
+      new Set<Id>{ colleague.Id },
+      mentioned(ConnectApi.ChatterFeeds.getComment(null, reply.id).body.messageSegments),
+      'still a real tag, not just the name'
+    );
+    Assert.areEqual('Thanks again ' + tagLink(colleague.Id), entry(studentId, noteId).comments[0].body);
+  }
+
+  @IsTest
+  static void onlyTheWriterCanEditAComment() {
+    Id studentId = newStudent();
+    Id noteId = addNote(studentId, 'Mom called');
+    FeedComment theirs = new FeedComment(FeedItemId = noteId, CommentBody = 'Written by a colleague');
+    System.runAs(newUser('Standard User')) {
+      insert theirs;
+    }
+    Assert.isNull(entry(studentId, noteId).comments[0].editText, 'no Edit on a colleague\'s comment');
+    try {
+      StudentTimelineController.editNote(theirs.Id, 'Changed');
+      Assert.fail('Only the writer may change a comment, even an admin who could');
+    } catch (AuraHandledException error) {
+      assertError(error, 'Only the person who wrote a note can change it');
+    }
+    Assert.areEqual('Written by a colleague', [SELECT CommentBody FROM FeedComment WHERE Id = :theirs.Id].CommentBody, 'unchanged');
+  }
+
+  @IsTest
   static void emptyEditGetsAHandledError() {
     Id noteId = addNote(newStudent(), 'Mom called');
     try {
@@ -457,7 +494,11 @@ private class StudentTimelineNoteTest {
     }
     System.runAs(noEdit) {
       insert mine;
-      Assert.isNull(entry(studentId, mine.Id).editText);
+      FeedComment myReply = new FeedComment(FeedItemId = mine.Id, CommentBody = 'My reply');
+      insert myReply;
+      StudentTimelineController.Entry note = entry(studentId, mine.Id);
+      Assert.isNull(note.editText, 'no Edit on their note');
+      Assert.isNull(note.comments[0].editText, 'no Edit on their comment either');
     }
   }
 }
