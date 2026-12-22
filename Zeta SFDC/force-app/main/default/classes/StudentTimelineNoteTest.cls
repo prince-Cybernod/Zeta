@@ -43,6 +43,18 @@ private class StudentTimelineNoteTest {
     return person;
   }
 
+  // A non-admin with Outreach & Enrollment access, like the staff who use the box.
+  private static User newStaff(String profileName) {
+    User staff = newUser(profileName);
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      insert new PermissionSetAssignment(
+        AssigneeId = staff.Id,
+        PermissionSetGroupId = [SELECT Id FROM PermissionSetGroup WHERE DeveloperName = 'Zeta_Outreach_Enrollment'].Id
+      );
+    }
+    return staff;
+  }
+
   // How the box sends a picked name, and how the list shows it.
   private static String tagText(Id userId) {
     return '{' + userId + '}';
@@ -335,6 +347,17 @@ private class StudentTimelineNoteTest {
   }
 
   @IsTest
+  static void staffWhoAreNotAdminsEditTheirComment() {
+    Id studentId = newStudent();
+    Id noteId = addNote(studentId, 'Mom called');
+    System.runAs(newStaff('Standard User')) {
+      StudentTimelineController.addReply(noteId, 'Called back');
+      StudentTimelineController.editNote(entry(studentId, noteId).comments[0].id, 'Called back twice');
+    }
+    Assert.areEqual('Called back twice', [SELECT CommentBody FROM FeedComment WHERE FeedItemId = :noteId].CommentBody);
+  }
+
+  @IsTest
   static void onlyTheWriterCanEditANoteOrComment() {
     Id studentId = newStudent();
     // First: addNote finds a note as the only one on the record.
@@ -441,13 +464,7 @@ private class StudentTimelineNoteTest {
     Id studentId = newStudent();
     FeedItem mine = new FeedItem(ParentId = studentId, Body = 'My note');
     // Outreach & Enrollment access on a profile without "Edit My Own Posts", so Salesforce would not save the change.
-    User noEdit = newUser('Minimum Access - Salesforce');
-    System.runAs(new User(Id = UserInfo.getUserId())) {
-      insert new PermissionSetAssignment(
-        AssigneeId = noEdit.Id,
-        PermissionSetGroupId = [SELECT Id FROM PermissionSetGroup WHERE DeveloperName = 'Zeta_Outreach_Enrollment'].Id
-      );
-    }
+    User noEdit = newStaff('Minimum Access - Salesforce');
     System.runAs(noEdit) {
       insert mine;
       FeedComment myReply = new FeedComment(FeedItemId = mine.Id, CommentBody = 'My reply');
