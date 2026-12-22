@@ -7,9 +7,6 @@
 public with sharing class StudentTimelineController {
   private static final String NO_ACCESS = 'Unable to load the notes and tasks. Check your access to this record, then refresh.';
   private static final String NOT_SAVED = 'Unable to save the note. ';
-  private static final String NOT_REPLIED = 'Unable to save the reply. ';
-  private static final String NOT_FOUND = 'Unable to search for staff. ';
-  private static final String NOT_LIKED = 'Unable to save the like. ';
   private static final String NOT_WRITER = 'Only the person who wrote a note can change it.';
   private static final Integer PREVIEW_LENGTH = 300;
   // A tagged person (005) or group (0F9).
@@ -32,7 +29,7 @@ public with sharing class StudentTimelineController {
   public static List<EmailMessage> getEmails(Id recordId) {
     checkAccess(recordId);
     List<EmailMessage> emails = [
-      SELECT Subject, FromName, FromAddress, ToAddress, MessageDate, toLabel(Status), Incoming, TextBody
+      SELECT Subject, FromName, FromAddress, ToAddress, MessageDate, Incoming, TextBody
       FROM EmailMessage
       WHERE RelatedToId = :recordId
       WITH USER_MODE
@@ -73,7 +70,7 @@ public with sharing class StudentTimelineController {
         }
       }
     } catch (Exception error) {
-      throw handled(NOT_FOUND + error.getMessage());
+      throw handled('Unable to search for staff. ' + error.getMessage());
     }
     List<Person> people = new List<Person>();
     for (ConnectApi.MentionCompletion completion : found) {
@@ -111,7 +108,7 @@ public with sharing class StudentTimelineController {
     try {
       ConnectApi.ChatterFeeds.postCommentToFeedElement(null, noteId, reply, null);
     } catch (Exception error) {
-      throw handled(NOT_REPLIED + error.getMessage());
+      throw handled('Unable to save the reply. ' + error.getMessage());
     }
   }
 
@@ -149,7 +146,7 @@ public with sharing class StudentTimelineController {
     try {
       ConnectApi.ChatterFeeds.updateLikeForFeedElement(null, noteId, liked);
     } catch (Exception error) {
-      throw handled(NOT_LIKED + error.getMessage());
+      throw handled('Unable to save the like. ' + error.getMessage());
     }
   }
 
@@ -369,37 +366,11 @@ public with sharing class StudentTimelineController {
 
     List<Entry> entries() {
       List<Entry> entries = posts();
-      allowReplies(entries);
       linkTags(entries);
       entries.addAll(tasks());
       entries.sort();
       addAuthors(entries);
       return entries;
-    }
-
-    // Staff see notes from records they can't open, but Salesforce saves a reply only where they can.
-    private void allowReplies(List<Entry> posts) {
-      Set<Id> openable = new Set<Id>();
-      for (UserRecordAccess access : [
-        SELECT RecordId, HasReadAccess
-        FROM UserRecordAccess
-        WHERE UserId = :UserInfo.getUserId() AND RecordId IN :sources.keySet()
-        WITH SYSTEM_MODE
-      ]) {
-        if (access.HasReadAccess) {
-          openable.add(access.RecordId);
-        }
-      }
-      for (Entry post : posts) {
-        post.canReply = openable.contains(post.sourceId);
-        // Salesforce saves an edit only where the user can open the record, like a reply.
-        if (!post.canReply) {
-          editable.remove(post.id);
-          for (Entry comment : post.comments) {
-            editable.remove(comment.id);
-          }
-        }
-      }
     }
 
     // Chatter keeps who was tagged outside the note text, so tags are read from it and shown as links,
@@ -419,28 +390,10 @@ public with sharing class StudentTimelineController {
       }
       try {
         if (!taggedPosts.isEmpty()) {
-          for (ConnectApi.BatchResult result : ConnectApi.ChatterFeeds.getFeedElementBatch(null, new List<String>(taggedPosts.keySet()))) {
-            if (result.isSuccess()) {
-              ConnectApi.FeedElement post = (ConnectApi.FeedElement) result.getResult();
-              Entry entry = taggedPosts.get(post.id);
-              showTags(entry, post.body);
-              if (editable.contains(post.id)) {
-                allowEdit(entry, post.body.messageSegments);
-              }
-            }
-          }
+          readBatch(taggedPosts, ConnectApi.ChatterFeeds.getFeedElementBatch(null, new List<String>(taggedPosts.keySet())));
         }
         if (!taggedComments.isEmpty()) {
-          for (ConnectApi.BatchResult result : ConnectApi.ChatterFeeds.getCommentBatch(null, new List<String>(taggedComments.keySet()))) {
-            if (result.isSuccess()) {
-              ConnectApi.Comment comment = (ConnectApi.Comment) result.getResult();
-              Entry entry = taggedComments.get(comment.id);
-              showTags(entry, comment.body);
-              if (editable.contains(comment.id)) {
-                allowEdit(entry, comment.body.messageSegments);
-              }
-            }
-          }
+          readBatch(taggedComments, ConnectApi.ChatterFeeds.getCommentBatch(null, new List<String>(taggedComments.keySet())));
         }
       } catch (Exception chatterUnavailable) {
         // The note still shows, with its tags as plain text.
@@ -448,57 +401,63 @@ public with sharing class StudentTimelineController {
       }
     }
 
-    // Keeps the saved text when the rebuilt one can't be trusted to look the same.
-    private void showTags(Entry entry, ConnectApi.FeedBody body) {
-      entry.body = toHtml(body.messageSegments) ?? entry.body;
-    }
-
-    // Null when the note has no tag, or has a part only the saved note shows right, like a picture.
-    private String toHtml(List<ConnectApi.MessageSegment> segments) {
-      String html = '';
-      Boolean tagged = false;
-      for (ConnectApi.MessageSegment segment : segments) {
-        if (segment instanceof ConnectApi.MentionSegment) {
-          tagged = true;
-          Id taggedId = ((ConnectApi.MentionSegment) segment).record.id;
-          html += '<a href="/lightning/r/' + taggedId + '/view">' + segment.text.escapeHtml4() + '</a>';
-        } else if (segment instanceof ConnectApi.LinkSegment) {
-          html += link(((ConnectApi.LinkSegment) segment).url) + segment.text.escapeHtml4() + '</a>';
-        } else if (segment instanceof ConnectApi.MarkupBeginSegment) {
-          ConnectApi.MarkupBeginSegment markup = (ConnectApi.MarkupBeginSegment) segment;
-          html += markup.markupType == ConnectApi.MarkupType.Hyperlink ? link(markup.url) : '<' + markup.htmlTag + '>';
-        } else if (segment instanceof ConnectApi.MarkupEndSegment) {
-          html += '</' + ((ConnectApi.MarkupEndSegment) segment).htmlTag + '>';
-        } else if (segment instanceof ConnectApi.TextSegment) {
-          html += html(segment.text ?? '', false);
-        } else {
-          return null;
+    // The posts or comments read back from Chatter.
+    private void readBatch(Map<String, Entry> entries, List<ConnectApi.BatchResult> results) {
+      for (ConnectApi.BatchResult result : results) {
+        Object found = result.isSuccess() ? result.getResult() : null;
+        if (found instanceof ConnectApi.Comment) {
+          ConnectApi.Comment comment = (ConnectApi.Comment) found;
+          readTags(entries.get(comment.id), comment.body);
+        } else if (found instanceof ConnectApi.FeedElement) {
+          ConnectApi.FeedElement post = (ConnectApi.FeedElement) found;
+          readTags(entries.get(post.id), post.body);
         }
       }
-      return tagged ? html : null;
     }
 
-    // Only notes of text, typed links, tags and paragraphs (as lines), so saving from the box loses nothing.
-    private void allowEdit(Entry post, List<ConnectApi.MessageSegment> segments) {
+    // Shows each tag as a link, but keeps the saved text when the note has no tag, or has a part only the
+    // saved note shows right, like a picture.
+    // Fills the Edit box only for notes of text, typed links, tags and paragraphs (as lines), so saving
+    // from the box loses nothing.
+    private void readTags(Entry entry, ConnectApi.FeedBody body) {
+      String html = '';
       String text = '';
       List<Person> tagged = new List<Person>();
-      for (ConnectApi.MessageSegment segment : segments) {
-        if (segment instanceof ConnectApi.TextSegment || segment instanceof ConnectApi.LinkSegment) {
-          text += segment.text;
-        } else if (segment instanceof ConnectApi.MentionSegment) {
-          text += segment.text;
+      Boolean canEdit = editable.contains(entry.id);
+      for (ConnectApi.MessageSegment segment : body.messageSegments) {
+        if (segment instanceof ConnectApi.MentionSegment) {
           Person person = new Person();
           person.id = ((ConnectApi.MentionSegment) segment).record.id;
           person.name = segment.text.removeStart('@');
           tagged.add(person);
-        } else if (segment instanceof ConnectApi.MarkupEndSegment && ((ConnectApi.MarkupEndSegment) segment).markupType == ConnectApi.MarkupType.Paragraph) {
+          html += '<a href="/lightning/r/' + person.id + '/view">' + segment.text.escapeHtml4() + '</a>';
+          text += segment.text;
+        } else if (segment instanceof ConnectApi.LinkSegment) {
+          html += link(((ConnectApi.LinkSegment) segment).url) + segment.text.escapeHtml4() + '</a>';
+          text += segment.text;
+        } else if (segment instanceof ConnectApi.MarkupBeginSegment) {
+          ConnectApi.MarkupBeginSegment markup = (ConnectApi.MarkupBeginSegment) segment;
+          html += markup.markupType == ConnectApi.MarkupType.Hyperlink ? link(markup.url) : '<' + markup.htmlTag + '>';
+          canEdit &= markup.markupType == ConnectApi.MarkupType.Paragraph;
+        } else if (segment instanceof ConnectApi.MarkupEndSegment) {
+          ConnectApi.MarkupEndSegment markup = (ConnectApi.MarkupEndSegment) segment;
+          html += '</' + markup.htmlTag + '>';
+          canEdit &= markup.markupType == ConnectApi.MarkupType.Paragraph;
           text += '\n';
-        } else if (!(segment instanceof ConnectApi.MarkupBeginSegment && ((ConnectApi.MarkupBeginSegment) segment).markupType == ConnectApi.MarkupType.Paragraph)) {
+        } else if (segment instanceof ConnectApi.TextSegment) {
+          html += html(segment.text ?? '', false);
+          text += segment.text;
+        } else {
           return;
         }
       }
-      post.editText = text.trim();
-      post.tagged = tagged;
+      if (!tagged.isEmpty()) {
+        entry.body = html;
+      }
+      if (canEdit) {
+        entry.editText = text.trim();
+        entry.tagged = tagged;
+      }
     }
 
     // Only web and email links: a script address never becomes a link.
@@ -525,6 +484,18 @@ public with sharing class StudentTimelineController {
     // Posts people wrote, not the field changes and emails Chatter also logs.
     private List<Entry> posts() {
       List<Entry> entries = new List<Entry>();
+      // Staff see notes from records they can't open, but Salesforce saves a reply only where they can.
+      Set<Id> openable = new Set<Id>();
+      for (UserRecordAccess access : [
+        SELECT RecordId, HasReadAccess
+        FROM UserRecordAccess
+        WHERE UserId = :UserInfo.getUserId() AND RecordId IN :sources.keySet()
+        WITH SYSTEM_MODE
+      ]) {
+        if (access.HasReadAccess) {
+          openable.add(access.RecordId);
+        }
+      }
       Boolean canEditOwn = [SELECT PermissionsChatterEditOwnPost FROM UserPermissionAccess LIMIT 1].PermissionsChatterEditOwnPost;
       for (FeedItem post : [
         SELECT ParentId, Type, Title, Body, IsRichText, CreatedDate, CreatedById, LikeCount,
@@ -541,12 +512,15 @@ public with sharing class StudentTimelineController {
         entry.likedByMe = !post.FeedLikes.isEmpty();
         entry.likeCount = post.LikeCount;
         setSource(entry, post.ParentId);
-        if (canEditOwn && post.CreatedById == UserInfo.getUserId() && post.Type == 'TextPost') {
+        entry.canReply = openable.contains(entry.sourceId);
+        // Salesforce saves an edit only where the user can open the record, like a reply.
+        Boolean canEdit = canEditOwn && entry.canReply;
+        if (canEdit && post.CreatedById == UserInfo.getUserId() && post.Type == 'TextPost') {
           editable.add(post.Id);
         }
         for (FeedComment comment : post.FeedComments) {
           entry.comments.add(new Entry(comment.Id, comment.CreatedById, comment.CreatedDate, html(comment.CommentBody, comment.IsRichText)));
-          if (canEditOwn && comment.CreatedById == UserInfo.getUserId() && comment.CommentType == 'TextComment') {
+          if (canEdit && comment.CreatedById == UserInfo.getUserId() && comment.CommentType == 'TextComment') {
             editable.add(comment.Id);
           }
         }

@@ -118,13 +118,6 @@ private class StudentTimelineNoteTest {
     Assert.isTrue(error.getMessage().contains(expected), error.getMessage());
   }
 
-  // Saves a formatted note, the way the standard Chatter box does.
-  private static Id postHtml(Id recordId, String html) {
-    FeedItem note = new FeedItem(ParentId = recordId, IsRichText = true, Body = html);
-    insert note;
-    return note.Id;
-  }
-
   // Posts the parts as given, the way the standard Chatter box saves a note with formatting.
   private static Id post(Id recordId, List<ConnectApi.MessageSegmentInput> parts) {
     ConnectApi.FeedItemInput note = new ConnectApi.FeedItemInput();
@@ -147,15 +140,8 @@ private class StudentTimelineNoteTest {
   }
 
   private static ConnectApi.MarkupBeginSegmentInput linkStart(String url) {
-    ConnectApi.MarkupBeginSegmentInput part = new ConnectApi.MarkupBeginSegmentInput();
-    part.markupType = ConnectApi.MarkupType.Hyperlink;
+    ConnectApi.MarkupBeginSegmentInput part = markupStart(ConnectApi.MarkupType.Hyperlink);
     part.url = url;
-    return part;
-  }
-
-  private static ConnectApi.MarkupEndSegmentInput linkEnd() {
-    ConnectApi.MarkupEndSegmentInput part = new ConnectApi.MarkupEndSegmentInput();
-    part.markupType = ConnectApi.MarkupType.Hyperlink;
     return part;
   }
 
@@ -204,20 +190,6 @@ private class StudentTimelineNoteTest {
   }
 
   @IsTest
-  static void taggedPersonIsMentioned() {
-    Id studentId = newStudent();
-    User colleague = newUser('Standard User');
-    Id noteId = addNote(studentId, 'Hi ' + tagText(colleague.Id) + ', please call mom');
-    Assert.isTrue(savedBody(noteId).contains('Hi @' + COLLEAGUE_NAME + ', please call mom'), savedBody(noteId));
-    Assert.areEqual(
-      new Set<Id>{ colleague.Id },
-      mentioned(ConnectApi.ChatterFeeds.getFeedElement(null, noteId).body.messageSegments),
-      'a real tag, not just the name'
-    );
-    Assert.areEqual('Hi ' + tagLink(colleague.Id) + ', please call mom', bodyShown(studentId, noteId), 'the tag shows as a link');
-  }
-
-  @IsTest
   static void searchSaysWhoCanOpenTheRecord() {
     Id studentId = newStudent();
     User outsider = newUser('Minimum Access - Salesforce');
@@ -257,7 +229,7 @@ private class StudentTimelineNoteTest {
     Id colleagueId = newUser('Standard User').Id;
     Id noteId = post(
       studentId,
-      new List<ConnectApi.MessageSegmentInput>{ tag(colleagueId), text(' see '), linkStart(FORM_URL), text('the form'), linkEnd() }
+      new List<ConnectApi.MessageSegmentInput>{ tag(colleagueId), text(' see '), linkStart(FORM_URL), text('the form'), markupEnd(ConnectApi.MarkupType.Hyperlink) }
     );
     String shown = bodyShown(studentId, noteId);
     Assert.isTrue(shown.contains(tagLink(colleagueId)), shown);
@@ -275,18 +247,10 @@ private class StudentTimelineNoteTest {
   static void formattedNoteWithAnEmailButNoTagIsShownAsSaved() {
     Id studentId = newStudent();
     // An email address has an @ but is not a tag.
-    Id noteId = postHtml(studentId, '<p>Form: ' + webLink(FORM_URL, 'link') + '. Mom: ' + MOM_EMAIL + '</p>');
-    assertShownAsSaved(studentId, noteId, 'href="' + FORM_URL + '"');
-  }
-
-  @IsTest
-  static void emptyNoteGetsAHandledError() {
-    try {
-      StudentTimelineController.addNote(newStudent(), '');
-      Assert.fail('An empty note must not save');
-    } catch (AuraHandledException error) {
-      assertError(error, 'Unable to save the note');
-    }
+    // Saved formatted, the way the standard Chatter box does.
+    FeedItem note = new FeedItem(ParentId = studentId, IsRichText = true, Body = '<p>Form: ' + webLink(FORM_URL, 'link') + '. Mom: ' + MOM_EMAIL + '</p>');
+    insert note;
+    assertShownAsSaved(studentId, note.Id, 'href="' + FORM_URL + '"');
   }
 
   @IsTest
@@ -301,36 +265,6 @@ private class StudentTimelineNoteTest {
       }
     }
     Assert.isTrue(notes(studentId).isEmpty(), 'nothing saved');
-  }
-
-  @IsTest
-  static void replyIsSavedUnderTheNoteWithItsTag() {
-    Id studentId = newStudent();
-    User colleague = newUser('Standard User');
-    Id noteId = addNote(studentId, 'Mom called');
-    StudentTimelineController.addReply(noteId, 'Thanks ' + tagText(colleague.Id));
-    List<FeedComment> replies = [SELECT CommentBody FROM FeedComment WHERE FeedItemId = :noteId];
-    Assert.areEqual(1, replies.size(), 'saved once, under the note');
-    Assert.isTrue(replies[0].CommentBody.contains('Thanks @' + COLLEAGUE_NAME), replies[0].CommentBody);
-    Assert.areEqual(
-      new Set<Id>{ colleague.Id },
-      mentioned(ConnectApi.ChatterFeeds.getCommentsForFeedElement(null, noteId).items[0].body.messageSegments),
-      'a real tag, not just the name'
-    );
-    List<StudentTimelineController.Entry> shown = entry(studentId, noteId).comments;
-    Assert.areEqual(1, shown.size(), 'shows under the note');
-    Assert.areEqual('Thanks ' + tagLink(colleague.Id), shown[0].body, 'the tag shows as a link');
-  }
-
-  @IsTest
-  static void emptyReplyGetsAHandledError() {
-    Id noteId = addNote(newStudent(), 'Mom called');
-    try {
-      StudentTimelineController.addReply(noteId, ' ');
-      Assert.fail('An empty reply must not save');
-    } catch (AuraHandledException error) {
-      assertError(error, 'Unable to save the reply');
-    }
   }
 
   @IsTest
@@ -349,9 +283,16 @@ private class StudentTimelineNoteTest {
   static void writerEditsTheirNoteAndTheTagStaysReal() {
     Id studentId = newStudent();
     User colleague = newUser('Standard User');
-    Id noteId = addNote(studentId, 'Mom called ' + tagText(colleague.Id));
+    Id noteId = addNote(studentId, 'Mom called ' + tagText(colleague.Id) + ', please call');
+    Assert.isTrue(savedBody(noteId).contains('Mom called @' + COLLEAGUE_NAME + ', please call'), savedBody(noteId));
+    Assert.areEqual(
+      new Set<Id>{ colleague.Id },
+      mentioned(ConnectApi.ChatterFeeds.getFeedElement(null, noteId).body.messageSegments),
+      'a real tag, not just the name'
+    );
     StudentTimelineController.Entry note = entry(studentId, noteId);
-    Assert.areEqual('Mom called @' + COLLEAGUE_NAME, note.editText, 'the Edit box shows the tag as the name');
+    Assert.areEqual('Mom called ' + tagLink(colleague.Id) + ', please call', note.body, 'the tag shows as a link');
+    Assert.areEqual('Mom called @' + COLLEAGUE_NAME + ', please call', note.editText, 'the Edit box shows the tag as the name');
     Assert.areEqual(new Set<Id>{ colleague.Id }, taggedInBox(note), 'and knows who it is');
     StudentTimelineController.editNote(noteId, 'Mom called back, ' + tagText(colleague.Id) + ' please call');
     Assert.areEqual(1, notes(studentId).size(), 'changed, not added');
@@ -364,29 +305,23 @@ private class StudentTimelineNoteTest {
   }
 
   @IsTest
-  static void onlyTheWriterCanEditANote() {
-    Id studentId = newStudent();
-    FeedItem theirs = new FeedItem(ParentId = studentId, Body = 'Written by a colleague');
-    System.runAs(newUser('Standard User')) {
-      insert theirs;
-    }
-    Assert.isNull(entry(studentId, theirs.Id).editText, 'no Edit on a colleague\'s note');
-    try {
-      StudentTimelineController.editNote(theirs.Id, 'Changed');
-      Assert.fail('Only the writer may change a note, even an admin who could');
-    } catch (AuraHandledException error) {
-      assertError(error, 'Only the person who wrote a note can change it');
-    }
-    Assert.areEqual('Written by a colleague', savedBody(theirs.Id), 'unchanged');
-  }
-
-  @IsTest
   static void writerEditsTheirCommentAndTheTagStaysReal() {
     Id studentId = newStudent();
     User colleague = newUser('Standard User');
     Id noteId = addNote(studentId, 'Mom called');
     StudentTimelineController.addReply(noteId, 'Thanks ' + tagText(colleague.Id));
-    StudentTimelineController.Entry reply = entry(studentId, noteId).comments[0];
+    List<FeedComment> replies = [SELECT CommentBody FROM FeedComment WHERE FeedItemId = :noteId];
+    Assert.areEqual(1, replies.size(), 'saved once, under the note');
+    Assert.isTrue(replies[0].CommentBody.contains('Thanks @' + COLLEAGUE_NAME), replies[0].CommentBody);
+    Assert.areEqual(
+      new Set<Id>{ colleague.Id },
+      mentioned(ConnectApi.ChatterFeeds.getComment(null, replies[0].Id).body.messageSegments),
+      'a real tag, not just the name'
+    );
+    List<StudentTimelineController.Entry> shown = entry(studentId, noteId).comments;
+    Assert.areEqual(1, shown.size(), 'shows under the note');
+    StudentTimelineController.Entry reply = shown[0];
+    Assert.areEqual('Thanks ' + tagLink(colleague.Id), reply.body, 'the tag shows as a link');
     Assert.areEqual('Thanks @' + COLLEAGUE_NAME, reply.editText, 'the Edit box shows the tag as the name');
     Assert.areEqual(new Set<Id>{ colleague.Id }, taggedInBox(reply), 'and knows who it is');
     StudentTimelineController.editNote(reply.id, 'Thanks again ' + tagText(colleague.Id));
@@ -400,32 +335,53 @@ private class StudentTimelineNoteTest {
   }
 
   @IsTest
-  static void onlyTheWriterCanEditAComment() {
+  static void onlyTheWriterCanEditANoteOrComment() {
     Id studentId = newStudent();
+    // First: addNote finds a note as the only one on the record.
     Id noteId = addNote(studentId, 'Mom called');
-    FeedComment theirs = new FeedComment(FeedItemId = noteId, CommentBody = 'Written by a colleague');
+    FeedItem theirNote = new FeedItem(ParentId = studentId, Body = 'Written by a colleague');
+    FeedComment theirComment = new FeedComment(FeedItemId = noteId, CommentBody = 'Written by a colleague');
     System.runAs(newUser('Standard User')) {
-      insert theirs;
+      insert theirNote;
+      insert theirComment;
     }
+    Assert.isNull(entry(studentId, theirNote.Id).editText, 'no Edit on a colleague\'s note');
     Assert.isNull(entry(studentId, noteId).comments[0].editText, 'no Edit on a colleague\'s comment');
-    try {
-      StudentTimelineController.editNote(theirs.Id, 'Changed');
-      Assert.fail('Only the writer may change a comment, even an admin who could');
-    } catch (AuraHandledException error) {
-      assertError(error, 'Only the person who wrote a note can change it');
+    for (Id theirs : new List<Id>{ theirNote.Id, theirComment.Id }) {
+      try {
+        StudentTimelineController.editNote(theirs, 'Changed');
+        Assert.fail('Only the writer may change a note or comment, even an admin who could');
+      } catch (AuraHandledException error) {
+        assertError(error, 'Only the person who wrote a note can change it');
+      }
     }
-    Assert.areEqual('Written by a colleague', [SELECT CommentBody FROM FeedComment WHERE Id = :theirs.Id].CommentBody, 'unchanged');
+    Assert.areEqual('Written by a colleague', savedBody(theirNote.Id), 'note unchanged');
+    Assert.areEqual('Written by a colleague', [SELECT CommentBody FROM FeedComment WHERE Id = :theirComment.Id].CommentBody, 'comment unchanged');
   }
 
   @IsTest
-  static void emptyEditGetsAHandledError() {
-    Id noteId = addNote(newStudent(), 'Mom called');
+  static void emptyNoteReplyOrEditGetsAHandledError() {
+    Id studentId = newStudent();
+    Id noteId = addNote(studentId, 'Mom called');
+    try {
+      StudentTimelineController.addNote(studentId, '');
+      Assert.fail('An empty note must not save');
+    } catch (AuraHandledException error) {
+      assertError(error, 'Unable to save the note');
+    }
+    try {
+      StudentTimelineController.addReply(noteId, ' ');
+      Assert.fail('An empty reply must not save');
+    } catch (AuraHandledException error) {
+      assertError(error, 'Unable to save the reply');
+    }
     try {
       StudentTimelineController.editNote(noteId, ' ');
       Assert.fail('An edit must not empty the note');
     } catch (AuraHandledException error) {
       assertError(error, 'Unable to save the note');
     }
+    Assert.areEqual(1, notes(studentId).size(), 'no empty note saved');
     Assert.areEqual('Mom called', savedBody(noteId), 'unchanged');
   }
 
@@ -471,7 +427,7 @@ private class StudentTimelineNoteTest {
       studentId,
       new List<ConnectApi.MessageSegmentInput>{ markupStart(ConnectApi.MarkupType.Bold), text('Urgent'), markupEnd(ConnectApi.MarkupType.Bold) }
     );
-    Id linked = post(studentId, new List<ConnectApi.MessageSegmentInput>{ text('see '), linkStart(FORM_URL), text('the form'), linkEnd() });
+    Id linked = post(studentId, new List<ConnectApi.MessageSegmentInput>{ text('see '), linkStart(FORM_URL), text('the form'), markupEnd(ConnectApi.MarkupType.Hyperlink) });
     FeedItem question = new FeedItem(ParentId = studentId, Type = 'QuestionPost', Title = 'Does she need a bus?', Body = 'Mom asked');
     insert question;
     Assert.isNull(entry(studentId, bold).editText, 'bold would be lost');

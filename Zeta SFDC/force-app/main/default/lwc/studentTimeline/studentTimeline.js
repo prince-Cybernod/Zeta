@@ -60,7 +60,7 @@ export default class StudentTimeline extends NavigationMixin(LightningElement) {
     if (event.detail.value === 'task') {
       this.newTask();
     } else {
-      this.openNote();
+      this.showBox({ isWriting: true });
     }
   }
 
@@ -71,10 +71,6 @@ export default class StudentTimeline extends NavigationMixin(LightningElement) {
       attributes: { objectApiName: 'Task', actionName: 'new' },
       state: { defaultFieldValues: encodeDefaultFieldValues({ WhatId: this.recordId }), navigationLocation: 'RELATED_LIST' }
     });
-  }
-
-  openNote() {
-    this.showBox({ isWriting: true });
   }
 
   // The menu on a note (Like, Comment or Edit) or on the user's own comment (Edit).
@@ -118,12 +114,9 @@ export default class StudentTimeline extends NavigationMixin(LightningElement) {
   }
 
   showLike(noteId, liked) {
-    this.entries = this.entries.map((entry) => {
-      if (entry.id !== noteId) {
-        return entry;
-      }
-      return { ...entry, likedByMe: liked, likeCount: (entry.likeCount ?? 0) + (liked ? 1 : -1) };
-    });
+    this.entries = this.entries.map((entry) =>
+      (entry.id === noteId ? { ...entry, likedByMe: liked, likeCount: (entry.likeCount ?? 0) + (liked ? 1 : -1) } : entry)
+    );
   }
 
   refresh() {
