@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Turn on feed tracking for AcademicTermEnrollment first, from the target org's own object file: the enrollment page needs it. -->
+<!-- Turn on feed tracking for AcademicTermEnrollment first, from the target org's own object file: the enrollment page needs it. Deploy the profile as a file holding only ChatterEditOwnPost. -->
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
         <members>StudentTimelineController</members>
@@ -22,6 +22,10 @@
     <types>
         <members>Zeta_Base_System_Access</members>
         <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>Zeta Standard User</members>
+        <name>Profile</name>
     </types>
     <version>68.0</version>
 </Package>
