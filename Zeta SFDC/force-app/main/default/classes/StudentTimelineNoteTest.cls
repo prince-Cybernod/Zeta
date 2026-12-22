@@ -440,8 +440,8 @@ private class StudentTimelineNoteTest {
   static void staffWhoCannotEditPostsGetNoEditBox() {
     Id studentId = newStudent();
     FeedItem mine = new FeedItem(ParentId = studentId, Body = 'My note');
-    // Outreach & Enrollment staff: their profile lacks "Edit My Own Posts", so Salesforce would not save the change.
-    User noEdit = newUser('Zeta Standard User');
+    // Outreach & Enrollment access on a profile without "Edit My Own Posts", so Salesforce would not save the change.
+    User noEdit = newUser('Minimum Access - Salesforce');
     System.runAs(new User(Id = UserInfo.getUserId())) {
       insert new PermissionSetAssignment(
         AssigneeId = noEdit.Id,
