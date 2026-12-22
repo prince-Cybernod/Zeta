@@ -14,45 +14,6 @@
   color: var(--slds-g-color-on-surface-1, #5c5c5c);
 }
 
-/* The record link stays quieter than the note. */
-.source {
-  --slds-c-button-font-weight: var(--slds-g-font-weight-4, 400);
-}
-
-/* Like and Comment look like the buttons in the Notes box. */
-.like {
-  display: inline-flex;
-  margin-left: var(--slds-g-spacing-2, 0.5rem);
-  padding: var(--slds-g-spacing-1, 0.25rem);
-  border-radius: 50%;
-  --slds-c-icon-color-foreground: var(--slds-g-color-on-surface-1, #5c5c5c);
-}
-
-/* Liked: the icon turns the page's purple on a soft purple circle, with a short pop. */
-.like.liked {
-  background: color-mix(in srgb, var(--slds-g-color-accent-2, #5c5688) 16%, transparent);
-  animation: pop 250ms ease-out;
-  --slds-c-icon-color-foreground: var(--slds-g-color-accent-2, #5c5688);
-}
-
-@keyframes pop {
-  50% {
-    transform: scale(1.25);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .like.liked {
-    animation: none;
-  }
-}
-
-.reply {
-  --slds-c-button-font-weight: var(--slds-g-font-weight-4, 400);
-  --slds-c-button-text-color: var(--slds-g-color-on-surface-1, #5c5c5c);
-  --slds-c-icon-color-foreground-default: var(--slds-g-color-on-surface-1, #5c5c5c);
-}
-
 .entry {
   padding-bottom: var(--slds-g-spacing-5, 1.5rem);
   animation: arrive 200ms ease-out;
@@ -75,4 +36,22 @@
 
 .comment {
   border-left: 2px solid var(--slds-g-color-border-1, #c9c9c9);
+}
+
+/* Same size as the email tags, first on the line; orange for open (still to do), green for closed (done). */
+.tag {
+  min-width: 4.0625rem;
+  padding-inline: var(--slds-g-spacing-1, 0.25rem);
+  justify-content: center;
+  margin-right: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.tag-open {
+  --slds-c-badge-color-background: color-mix(in srgb, var(--slds-g-color-palette-orange-50, #fe9339) 20%, transparent);
+  --slds-c-badge-text-color: var(--slds-g-color-palette-orange-30, #8c4b02);
+}
+
+.tag-closed {
+  --slds-c-badge-color-background: color-mix(in srgb, var(--slds-g-color-palette-green-50, #2e844a) 14%, transparent);
+  --slds-c-badge-text-color: var(--slds-g-color-palette-green-30, #22683e);
 }

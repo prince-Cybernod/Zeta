@@ -17,13 +17,20 @@
             <li key={entry.id} class="entry slds-is-relative slds-grid slds-grid_vertical-align-start">
               <lightning-icon class="slds-no-flex slds-m-right_small" icon-name={entry.icon} alternative-text={entry.kind} size="small"></lightning-icon>
               <div class="slds-col slds-has-flexi-truncate">
-                <p class="slds-grid slds-wrap slds-grid_align-spread">
-                  <strong>{entry.author}</strong>
-                  <lightning-formatted-date-time class="meta" value={entry.createdAt} month="short" day="numeric" year="numeric" hour="numeric" minute="2-digit"></lightning-formatted-date-time>
-                </p>
+                <div class="slds-grid slds-grid_vertical-align-start">
+                  <p class="slds-col slds-grid slds-wrap slds-grid_align-spread">
+                    <strong>{entry.author}</strong>
+                    <lightning-formatted-date-time class="meta" value={entry.createdAt} month="short" day="numeric" year="numeric" hour="numeric" minute="2-digit"></lightning-formatted-date-time>
+                  </p>
+                  <!-- Like, Comment and Edit in one menu, like the one on a Chatter post. -->
+                  <lightning-button-menu lwc:if={entry.canReply} class="actions slds-m-left_x-small" variant="border-filled" icon-name="utility:down" icon-size="x-small" alternative-text="Actions" title="Actions" menu-alignment="right" data-id={entry.id} onselect={act}>
+                    <lightning-menu-item value="like" label={entry.likeAction}></lightning-menu-item>
+                    <lightning-menu-item value="comment" label="Comment"></lightning-menu-item>
+                    <lightning-menu-item lwc:if={entry.editText} value="edit" label="Edit"></lightning-menu-item>
+                  </lightning-button-menu>
+                </div>
                 <p lwc:if={entry.isTask}>
-                  <lightning-button class="task" variant="base" label={entry.taskName} data-id={entry.id} onclick={openRecord}></lightning-button>
-                  <lightning-badge lwc:if={entry.isOpen} class="slds-m-left_x-small" label="Open task"></lightning-badge>
+                  <span class={entry.tagClass}>{entry.taskTag}</span><a class="task" href="#" data-id={entry.id} onclick={openRecord}>{entry.taskName}</a>
                 </p>
                 <p lwc:elseif={entry.subject}>
                   <strong>{entry.subject}</strong>
@@ -35,22 +42,26 @@
                   <c-student-note-box record-id={entry.sourceId} note-id={entry.id} edit-text={entry.editText} edit-tags={entry.tagged} onsaved={noteSaved} oncancel={closeNote}></c-student-note-box>
                 </div>
                 <lightning-formatted-rich-text lwc:elseif={entry.body} value={entry.body}></lightning-formatted-rich-text>
-                <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
-                  <p class="meta slds-truncate">
-                    <lightning-button lwc:if={entry.sourceId} class="source" variant="base" label={entry.source} data-id={entry.sourceId} onclick={openRecord}></lightning-button>
-                    <span lwc:else>{entry.source}</span>
-                  </p>
-                  <lightning-button-icon lwc:if={entry.canReply} class={entry.likeClass} variant="bare" icon-name="utility:like" alternative-text={entry.likeAction} title={entry.likeTitle} data-id={entry.id} onclick={toggleLike}></lightning-button-icon>
-                  <lightning-button lwc:if={entry.canReply} class="reply slds-no-flex slds-m-left_x-small" variant="base" label="Comment" icon-name="utility:share_post" data-id={entry.id} onclick={openReply}></lightning-button>
-                  <lightning-button lwc:if={entry.editText} class="edit slds-no-flex slds-m-left_x-small" variant="base" label="Edit" icon-name="utility:edit" data-id={entry.id} onclick={openEdit}></lightning-button>
-                </div>
+                <p class="meta slds-truncate">
+                  <a lwc:if={entry.sourceId} class="source" href="#" data-id={entry.sourceId} onclick={openRecord}>{entry.source}</a>
+                  <span lwc:else>{entry.source}</span>
+                  <template lwc:if={entry.likeText}> · <span class="likes">{entry.likeText}</span></template>
+                </p>
                 <template for:each={entry.comments} for:item="comment">
                   <div key={comment.id} class="comment slds-m-top_x-small slds-p-left_small">
-                    <p class="slds-grid slds-wrap slds-grid_align-spread">
-                      <strong>{comment.author}</strong>
-                      <lightning-formatted-date-time class="meta" value={comment.createdAt} month="short" day="numeric" year="numeric" hour="numeric" minute="2-digit"></lightning-formatted-date-time>
-                    </p>
-                    <lightning-formatted-rich-text value={comment.body}></lightning-formatted-rich-text>
+                    <div class="slds-grid slds-grid_vertical-align-start">
+                      <p class="slds-col slds-grid slds-wrap slds-grid_align-spread">
+                        <strong>{comment.author}</strong>
+                        <lightning-formatted-date-time class="meta" value={comment.createdAt} month="short" day="numeric" year="numeric" hour="numeric" minute="2-digit"></lightning-formatted-date-time>
+                      </p>
+                      <lightning-button-menu lwc:if={comment.editText} class="comment-actions slds-m-left_x-small" variant="border-filled" icon-name="utility:down" icon-size="x-small" alternative-text="Actions" title="Actions" menu-alignment="right" data-id={comment.id} onselect={act}>
+                        <lightning-menu-item value="edit" label="Edit"></lightning-menu-item>
+                      </lightning-button-menu>
+                    </div>
+                    <div lwc:if={comment.isEditing} class="slds-m-vertical_x-small">
+                      <c-student-note-box record-id={entry.sourceId} note-id={comment.id} edit-text={comment.editText} edit-tags={comment.tagged} onsaved={noteSaved} oncancel={closeNote}></c-student-note-box>
+                    </div>
+                    <lightning-formatted-rich-text lwc:else value={comment.body}></lightning-formatted-rich-text>
                   </div>
                 </template>
                 <div lwc:if={entry.isReplying} class="comment slds-m-top_x-small slds-p-left_small">

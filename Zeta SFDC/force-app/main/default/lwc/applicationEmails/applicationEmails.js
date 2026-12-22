@@ -30,7 +30,7 @@ export default class ApplicationEmails extends NavigationMixin(LightningElement)
       subject: email.Subject || '(No subject)',
       detail: detail(email),
       tag: email.Incoming ? 'Received' : 'Sent',
-      tagClass: `slds-m-left_x-small ${email.Incoming ? 'received' : 'sent'}`
+      tagClass: `slds-badge tag ${email.Incoming ? 'received' : 'sent'}`
     }));
   }
 
@@ -53,6 +53,7 @@ export default class ApplicationEmails extends NavigationMixin(LightningElement)
   }
 
   openEmail(event) {
+    event.preventDefault();
     this[NavigationMixin.Navigate]({
       type: 'standard__recordPage',
       attributes: { recordId: event.currentTarget.dataset.id, actionName: 'view' }

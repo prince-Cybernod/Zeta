@@ -10,11 +10,12 @@
             <li key={email.Id} class="entry slds-is-relative slds-grid slds-grid_vertical-align-start">
               <lightning-icon class="slds-no-flex slds-m-right_small" icon-name="standard:email" alternative-text="Email" size="small"></lightning-icon>
               <div class="slds-col slds-has-flexi-truncate">
-                <p class="slds-grid slds-wrap slds-grid_align-spread">
-                  <span class="slds-grid slds-grid_vertical-align-center">
-                    <lightning-button class="subject" variant="base" label={email.subject} data-id={email.Id} onclick={openEmail}></lightning-button>
-                    <lightning-badge class={email.tagClass} label={email.tag}></lightning-badge>
-                  </span>
+                <!-- The tag first, so it sits in the same place whatever the subject's length; the date always below. -->
+                <p class="top">
+                  <span class={email.tagClass}>{email.tag}</span>
+                  <a class="subject" href="#" data-id={email.Id} onclick={openEmail}>{email.subject}</a>
+                </p>
+                <p>
                   <lightning-formatted-date-time class="meta" value={email.MessageDate} month="short" day="numeric" year="numeric" hour="numeric" minute="2-digit"></lightning-formatted-date-time>
                 </p>
                 <p class="meta slds-truncate">{email.detail}</p>
