@@ -1,6 +1,9 @@
 <template>
   <lightning-card title={title} icon-name="standard:feed">
-    <lightning-button-icon slot="actions" class="open slds-m-right_xx-small" icon-name="utility:add" alternative-text="Add a note" title="Add a note" onclick={openNote}></lightning-button-icon>
+    <lightning-button-menu slot="actions" class="open slds-m-right_xx-small" icon-name="utility:add" alternative-text="Add" title="Add" menu-alignment="right" onselect={add}>
+      <lightning-menu-item value="note" label="Note" prefix-icon-name="utility:note"></lightning-menu-item>
+      <lightning-menu-item value="task" label="Task" prefix-icon-name="utility:task"></lightning-menu-item>
+    </lightning-button-menu>
     <lightning-button-icon slot="actions" class="refresh" icon-name="utility:refresh" alternative-text="Refresh" title="Refresh" onclick={refresh}></lightning-button-icon>
     <div lwc:if={isWriting} class="slds-p-horizontal_medium slds-p-bottom_medium">
       <c-student-note-box record-id={recordId} onsaved={noteSaved} oncancel={closeNote}></c-student-note-box>
@@ -18,21 +21,28 @@
                   <strong>{entry.author}</strong>
                   <lightning-formatted-date-time class="meta" value={entry.createdAt} month="short" day="numeric" year="numeric" hour="numeric" minute="2-digit"></lightning-formatted-date-time>
                 </p>
-                <p lwc:if={entry.subject}>
-                  <strong>{entry.subject}</strong>
+                <p lwc:if={entry.isTask}>
+                  <lightning-button class="task" variant="base" label={entry.taskName} data-id={entry.id} onclick={openRecord}></lightning-button>
                   <lightning-badge lwc:if={entry.isOpen} class="slds-m-left_x-small" label="Open task"></lightning-badge>
+                </p>
+                <p lwc:elseif={entry.subject}>
+                  <strong>{entry.subject}</strong>
                 </p>
                 <p lwc:if={entry.dueDate} class="meta">
                   Due <lightning-formatted-date-time value={entry.dueDate} time-zone="UTC" month="short" day="numeric" year="numeric"></lightning-formatted-date-time>
                 </p>
-                <lightning-formatted-rich-text lwc:if={entry.body} value={entry.body}></lightning-formatted-rich-text>
+                <div lwc:if={entry.isEditing} class="slds-m-vertical_x-small">
+                  <c-student-note-box record-id={entry.sourceId} note-id={entry.id} edit-text={entry.editText} edit-tags={entry.tagged} onsaved={noteSaved} oncancel={closeNote}></c-student-note-box>
+                </div>
+                <lightning-formatted-rich-text lwc:elseif={entry.body} value={entry.body}></lightning-formatted-rich-text>
                 <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
                   <p class="meta slds-truncate">
-                    <lightning-button lwc:if={entry.sourceId} class="source" variant="base" label={entry.source} data-id={entry.sourceId} onclick={openSource}></lightning-button>
+                    <lightning-button lwc:if={entry.sourceId} class="source" variant="base" label={entry.source} data-id={entry.sourceId} onclick={openRecord}></lightning-button>
                     <span lwc:else>{entry.source}</span>
                   </p>
                   <lightning-button-icon lwc:if={entry.canReply} class={entry.likeClass} variant="bare" icon-name="utility:like" alternative-text={entry.likeAction} title={entry.likeTitle} data-id={entry.id} onclick={toggleLike}></lightning-button-icon>
                   <lightning-button lwc:if={entry.canReply} class="reply slds-no-flex slds-m-left_x-small" variant="base" label="Comment" icon-name="utility:share_post" data-id={entry.id} onclick={openReply}></lightning-button>
+                  <lightning-button lwc:if={entry.editText} class="edit slds-no-flex slds-m-left_x-small" variant="base" label="Edit" icon-name="utility:edit" data-id={entry.id} onclick={openEdit}></lightning-button>
                 </div>
                 <template for:each={entry.comments} for:item="comment">
                   <div key={comment.id} class="comment slds-m-top_x-small slds-p-left_small">

@@ -159,6 +159,27 @@ private class StudentTimelineNoteTest {
     return part;
   }
 
+  private static ConnectApi.MarkupBeginSegmentInput markupStart(ConnectApi.MarkupType type) {
+    ConnectApi.MarkupBeginSegmentInput part = new ConnectApi.MarkupBeginSegmentInput();
+    part.markupType = type;
+    return part;
+  }
+
+  private static ConnectApi.MarkupEndSegmentInput markupEnd(ConnectApi.MarkupType type) {
+    ConnectApi.MarkupEndSegmentInput part = new ConnectApi.MarkupEndSegmentInput();
+    part.markupType = type;
+    return part;
+  }
+
+  // The people the Edit box knows are tagged in the note.
+  private static Set<Id> taggedInBox(StudentTimelineController.Entry note) {
+    Set<Id> people = new Set<Id>();
+    for (StudentTimelineController.Person person : note.tagged) {
+      people.add(person.id);
+    }
+    return people;
+  }
+
   private static ConnectApi.InlineImageSegmentInput picture() {
     ContentVersion file = new ContentVersion(
       Title = 'Sfrtest picture',
@@ -322,5 +343,121 @@ private class StudentTimelineNoteTest {
     StudentTimelineController.setLike(noteId, false);
     Assert.isFalse(entry(studentId, noteId).likedByMe, 'unliked');
     Assert.areEqual(0, entry(studentId, noteId).likeCount);
+  }
+
+  @IsTest
+  static void writerEditsTheirNoteAndTheTagStaysReal() {
+    Id studentId = newStudent();
+    User colleague = newUser('Standard User');
+    Id noteId = addNote(studentId, 'Mom called ' + tagText(colleague.Id));
+    StudentTimelineController.Entry note = entry(studentId, noteId);
+    Assert.areEqual('Mom called @' + COLLEAGUE_NAME, note.editText, 'the Edit box shows the tag as the name');
+    Assert.areEqual(new Set<Id>{ colleague.Id }, taggedInBox(note), 'and knows who it is');
+    StudentTimelineController.editNote(noteId, 'Mom called back, ' + tagText(colleague.Id) + ' please call');
+    Assert.areEqual(1, notes(studentId).size(), 'changed, not added');
+    Assert.areEqual(
+      new Set<Id>{ colleague.Id },
+      mentioned(ConnectApi.ChatterFeeds.getFeedElement(null, noteId).body.messageSegments),
+      'still a real tag, not just the name'
+    );
+    Assert.areEqual('Mom called back, ' + tagLink(colleague.Id) + ' please call', bodyShown(studentId, noteId));
+  }
+
+  @IsTest
+  static void onlyTheWriterCanEditANote() {
+    Id studentId = newStudent();
+    FeedItem theirs = new FeedItem(ParentId = studentId, Body = 'Written by a colleague');
+    System.runAs(newUser('Standard User')) {
+      insert theirs;
+    }
+    Assert.isNull(entry(studentId, theirs.Id).editText, 'no Edit on a colleague\'s note');
+    try {
+      StudentTimelineController.editNote(theirs.Id, 'Changed');
+      Assert.fail('Only the writer may change a note, even an admin who could');
+    } catch (AuraHandledException error) {
+      assertError(error, 'Only the person who wrote a note can change it');
+    }
+    Assert.areEqual('Written by a colleague', savedBody(theirs.Id), 'unchanged');
+  }
+
+  @IsTest
+  static void emptyEditGetsAHandledError() {
+    Id noteId = addNote(newStudent(), 'Mom called');
+    try {
+      StudentTimelineController.editNote(noteId, ' ');
+      Assert.fail('An edit must not empty the note');
+    } catch (AuraHandledException error) {
+      assertError(error, 'Unable to save the note');
+    }
+    Assert.areEqual('Mom called', savedBody(noteId), 'unchanged');
+  }
+
+  @IsTest
+  static void noteWithParagraphsIsEditedAsLines() {
+    Id studentId = newStudent();
+    User colleague = newUser('Standard User');
+    // How the standard Chatter box saves two lines.
+    Id noteId = post(
+      studentId,
+      new List<ConnectApi.MessageSegmentInput>{
+        markupStart(ConnectApi.MarkupType.Paragraph),
+        text('Line one for '),
+        tag(colleague.Id),
+        markupEnd(ConnectApi.MarkupType.Paragraph),
+        markupStart(ConnectApi.MarkupType.Paragraph),
+        text('Line two'),
+        markupEnd(ConnectApi.MarkupType.Paragraph)
+      }
+    );
+    Assert.areEqual('Line one for @' + COLLEAGUE_NAME + '\nLine two', entry(studentId, noteId).editText);
+    StudentTimelineController.editNote(noteId, 'Line one for ' + tagText(colleague.Id) + '\nLine three');
+    Assert.areEqual('Line one for ' + tagLink(colleague.Id) + '<br>Line three', bodyShown(studentId, noteId));
+  }
+
+  @IsTest
+  static void groupTagStaysRealAfterAnEdit() {
+    Id studentId = newStudent();
+    CollaborationGroup team = new CollaborationGroup(Name = 'Sfrtest Timeline Team', CollaborationType = 'Public');
+    insert team;
+    Id noteId = post(studentId, new List<ConnectApi.MessageSegmentInput>{ text('For '), tag(team.Id) });
+    Assert.areEqual('For @Sfrtest Timeline Team', entry(studentId, noteId).editText);
+    StudentTimelineController.editNote(noteId, 'Again for ' + tagText(team.Id));
+    Assert.areEqual(new Set<Id>{ team.Id }, mentioned(ConnectApi.ChatterFeeds.getFeedElement(null, noteId).body.messageSegments));
+  }
+
+  @IsTest
+  static void noteTheBoxCannotKeepWholeIsNotEditedThere() {
+    Id studentId = newStudent();
+    // First: addNote finds a note as the only one on the record.
+    Id typedLinks = addNote(studentId, 'Form at ' + FORM_URL + ' or ask ' + MOM_EMAIL);
+    Id bold = post(
+      studentId,
+      new List<ConnectApi.MessageSegmentInput>{ markupStart(ConnectApi.MarkupType.Bold), text('Urgent'), markupEnd(ConnectApi.MarkupType.Bold) }
+    );
+    Id linked = post(studentId, new List<ConnectApi.MessageSegmentInput>{ text('see '), linkStart(FORM_URL), text('the form'), linkEnd() });
+    FeedItem question = new FeedItem(ParentId = studentId, Type = 'QuestionPost', Title = 'Does she need a bus?', Body = 'Mom asked');
+    insert question;
+    Assert.isNull(entry(studentId, bold).editText, 'bold would be lost');
+    Assert.isNull(entry(studentId, linked).editText, 'the link behind the words would be lost');
+    Assert.isNull(entry(studentId, question.Id).editText, 'the question title would be lost');
+    Assert.areEqual('Form at ' + FORM_URL + ' or ask ' + MOM_EMAIL, entry(studentId, typedLinks).editText, 'typed links are just text');
+  }
+
+  @IsTest
+  static void staffWhoCannotEditPostsGetNoEditBox() {
+    Id studentId = newStudent();
+    FeedItem mine = new FeedItem(ParentId = studentId, Body = 'My note');
+    // Outreach & Enrollment staff: their profile lacks "Edit My Own Posts", so Salesforce would not save the change.
+    User noEdit = newUser('Zeta Standard User');
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      insert new PermissionSetAssignment(
+        AssigneeId = noEdit.Id,
+        PermissionSetGroupId = [SELECT Id FROM PermissionSetGroup WHERE DeveloperName = 'Zeta_Outreach_Enrollment'].Id
+      );
+    }
+    System.runAs(noEdit) {
+      insert mine;
+      Assert.isNull(entry(studentId, mine.Id).editText);
+    }
   }
 }

@@ -336,4 +336,63 @@ private class StudentTimelineControllerTest {
     Id missing = IndividualApplication.SObjectType.getDescribe().getKeyPrefix() + '000000000000AAA';
     assertNoAccess(missing, 'A record that does not exist has no notes');
   }
+
+  private static EmailMessage email(Id relatedToId, String subject, Integer daysAgo) {
+    return new EmailMessage(
+      RelatedToId = relatedToId,
+      Subject = subject,
+      Status = '3',
+      FromAddress = 'office@example.com',
+      ToAddress = 'parent@example.com',
+      MessageDate = Datetime.now().addDays(-daysAgo)
+    );
+  }
+
+  @IsTest
+  static void emailsShowOnlyThisApplicationsEmailsNewestFirst() {
+    Id mayaAppId = applicationId('Maya');
+    insert new List<EmailMessage>{
+      email(mayaAppId, 'older', 3),
+      email(mayaAppId, 'newer', 1),
+      email(applicationId('Leo'), 'on Leo application', 0)
+    };
+    List<EmailMessage> emails = StudentTimelineController.getEmails(mayaAppId);
+    Assert.areEqual(2, emails.size(), 'only this application\'s emails');
+    Assert.areEqual('newer', emails[0].Subject);
+    Assert.areEqual('older', emails[1].Subject);
+    Assert.areEqual('Sent', emails[0].Status, 'the status label');
+    Assert.areEqual('parent@example.com', emails[0].ToAddress);
+  }
+
+  @IsTest
+  static void emailsCarryAShortPreviewOfTheirText() {
+    Id mayaAppId = applicationId('Maya');
+    EmailMessage longEmail = email(mayaAppId, 'long', 1);
+    longEmail.TextBody = 'Hi  Maya,\n\nThanks ' + 'for applying. '.repeat(50);
+    insert new List<EmailMessage>{ longEmail, email(mayaAppId, 'no body', 2) };
+    List<EmailMessage> emails = StudentTimelineController.getEmails(mayaAppId);
+    Assert.isTrue(emails[0].TextBody.startsWith('Hi Maya, Thanks for applying. for'), 'spaces and lines joined: ' + emails[0].TextBody);
+    Assert.areEqual(300, emails[0].TextBody.length(), 'cut to a short preview');
+    Assert.isTrue(emails[0].TextBody.endsWith('...'), 'a cut preview says so');
+    Assert.isNull(emails[1].TextBody, 'an email with no text has no preview');
+  }
+
+  @IsTest
+  static void applicationWithNoEmailsShowsAnEmptyList() {
+    Assert.areEqual(0, StudentTimelineController.getEmails(applicationId('Leo')).size());
+  }
+
+  @IsTest
+  static void userWithoutAccessGetsNoEmails() {
+    Id mayaAppId = applicationId('Maya');
+    insert email(mayaAppId, 'private', 1);
+    System.runAs(newUser('Minimum Access - Salesforce', 'nomail')) {
+      try {
+        StudentTimelineController.getEmails(mayaAppId);
+        Assert.fail('A user who cannot open the application must not get its emails');
+      } catch (AuraHandledException error) {
+        Assert.isTrue(error.getMessage().contains('access'), error.getMessage());
+      }
+    }
+  }
 }

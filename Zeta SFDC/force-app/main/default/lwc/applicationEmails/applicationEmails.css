@@ -1,0 +1,36 @@
+/* Same sizes, colours and timeline line as the "Student Notes and Tasks" box. */
+.body {
+  min-height: 4rem;
+}
+
+.list {
+  max-height: 25rem;
+  color: var(--slds-g-color-on-surface-3, #242137);
+}
+
+.meta {
+  font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+  color: var(--slds-g-color-on-surface-1, #5c5c5c);
+}
+
+.entry {
+  padding-bottom: var(--slds-g-spacing-5, 1.5rem);
+}
+
+.entry:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset: 1.75rem auto var(--slds-g-spacing-1, 0.25rem) var(--slds-g-spacing-3, 0.75rem);
+  border-left: 1px solid var(--slds-g-color-border-1, #c9c9c9);
+}
+
+/* Same tag as "Open task", tinted so sent and received read at a glance. */
+.sent {
+  --slds-c-badge-color-background: color-mix(in srgb, var(--slds-g-color-palette-green-50, #2e844a) 14%, transparent);
+  --slds-c-badge-text-color: var(--slds-g-color-palette-green-30, #22683e);
+}
+
+.received {
+  --slds-c-badge-color-background: color-mix(in srgb, var(--slds-g-color-palette-blue-50, #0176d3) 14%, transparent);
+  --slds-c-badge-text-color: var(--slds-g-color-palette-blue-30, #014486);
+}
