@@ -2,6 +2,7 @@ import { LightningElement, api } from 'lwc';
 import saveNote from '@salesforce/apex/StudentTimelineController.addNote';
 import saveReply from '@salesforce/apex/StudentTimelineController.addReply';
 import findStaff from '@salesforce/apex/StudentTimelineController.findStaff';
+import saveEdit from '@salesforce/apex/StudentTimelineController.editNote';
 
 const SAVE_ERROR = 'Unable to save. Try again.';
 const SEARCH_ERROR = 'Unable to search for staff. Try again.';
@@ -13,11 +14,14 @@ const OPTION = 'option slds-media slds-media_center slds-listbox__option slds-li
 // "@Name" not followed by a letter or digit, so "@Ana Lee" never matches the start of "@Ana Leeds".
 const wholeTag = (name) => new RegExp(`@${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_])`, 'gu');
 
-// SFR-215: the box for a new note, or for a reply when noteId is set. Type @ to tag staff.
+// SFR-215: the box for a new note, a reply to noteId, or an edit of noteId when editText is set. Type @ to tag staff.
 export default class StudentNoteBox extends LightningElement {
   // The record the note is on: tagging checks who can open it.
   @api recordId;
   @api noteId;
+  // Editing: the note's text, with each tag as "@Name", and the people tagged in it.
+  @api editText;
+  @api editTags;
   note = '';
   noteError;
   saving = false;
@@ -29,10 +33,17 @@ export default class StudentNoteBox extends LightningElement {
   searchTimer;
   focused = false;
 
+  connectedCallback() {
+    this.note = this.editText ?? '';
+    this.tagged = this.editTags ?? [];
+  }
+
   renderedCallback() {
     if (!this.focused) {
       this.focused = true;
-      this.template.querySelector('textarea').focus();
+      const box = this.template.querySelector('textarea');
+      box.value = this.note;
+      box.focus();
     }
   }
 
@@ -41,11 +52,14 @@ export default class StudentNoteBox extends LightningElement {
   }
 
   get label() {
+    if (this.editText) {
+      return 'Save';
+    }
     return this.noteId ? 'Comment' : 'Add note';
   }
 
   get placeholder() {
-    return this.noteId ? 'Write a comment. Type @ to tag someone.' : 'Write a note. Type @ to tag someone.';
+    return this.noteId && !this.editText ? 'Write a comment. Type @ to tag someone.' : 'Write a note. Type @ to tag someone.';
   }
 
   get cannotSave() {
@@ -162,7 +176,9 @@ export default class StudentNoteBox extends LightningElement {
     this.saving = true;
     this.noteError = undefined;
     try {
-      if (this.noteId) {
+      if (this.editText) {
+        await saveEdit({ noteId: this.noteId, body: this.noteWithTags });
+      } else if (this.noteId) {
         await saveReply({ noteId: this.noteId, body: this.noteWithTags });
       } else {
         await saveNote({ recordId: this.recordId, body: this.noteWithTags });

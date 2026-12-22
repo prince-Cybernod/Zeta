@@ -10,7 +10,10 @@ public with sharing class StudentTimelineController {
   private static final String NOT_REPLIED = 'Unable to save the reply. ';
   private static final String NOT_FOUND = 'Unable to search for staff. ';
   private static final String NOT_LIKED = 'Unable to save the like. ';
-  private static final Pattern TAG = Pattern.compile('\\{(005[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?)\\}');
+  private static final String NOT_WRITER = 'Only the person who wrote a note can change it.';
+  private static final Integer PREVIEW_LENGTH = 300;
+  // A tagged person (005) or group (0F9).
+  private static final Pattern TAG = Pattern.compile('\\{((?:005|0F9)[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?)\\}');
   private static final Pattern WEB_LINK = Pattern.compile('(?i)(https?://|mailto:)');
   private static final Set<SObjectType> STUDENT_RECORDS = new Set<SObjectType>{
     Account.SObjectType,
@@ -22,6 +25,25 @@ public with sharing class StudentTimelineController {
   public static List<Entry> getTimeline(Id recordId) {
     checkAccess(recordId);
     return new Timeline(recordId).entries();
+  }
+
+  // The application page's Emails list, in place of the activity timeline.
+  @AuraEnabled(cacheable=true)
+  public static List<EmailMessage> getEmails(Id recordId) {
+    checkAccess(recordId);
+    List<EmailMessage> emails = [
+      SELECT Subject, FromName, FromAddress, ToAddress, MessageDate, toLabel(Status), Incoming, TextBody
+      FROM EmailMessage
+      WHERE RelatedToId = :recordId
+      WITH USER_MODE
+      ORDER BY MessageDate DESC NULLS LAST, CreatedDate DESC
+      LIMIT 200
+    ];
+    // Only a short preview of each email goes to the page, not the whole text.
+    for (EmailMessage email : emails) {
+      email.TextBody = email.TextBody?.normalizeSpace().abbreviate(PREVIEW_LENGTH);
+    }
+    return emails;
   }
 
   @AuraEnabled(cacheable=true)
@@ -90,6 +112,23 @@ public with sharing class StudentTimelineController {
       ConnectApi.ChatterFeeds.postCommentToFeedElement(null, noteId, reply, null);
     } catch (Exception error) {
       throw handled(NOT_REPLIED + error.getMessage());
+    }
+  }
+
+  // The writer only, even where Salesforce would let others (admins, record owners) change it.
+  @AuraEnabled
+  public static void editNote(Id noteId, String body) {
+    checkStaff();
+    if ([SELECT Id FROM FeedItem WHERE Id = :noteId AND CreatedById = :UserInfo.getUserId() WITH SYSTEM_MODE].isEmpty()) {
+      throw handled(NOT_SAVED + NOT_WRITER);
+    }
+    ConnectApi.FeedItemInput note = new ConnectApi.FeedItemInput();
+    note.body = new ConnectApi.MessageBodyInput();
+    note.body.messageSegments = segments(body ?? '');
+    try {
+      ConnectApi.ChatterFeeds.updateFeedElement(null, noteId, note);
+    } catch (Exception error) {
+      throw handled(NOT_SAVED + error.getMessage());
     }
   }
 
@@ -182,6 +221,9 @@ public with sharing class StudentTimelineController {
     @AuraEnabled public Boolean likedByMe;
     @AuraEnabled public Integer likeCount;
     @AuraEnabled public List<Entry> comments = new List<Entry>();
+    // Set on the user's own notes they can edit here: the text with each tag as "@Name", and who is tagged.
+    @AuraEnabled public String editText;
+    @AuraEnabled public List<Person> tagged;
     private Id authorId;
 
     private Entry(Id id, Id authorId, Datetime createdAt, String body) {
@@ -206,6 +248,8 @@ public with sharing class StudentTimelineController {
     private final Map<Id, Id> accountByContact = new Map<Id, Id>();
     // The page's record: an application or enrollment with no student linked still shows its own notes.
     private final Id pageId;
+    // The user's own plain posts, when they may edit posts: one with a file, link or question has parts the box can't show.
+    private final Set<Id> editable = new Set<Id>();
 
     Timeline(Id recordId) {
       pageId = recordId;
@@ -339,12 +383,13 @@ public with sharing class StudentTimelineController {
       }
     }
 
-    // Chatter keeps who was tagged outside the note text, so tags are read from it and shown as links.
+    // Chatter keeps who was tagged outside the note text, so tags are read from it and shown as links,
+    // and kept in the Edit box. Salesforce saves an edit only where the user can open the record, like a reply.
     private void linkTags(List<Entry> posts) {
       Map<String, Entry> taggedPosts = new Map<String, Entry>();
       Map<String, Entry> taggedComments = new Map<String, Entry>();
       for (Entry post : posts) {
-        if (post.body?.contains('@') == true) {
+        if (post.body?.contains('@') == true || editable.contains(post.id)) {
           taggedPosts.put(post.id, post);
         }
         for (Entry comment : post.comments) {
@@ -358,7 +403,11 @@ public with sharing class StudentTimelineController {
           for (ConnectApi.BatchResult result : ConnectApi.ChatterFeeds.getFeedElementBatch(null, new List<String>(taggedPosts.keySet()))) {
             if (result.isSuccess()) {
               ConnectApi.FeedElement post = (ConnectApi.FeedElement) result.getResult();
-              showTags(taggedPosts.get(post.id), post.body);
+              Entry entry = taggedPosts.get(post.id);
+              showTags(entry, post.body);
+              if (entry.canReply && editable.contains(post.id)) {
+                allowEdit(entry, post.body.messageSegments);
+              }
             }
           }
         }
@@ -406,6 +455,29 @@ public with sharing class StudentTimelineController {
       return tagged ? html : null;
     }
 
+    // Only notes of text, typed links, tags and paragraphs (as lines), so saving from the box loses nothing.
+    private void allowEdit(Entry post, List<ConnectApi.MessageSegment> segments) {
+      String text = '';
+      List<Person> tagged = new List<Person>();
+      for (ConnectApi.MessageSegment segment : segments) {
+        if (segment instanceof ConnectApi.TextSegment || segment instanceof ConnectApi.LinkSegment) {
+          text += segment.text;
+        } else if (segment instanceof ConnectApi.MentionSegment) {
+          text += segment.text;
+          Person person = new Person();
+          person.id = ((ConnectApi.MentionSegment) segment).record.id;
+          person.name = segment.text.removeStart('@');
+          tagged.add(person);
+        } else if (segment instanceof ConnectApi.MarkupEndSegment && ((ConnectApi.MarkupEndSegment) segment).markupType == ConnectApi.MarkupType.Paragraph) {
+          text += '\n';
+        } else if (!(segment instanceof ConnectApi.MarkupBeginSegment && ((ConnectApi.MarkupBeginSegment) segment).markupType == ConnectApi.MarkupType.Paragraph)) {
+          return;
+        }
+      }
+      post.editText = text.trim();
+      post.tagged = tagged;
+    }
+
     // Only web and email links: a script address never becomes a link.
     private String link(String url) {
       return WEB_LINK.matcher(url ?? '').lookingAt() ? '<a href="' + url.escapeHtml4() + '">' : '<a>';
@@ -430,8 +502,9 @@ public with sharing class StudentTimelineController {
     // Posts people wrote, not the field changes and emails Chatter also logs.
     private List<Entry> posts() {
       List<Entry> entries = new List<Entry>();
+      Boolean canEditOwn = [SELECT PermissionsChatterEditOwnPost FROM UserPermissionAccess LIMIT 1].PermissionsChatterEditOwnPost;
       for (FeedItem post : [
-        SELECT ParentId, Title, Body, IsRichText, CreatedDate, CreatedById, LikeCount,
+        SELECT ParentId, Type, Title, Body, IsRichText, CreatedDate, CreatedById, LikeCount,
           (SELECT CommentBody, IsRichText, CreatedDate, CreatedById FROM FeedComments ORDER BY CreatedDate),
           (SELECT Id FROM FeedLikes WHERE CreatedById = :UserInfo.getUserId())
         FROM FeedItem
@@ -445,6 +518,9 @@ public with sharing class StudentTimelineController {
         entry.likedByMe = !post.FeedLikes.isEmpty();
         entry.likeCount = post.LikeCount;
         setSource(entry, post.ParentId);
+        if (canEditOwn && post.CreatedById == UserInfo.getUserId() && post.Type == 'TextPost') {
+          editable.add(post.Id);
+        }
         for (FeedComment comment : post.FeedComments) {
           entry.comments.add(new Entry(comment.Id, comment.CreatedById, comment.CreatedDate, html(comment.CommentBody, comment.IsRichText)));
         }
