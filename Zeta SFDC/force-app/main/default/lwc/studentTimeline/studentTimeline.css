@@ -1,0 +1,57 @@
+/* Room for the spinner before the first notes arrive. */
+.body {
+  min-height: 4rem;
+}
+
+/* Same height as the Mogli and calls boxes above it. */
+.list {
+  max-height: 25rem;
+  color: var(--slds-g-color-on-surface-3, #242137);
+}
+
+.meta {
+  font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+  color: var(--slds-g-color-on-surface-1, #5c5c5c);
+}
+
+.entry {
+  padding-bottom: var(--slds-g-spacing-5, 1.5rem);
+  animation: arrive 200ms ease-out;
+}
+
+/* A new note fades in at the top, so it is clear it was saved. */
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The line that joins each icon to the next one. */
+.entry:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset: 1.75rem auto var(--slds-g-spacing-1, 0.25rem) var(--slds-g-spacing-3, 0.75rem);
+  border-left: 1px solid var(--slds-g-color-border-1, #c9c9c9);
+}
+
+.comment {
+  border-left: 2px solid var(--slds-g-color-border-1, #c9c9c9);
+}
+
+/* Same size as the email tags, first on the line; orange for open (still to do), green for closed (done). */
+.tag {
+  min-width: 4.0625rem;
+  padding-inline: var(--slds-g-spacing-1, 0.25rem);
+  justify-content: center;
+  margin-right: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.tag-open {
+  --slds-c-badge-color-background: color-mix(in srgb, var(--slds-g-color-palette-orange-50, #fe9339) 20%, transparent);
+  --slds-c-badge-text-color: var(--slds-g-color-palette-orange-30, #8c4b02);
+}
+
+.tag-closed {
+  --slds-c-badge-color-background: color-mix(in srgb, var(--slds-g-color-palette-green-50, #2e844a) 14%, transparent);
+  --slds-c-badge-text-color: var(--slds-g-color-palette-green-30, #22683e);
+}

@@ -1,0 +1,31 @@
+<template>
+  <lightning-card title={title} icon-name="standard:email">
+    <lightning-button-icon slot="actions" class="refresh" icon-name="utility:refresh" alternative-text="Refresh" title="Refresh" onclick={refresh}></lightning-button-icon>
+    <div class="body slds-is-relative">
+      <lightning-spinner lwc:if={loading} alternative-text="Loading" size="small"></lightning-spinner>
+      <div class="list slds-scrollable_y slds-p-horizontal_medium">
+        <p lwc:if={error} class="slds-text-color_error">{error}</p>
+        <ul lwc:elseif={emails.length}>
+          <template for:each={emails} for:item="email">
+            <li key={email.Id} class="entry slds-is-relative slds-grid slds-grid_vertical-align-start">
+              <lightning-icon class="slds-no-flex slds-m-right_small" icon-name="standard:email" alternative-text="Email" size="small"></lightning-icon>
+              <div class="slds-col slds-has-flexi-truncate">
+                <!-- The tag first, so it sits in the same place whatever the subject's length; the date always below. -->
+                <p class="top">
+                  <span class={email.tagClass}>{email.tag}</span>
+                  <a class="subject" href="#" data-id={email.Id} onclick={openEmail}>{email.subject}</a>
+                </p>
+                <p>
+                  <lightning-formatted-date-time class="meta" value={email.MessageDate} month="short" day="numeric" year="numeric" hour="numeric" minute="2-digit"></lightning-formatted-date-time>
+                </p>
+                <p class="meta slds-truncate">{email.detail}</p>
+                <p lwc:if={email.TextBody} class="preview meta slds-truncate">{email.TextBody}</p>
+              </div>
+            </li>
+          </template>
+        </ul>
+        <p lwc:elseif={isEmpty} class="meta slds-text-align_center slds-p-vertical_medium">No emails yet.</p>
+      </div>
+    </div>
+  </lightning-card>
+</template>

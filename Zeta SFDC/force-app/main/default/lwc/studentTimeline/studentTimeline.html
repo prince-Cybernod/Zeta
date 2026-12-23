@@ -1,0 +1,78 @@
+<template>
+  <lightning-card title={title} icon-name="standard:feed">
+    <lightning-button-menu slot="actions" class="open slds-m-right_xx-small" icon-name="utility:add" alternative-text="Add" title="Add" menu-alignment="right" onselect={add}>
+      <lightning-menu-item value="note" label="Note" prefix-icon-name="utility:note"></lightning-menu-item>
+      <lightning-menu-item value="task" label="Task" prefix-icon-name="utility:task"></lightning-menu-item>
+    </lightning-button-menu>
+    <lightning-button-icon slot="actions" class="refresh" icon-name="utility:refresh" alternative-text="Refresh" title="Refresh" onclick={refresh}></lightning-button-icon>
+    <div lwc:if={isWriting} class="slds-p-horizontal_medium slds-p-bottom_medium">
+      <c-student-note-box record-id={recordId} onsaved={noteSaved} oncancel={closeNote}></c-student-note-box>
+    </div>
+    <div class="body slds-is-relative">
+      <lightning-spinner lwc:if={loading} alternative-text="Loading" size="small"></lightning-spinner>
+      <div class="list slds-scrollable_y slds-p-horizontal_medium">
+        <p lwc:if={error} class="slds-text-color_error">{error}</p>
+        <ul lwc:elseif={entries.length}>
+          <template for:each={rows} for:item="entry">
+            <li key={entry.id} class="entry slds-is-relative slds-grid slds-grid_vertical-align-start">
+              <lightning-icon class="slds-no-flex slds-m-right_small" icon-name={entry.icon} alternative-text={entry.kind} size="small"></lightning-icon>
+              <div class="slds-col slds-has-flexi-truncate">
+                <div class="slds-grid slds-grid_vertical-align-start">
+                  <p class="slds-col slds-grid slds-wrap slds-grid_align-spread">
+                    <strong>{entry.author}</strong>
+                    <lightning-formatted-date-time class="meta" value={entry.createdAt} month="short" day="numeric" year="numeric" hour="numeric" minute="2-digit"></lightning-formatted-date-time>
+                  </p>
+                  <!-- Like, Comment and Edit in one menu, like the one on a Chatter post. -->
+                  <lightning-button-menu lwc:if={entry.canReply} class="actions slds-m-left_x-small" variant="border-filled" icon-name="utility:down" icon-size="x-small" alternative-text="Actions" title="Actions" menu-alignment="right" data-id={entry.id} onselect={act}>
+                    <lightning-menu-item value="like" label={entry.likeAction}></lightning-menu-item>
+                    <lightning-menu-item value="comment" label="Comment"></lightning-menu-item>
+                    <lightning-menu-item lwc:if={entry.editText} value="edit" label="Edit"></lightning-menu-item>
+                  </lightning-button-menu>
+                </div>
+                <p lwc:if={entry.isTask}>
+                  <span class={entry.tagClass}>{entry.taskTag}</span><a class="task" href="#" data-id={entry.id} onclick={openRecord}>{entry.taskName}</a>
+                </p>
+                <p lwc:elseif={entry.subject}>
+                  <strong>{entry.subject}</strong>
+                </p>
+                <p lwc:if={entry.dueDate} class="meta">
+                  Due <lightning-formatted-date-time value={entry.dueDate} time-zone="UTC" month="short" day="numeric" year="numeric"></lightning-formatted-date-time>
+                </p>
+                <div lwc:if={entry.isEditing} class="slds-m-vertical_x-small">
+                  <c-student-note-box record-id={entry.sourceId} note-id={entry.id} edit-text={entry.editText} edit-tags={entry.tagged} onsaved={noteSaved} oncancel={closeNote}></c-student-note-box>
+                </div>
+                <lightning-formatted-rich-text lwc:elseif={entry.body} value={entry.body}></lightning-formatted-rich-text>
+                <p class="meta slds-truncate">
+                  <a lwc:if={entry.sourceId} class="source" href="#" data-id={entry.sourceId} onclick={openRecord}>{entry.source}</a>
+                  <span lwc:else>{entry.source}</span>
+                  <template lwc:if={entry.likeText}> · <span class="likes">{entry.likeText}</span></template>
+                </p>
+                <template for:each={entry.comments} for:item="comment">
+                  <div key={comment.id} class="comment slds-m-top_x-small slds-p-left_small">
+                    <div class="slds-grid slds-grid_vertical-align-start">
+                      <p class="slds-col slds-grid slds-wrap slds-grid_align-spread">
+                        <strong>{comment.author}</strong>
+                        <lightning-formatted-date-time class="meta" value={comment.createdAt} month="short" day="numeric" year="numeric" hour="numeric" minute="2-digit"></lightning-formatted-date-time>
+                      </p>
+                      <lightning-button-menu lwc:if={comment.editText} class="comment-actions slds-m-left_x-small" variant="border-filled" icon-name="utility:down" icon-size="x-small" alternative-text="Actions" title="Actions" menu-alignment="right" data-id={comment.id} onselect={act}>
+                        <lightning-menu-item value="edit" label="Edit"></lightning-menu-item>
+                      </lightning-button-menu>
+                    </div>
+                    <div lwc:if={comment.isEditing} class="slds-m-vertical_x-small">
+                      <c-student-note-box record-id={entry.sourceId} note-id={comment.id} edit-text={comment.editText} edit-tags={comment.tagged} onsaved={noteSaved} oncancel={closeNote}></c-student-note-box>
+                    </div>
+                    <lightning-formatted-rich-text lwc:else value={comment.body}></lightning-formatted-rich-text>
+                  </div>
+                </template>
+                <div lwc:if={entry.isReplying} class="comment slds-m-top_x-small slds-p-left_small">
+                  <c-student-note-box record-id={entry.sourceId} note-id={entry.id} onsaved={noteSaved} oncancel={closeNote}></c-student-note-box>
+                </div>
+              </div>
+            </li>
+          </template>
+        </ul>
+        <p lwc:elseif={isEmpty} class="meta slds-text-align_center slds-p-vertical_medium">No notes or tasks yet. Click + to add one.</p>
+      </div>
+    </div>
+  </lightning-card>
+</template>

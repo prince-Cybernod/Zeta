@@ -25,6 +25,9 @@
                         <valueListItems>
                             <value>Clone</value>
                         </valueListItems>
+                        <valueListItems>
+                            <value>Global.SendEmail</value>
+                        </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -163,6 +166,12 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Active_Academic_Term__c</fieldItem>
                 <identifier>RecordActive_Academic_Term__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Legacy_Zoho_Status_for_Call_Campaigns__c</fieldItem>
+                <identifier>RecordLegacy_Zoho_Status_for_Call_Campaigns__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-26cfc815-670e-48f4-b46c-bbb8c228e4fd</name>
@@ -1969,12 +1978,8 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentInstanceProperties>
-                    <name>showLegacyActivityComposer</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentName>runtime_sales_activities:activityPanel</componentName>
-                <identifier>runtime_sales_activities_activityPanel</identifier>
+                <componentName>applicationEmails</componentName>
+                <identifier>c_applicationEmails</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-ebd13e7f-8d85-465d-9e35-22d3edbf126d</name>
@@ -1993,7 +1998,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>title</name>
-                    <value>Standard.Tab.activity</value>
+                    <value>Emails</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab4</identifier>
@@ -2052,6 +2057,12 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tabset</componentName>
                 <identifier>flexipage_tabset2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>studentTimeline</componentName>
+                <identifier>c_studentTimeline</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
