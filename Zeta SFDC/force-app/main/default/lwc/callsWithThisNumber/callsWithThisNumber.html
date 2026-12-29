@@ -16,7 +16,18 @@
               <span lwc:else class="number">{call.number}</span>
               <p class="status">{call.heading}</p>
               <p lwc:if={call.fromTo} class="staff">{call.fromTo}</p>
-              <p lwc:if={call.notes} class="notes">{call.notes}</p>
+              <template lwc:if={call.editing}>
+                <lightning-textarea class="note-input" label="Call note" variant="label-hidden" value={call.notes} max-length="32000"></lightning-textarea>
+                <p lwc:if={noteError} class="note-error slds-text-color_error">{noteError}</p>
+                <div class="note-actions">
+                  <lightning-button class="note-cancel" label="Cancel" disabled={saving} onclick={cancelNote}></lightning-button>
+                  <lightning-button class="note-save" variant="brand" label="Save" disabled={saving} onclick={saveNote}></lightning-button>
+                </div>
+              </template>
+              <template lwc:else>
+                <button lwc:if={call.canEditNote} class={call.noteClass} data-id={call.id} onclick={editNote}><span lwc:if={call.notes} class="slds-assistive-text">Edit note: </span>{call.noteText}<lightning-icon class="note-hint" icon-name="utility:edit" size="xx-small"></lightning-icon></button>
+                <p lwc:elseif={call.notes} class="notes">{call.notes}</p>
+              </template>
               <a lwc:if={call.voicemail} class="voicemail" href={call.voicemail} target="_blank" rel="noopener noreferrer">
                 <lightning-icon icon-name="utility:play" size="xx-small"></lightning-icon>Play voicemail
               </a>

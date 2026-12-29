@@ -1,20 +1,37 @@
 /**
  * @description SFR-224 "Calls with this number" box: every Zoom call to or from the family's phone
  *              numbers, shown on the lead, guardian, student, application and enrollment pages.
+ *              SFR-370: staff add and edit each call's note in the box.
  * @author      Prinsu Khristi
  * @since       2026-11-30
  */
 public with sharing class CallsWithThisNumberController {
   private static final String NO_ACCESS = 'Unable to load calls. Check your access to this record, then refresh.';
+  private static final String CANNOT_SAVE = 'Unable to save the note. Check your access to this call, then try again.';
 
   @AuraEnabled(cacheable=true)
   public static List<Call> getCalls(Id recordId) {
     if (!canOpen(recordId)) {
-      AuraHandledException handled = new AuraHandledException(NO_ACCESS);
-      handled.setMessage(NO_ACCESS);
-      throw handled;
+      throw handled(NO_ACCESS);
     }
     return new CallLog().find(familyPhones(recordId));
+  }
+
+  // The note is the call activity's Comments, so the Activity section shows the same note. User mode:
+  // only someone who can edit the activity there can change it here.
+  @AuraEnabled
+  public static void saveNote(Id taskId, String note) {
+    try {
+      Database.update(new Task(Id = taskId, Description = note), AccessLevel.USER_MODE);
+    } catch (Exception cannotSave) {
+      throw handled(CANNOT_SAVE);
+    }
+  }
+
+  private static AuraHandledException handled(String message) {
+    AuraHandledException error = new AuraHandledException(message);
+    error.setMessage(message);
+    return error;
   }
 
   // The user must be able to open the page's record: object access and sharing.
@@ -133,6 +150,8 @@ public with sharing class CallsWithThisNumberController {
     @AuraEnabled public String result;
     @AuraEnabled public String duration;
     @AuraEnabled public String notes;
+    @AuraEnabled public Id taskId;
+    @AuraEnabled public Boolean canEditNote;
     @AuraEnabled public String voicemail;
     // Row colour, like a phone's recent calls: in, missed (inbound nobody answered), out, unreached.
     @AuraEnabled public String tone;
@@ -177,6 +196,7 @@ public with sharing class CallsWithThisNumberController {
       Map<Id, Task> tasks = new Map<Id, Task>(
         [SELECT Description FROM Task WHERE Id IN :taskIds AND IsDeleted = false WITH SYSTEM_MODE ALL ROWS]
       );
+      Set<Id> editable = editableActivities(tasks.keySet());
       // Owner.Name comes back blank in tests, so the staff names are read from User directly.
       Map<Id, User> staff = new Map<Id, User>([SELECT Name FROM User WHERE Id IN :ownerIds WITH SYSTEM_MODE]);
       for (ZVC__Zoom_Call_Log__c log : logs) {
@@ -191,7 +211,10 @@ public with sharing class CallsWithThisNumberController {
         c.staff = staff.get(log.OwnerId)?.Name;
         c.result = log.ZVC__Call_Result__c?.replace('_', ' ').capitalize();
         c.duration = log.ZVC__Call_Duration__c;
-        c.notes = tasks.get(log.ZVC__Task_Id__c)?.Description;
+        Task activity = tasks.get(log.ZVC__Task_Id__c);
+        c.notes = activity?.Description;
+        c.taskId = activity?.Id;
+        c.canEditNote = editable.contains(c.taskId);
         // Only a web link becomes the "Play voicemail" button.
         c.voicemail = log.ZVC__Voice_Mail__c?.startsWith('https://') == true ? log.ZVC__Voice_Mail__c : null;
         if (inbound) {
@@ -203,6 +226,25 @@ public with sharing class CallsWithThisNumberController {
       }
       calls.sort();
       return calls;
+    }
+
+    // The call activities this user can edit, so the box offers to edit only those notes. At most 200,
+    // the limit for one access check.
+    Set<Id> editableActivities(Set<Id> taskIds) {
+      Set<Id> editable = new Set<Id>();
+      if (taskIds.isEmpty() || !Schema.SObjectType.Task.fields.Description.isUpdateable()) {
+        return editable;
+      }
+      for (UserRecordAccess access : [
+        SELECT RecordId, HasEditAccess
+        FROM UserRecordAccess
+        WHERE UserId = :UserInfo.getUserId() AND RecordId IN :taskIds
+      ]) {
+        if (access.HasEditAccess) {
+          editable.add(access.RecordId);
+        }
+      }
+      return editable;
     }
   }
 }
