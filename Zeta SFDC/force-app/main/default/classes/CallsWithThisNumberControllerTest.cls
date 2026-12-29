@@ -151,6 +151,19 @@ private class CallsWithThisNumberControllerTest {
   }
 
   @IsTest
+  static void eachCallNamesTheFamilyMemberWhoseNumberItIs() {
+    Map<String, String> names = new Map<String, String>();
+    for (CallsWithThisNumberController.Call c : CallsWithThisNumberController.getCalls(idOf('Student'))) {
+      names.put(c.familyNumber, c.familyName);
+    }
+
+    Assert.areEqual('One Calls Test', names.get('+12125550102'), 'Guardian One\'s own mobile');
+    Assert.areEqual('One Calls Test', names.get('+12125550103'), 'Guardian 1 phone on the application belongs to guardian One');
+    Assert.areEqual('Two Calls Test', names.get('+12125550105'), 'Guardian Two\'s own mobile');
+    Assert.areEqual('Two Calls Test', CallsWithThisNumberController.getCalls(idOf('Two'))[0].familyName, 'Guardian Two\'s own page');
+  }
+
+  @IsTest
   static void leadPageShowsCallDetailsNewestFirst() {
     Lead lead = lead('(212) 555-0101');
     Task notes = new Task(Subject = 'Call', TaskSubtype = 'Call', WhoId = lead.Id, Description = 'Asked about K tours');
@@ -169,6 +182,7 @@ private class CallsWithThisNumberControllerTest {
     Assert.areEqual('Inbound', first.direction, 'Direction');
     Assert.areEqual('+12125550101', first.familyNumber, 'Caller is the family on inbound calls');
     Assert.areEqual(UserInfo.getName(), first.staff, 'Staff member who owns the call');
+    Assert.areEqual([SELECT Name FROM Lead WHERE Id = :lead.Id].Name, first.familyName, 'Lead whose number it is');
     Assert.areEqual('Answered', first.result, 'Result');
     Assert.areEqual('01:05', first.duration, 'Length');
     Assert.areEqual('Asked about K tours', first.notes, 'Notes come from the call task');

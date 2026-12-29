@@ -12,9 +12,10 @@
           <li key={call.id} class={call.rowClass}>
             <span class="badge"><lightning-icon icon-name={call.icon} size="x-small"></lightning-icon></span>
             <div>
-              <lightning-formatted-phone class="number" value={call.number}></lightning-formatted-phone>
+              <a lwc:if={call.dialLink} class="number" href={call.dialLink} title="Call with Zoom Phone">{call.number}</a>
+              <span lwc:else class="number">{call.number}</span>
               <p class="status">{call.heading}</p>
-              <p lwc:if={call.staff} class="staff">{call.staff}</p>
+              <p lwc:if={call.fromTo} class="staff">{call.fromTo}</p>
               <p lwc:if={call.notes} class="notes">{call.notes}</p>
               <a lwc:if={call.voicemail} class="voicemail" href={call.voicemail} target="_blank" rel="noopener noreferrer">
                 <lightning-icon icon-name="utility:play" size="xx-small"></lightning-icon>Play voicemail

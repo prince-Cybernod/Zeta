@@ -201,6 +201,17 @@
   letter-spacing: -0.01em;
 }
 
+/* The number dials it in Zoom Phone; it looks like Salesforce's own phone links. */
+a.number {
+  color: var(--slds-s-link-color, #0b5cab);
+  text-decoration: none;
+}
+
+a.number:hover,
+a.number:focus-visible {
+  text-decoration: underline;
+}
+
 .status,
 .staff,
 .when,
