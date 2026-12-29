@@ -14,7 +14,7 @@ public with sharing class CallsWithThisNumberController {
       handled.setMessage(NO_ACCESS);
       throw handled;
     }
-    return new CallLog().find(zoomNumbers(familyPhones(recordId)));
+    return new CallLog().find(familyPhones(recordId));
   }
 
   // The user must be able to open the page's record: object access and sharing.
@@ -31,14 +31,17 @@ public with sharing class CallsWithThisNumberController {
     }
   }
 
-  private static Set<String> familyPhones(Id recordId) {
-    Set<String> phones = new Set<String>();
+  // Each family phone, as Zoom saves it, with the name of the person it belongs to.
+  private static Map<String, String> familyPhones(Id recordId) {
+    Map<String, String> phones = new Map<String, String>();
     Set<Id> people = new Set<Id>();
     Set<Id> applications = new Set<Id>();
     switch on String.valueOf(recordId.getSobjectType()) {
       when 'Lead' {
-        Lead lead = [SELECT Phone, MobilePhone FROM Lead WHERE Id = :recordId WITH SYSTEM_MODE];
-        return new Set<String>{ lead.Phone, lead.MobilePhone };
+        Lead lead = [SELECT Name, Phone, MobilePhone FROM Lead WHERE Id = :recordId WITH SYSTEM_MODE];
+        addPhone(phones, lead.Phone, lead.Name);
+        addPhone(phones, lead.MobilePhone, lead.Name);
+        return phones;
       }
       when 'Account' {
         people.add(recordId);
@@ -48,7 +51,8 @@ public with sharing class CallsWithThisNumberController {
       }
       when 'AcademicTermEnrollment' {
         AcademicTermEnrollment enrollment = [
-          SELECT LearnerAccountId, Individual_Application__c, Primary_Guardian__r.Phone, Primary_Guardian__r.PersonMobilePhone
+          SELECT LearnerAccountId, Individual_Application__c, Primary_Guardian__r.Name, Primary_Guardian__r.Phone,
+            Primary_Guardian__r.PersonMobilePhone
           FROM AcademicTermEnrollment
           WHERE Id = :recordId
           WITH SYSTEM_MODE
@@ -63,8 +67,8 @@ public with sharing class CallsWithThisNumberController {
     applications.remove(null);
     if (!people.isEmpty()) {
       for (Account person : [
-        SELECT Phone, PersonMobilePhone, Primary_Guardian__r.Phone, Primary_Guardian__r.PersonMobilePhone,
-          Secondary_Guardian__r.Phone, Secondary_Guardian__r.PersonMobilePhone
+        SELECT Name, Phone, PersonMobilePhone, Primary_Guardian__r.Name, Primary_Guardian__r.Phone, Primary_Guardian__r.PersonMobilePhone,
+          Secondary_Guardian__r.Name, Secondary_Guardian__r.Phone, Secondary_Guardian__r.PersonMobilePhone
         FROM Account
         WHERE Id IN :people
         WITH SYSTEM_MODE
@@ -76,7 +80,8 @@ public with sharing class CallsWithThisNumberController {
     }
     for (IndividualApplication app : [
       SELECT Id, AccountId, Primary_Guardian__c, Secondary_Guardian__c, Parent_Guardian_1_Phone__c, Parent_Guardian_2_Phone__c,
-        Primary_Guardian__r.Phone, Primary_Guardian__r.PersonMobilePhone, Secondary_Guardian__r.Phone, Secondary_Guardian__r.PersonMobilePhone
+        Primary_Guardian__r.Name, Primary_Guardian__r.Phone, Primary_Guardian__r.PersonMobilePhone, Secondary_Guardian__r.Name,
+        Secondary_Guardian__r.Phone, Secondary_Guardian__r.PersonMobilePhone
       FROM IndividualApplication
       WHERE Id IN :applications OR AccountId IN :people OR Primary_Guardian__c IN :people OR Secondary_Guardian__c IN :people
       WITH SYSTEM_MODE
@@ -84,10 +89,10 @@ public with sharing class CallsWithThisNumberController {
       // On a guardian's page, only the application phone in that guardian's own slot is theirs.
       Boolean wholeFamily = applications.contains(app.Id) || people.contains(app.AccountId);
       if (wholeFamily || people.contains(app.Primary_Guardian__c)) {
-        phones.add(app.Parent_Guardian_1_Phone__c);
+        addPhone(phones, app.Parent_Guardian_1_Phone__c, app.Primary_Guardian__r?.Name);
       }
       if (wholeFamily || people.contains(app.Secondary_Guardian__c)) {
-        phones.add(app.Parent_Guardian_2_Phone__c);
+        addPhone(phones, app.Parent_Guardian_2_Phone__c, app.Secondary_Guardian__r?.Name);
       }
       if (wholeFamily) {
         addPhones(phones, app.Primary_Guardian__r);
@@ -97,26 +102,25 @@ public with sharing class CallsWithThisNumberController {
     return phones;
   }
 
-  private static void addPhones(Set<String> phones, Account person) {
+  private static void addPhones(Map<String, String> phones, Account person) {
     if (person != null) {
-      phones.addAll(new List<String>{ person.Phone, person.PersonMobilePhone });
+      addPhone(phones, person.Phone, person.Name);
+      addPhone(phones, person.PersonMobilePhone, person.Name);
     }
   }
 
   // Zoom saves the family's number as +1XXXXXXXXXX (rarely 1XXXXXXXXXX), while our records hold any
-  // format, including 1XXXXXXXXXX.
-  private static Set<String> zoomNumbers(Set<String> phones) {
-    Set<String> numbers = new Set<String>();
-    for (String phone : phones) {
-      String digits = phone?.replaceAll('\\D', '') ?? '';
-      if (digits.length() == 11 && digits.startsWith('1')) {
-        digits = digits.substring(1);
-      }
-      if (digits.length() == 10) {
-        numbers.addAll(new List<String>{ '+1' + digits, '1' + digits });
-      }
+  // format, including 1XXXXXXXXXX. The first person found keeps a shared number: the page's own person
+  // comes first.
+  private static void addPhone(Map<String, String> phones, String phone, String name) {
+    String digits = phone?.replaceAll('\\D', '') ?? '';
+    if (digits.length() == 11 && digits.startsWith('1')) {
+      digits = digits.substring(1);
     }
-    return numbers;
+    if (digits.length() == 10 && !phones.containsKey('+1' + digits)) {
+      phones.put('+1' + digits, name);
+      phones.put('1' + digits, name);
+    }
   }
 
   public class Call implements Comparable {
@@ -124,6 +128,7 @@ public with sharing class CallsWithThisNumberController {
     @AuraEnabled public Datetime startedAt;
     @AuraEnabled public String direction;
     @AuraEnabled public String familyNumber;
+    @AuraEnabled public String familyName;
     @AuraEnabled public String staff;
     @AuraEnabled public String result;
     @AuraEnabled public String duration;
@@ -143,7 +148,8 @@ public with sharing class CallsWithThisNumberController {
   private without sharing class CallLog {
     private final Set<String> reachedResults = new Set<String>{ 'answered', 'connected' };
 
-    List<Call> find(Set<String> numbers) {
+    // Zoom number -> family member's name.
+    List<Call> find(Map<String, String> numbers) {
       List<Call> calls = new List<Call>();
       if (numbers.isEmpty()) {
         return calls;
@@ -152,7 +158,7 @@ public with sharing class CallsWithThisNumberController {
         SELECT Id, CreatedDate, ZVC__Ring_Start_Time__c, ZVC__Call_Type__c, ZVC__Caller_Phone_Number__c, ZVC__Callee_Phone_Number__c,
           ZVC__Call_Result__c, ZVC__Call_Duration__c, ZVC__Voice_Mail__c, ZVC__Task_Id__c, OwnerId
         FROM ZVC__Zoom_Call_Log__c
-        WHERE ZVC__Caller_Phone_Number__c IN :numbers OR ZVC__Callee_Phone_Number__c IN :numbers
+        WHERE ZVC__Caller_Phone_Number__c IN :numbers.keySet() OR ZVC__Callee_Phone_Number__c IN :numbers.keySet()
         WITH SYSTEM_MODE
         // Calls with no ring time (rare) are kept, so the newest is never cut; the list is sorted below.
         ORDER BY ZVC__Ring_Start_Time__c DESC NULLS FIRST, CreatedDate DESC
@@ -181,6 +187,7 @@ public with sharing class CallsWithThisNumberController {
         c.startedAt = log.ZVC__Ring_Start_Time__c ?? log.CreatedDate;
         c.direction = log.ZVC__Call_Type__c?.capitalize();
         c.familyNumber = inbound ? log.ZVC__Caller_Phone_Number__c : log.ZVC__Callee_Phone_Number__c;
+        c.familyName = numbers.get(c.familyNumber);
         c.staff = staff.get(log.OwnerId)?.Name;
         c.result = log.ZVC__Call_Result__c?.replace('_', ' ').capitalize();
         c.duration = log.ZVC__Call_Duration__c;

@@ -48,14 +48,21 @@ export default class CallsWithThisNumber extends LightningElement {
   loadCalls({ data, error }) {
     this.loaded = Boolean(data || error);
     this.error = error ? error.body?.message || LOAD_ERROR : undefined;
-    this.calls = (data ?? []).map((call) => ({
-      ...call,
-      rowClass: `call call_${call.tone}`,
-      icon: ICONS[call.tone],
-      heading: [call.direction, call.result, call.duration].filter(Boolean).join(' · '),
-      // Zoom saves +1XXXXXXXXXX; 10 digits show as (212) 555-0101.
-      number: call.familyNumber?.replace(/^\+?1(?=\d{10}$)/, '')
-    }));
+    this.calls = (data ?? []).map((call) => {
+      // Zoom saves +1XXXXXXXXXX: shown as (212) 555-0101, and a click dials it in Zoom Phone, not the
+      // computer's default (FaceTime on a Mac).
+      const digits = /^\+?1?(\d{3})(\d{3})(\d{4})$/.exec(call.familyNumber ?? '');
+      return {
+        ...call,
+        rowClass: `call call_${call.tone}`,
+        icon: ICONS[call.tone],
+        heading: [call.direction, call.result, call.duration].filter(Boolean).join(' · '),
+        number: digits ? `(${digits[1]}) ${digits[2]}-${digits[3]}` : call.familyNumber,
+        dialLink: digits && `zoomphonecall://+1${digits.slice(1).join('')}`,
+        // Who called → who was called.
+        fromTo: (call.direction === 'Inbound' ? [call.familyName, call.staff] : [call.staff, call.familyName]).filter(Boolean).join(' → ')
+      };
+    });
     // Newest first, as the server sends them, with a label above each day.
     this.days = [];
     for (const call of this.calls) {
