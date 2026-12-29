@@ -190,6 +190,53 @@ private class CallsWithThisNumberControllerTest {
     Assert.areEqual('in', first.tone, 'Answered inbound call');
     Assert.areEqual('Outbound', calls[1].direction, 'Older outbound call second');
     Assert.areEqual('out', calls[1].tone, 'Connected outbound call');
+    Assert.isNull(calls[1].taskId, 'Call with no activity');
+    Assert.isFalse(calls[1].canEditNote, 'No activity, so there is no note to edit');
+  }
+
+  @IsTest
+  static void staffMemberEditsTheCallNoteInTheBox() {
+    Lead lead = lead('2125550115');
+    Task activity = new Task(Subject = 'Call', TaskSubtype = 'Call', WhoId = lead.Id, Description = 'First note');
+    insert activity;
+    ZVC__Zoom_Call_Log__c log = call('outbound', '+12125550115', 1);
+    log.ZVC__Task_Id__c = activity.Id;
+    insert log;
+    CallsWithThisNumberController.Call before = CallsWithThisNumberController.getCalls(lead.Id)[0];
+
+    CallsWithThisNumberController.saveNote(before.taskId, 'Mom asked for a call back after 5pm');
+
+    Assert.areEqual(activity.Id, before.taskId, 'The call activity that holds the note');
+    Assert.isTrue(before.canEditNote, 'The call owner can edit the note');
+    Assert.areEqual(
+      'Mom asked for a call back after 5pm',
+      CallsWithThisNumberController.getCalls(lead.Id)[0].notes,
+      'Saved on the call activity, so the box shows it'
+    );
+  }
+
+  @IsTest
+  static void noteCannotBeEditedWithoutEditAccessToTheActivity() {
+    User colleague = user('Standard User', 'notemate');
+    insert colleague;
+    Lead lead = lead('2125550116');
+    // A call activity linked to no record: only its owner can edit it.
+    Task activity = new Task(Subject = 'Call', TaskSubtype = 'Call', Description = 'Owner note');
+    insert activity;
+    ZVC__Zoom_Call_Log__c log = call('outbound', '+12125550116', 1);
+    log.ZVC__Task_Id__c = activity.Id;
+    insert log;
+
+    System.runAs(colleague) {
+      Assert.isFalse(CallsWithThisNumberController.getCalls(lead.Id)[0].canEditNote, 'No edit button');
+      try {
+        CallsWithThisNumberController.saveNote(activity.Id, 'Changed');
+        Assert.fail('A user who cannot edit the activity must not change its note');
+      } catch (AuraHandledException error) {
+        Assert.isTrue(error.getMessage().contains('Unable to save'), error.getMessage());
+      }
+    }
+    Assert.areEqual('Owner note', [SELECT Description FROM Task WHERE Id = :activity.Id].Description, 'Note unchanged');
   }
 
   @IsTest

@@ -302,6 +302,64 @@ a.number:focus-visible {
   outline-offset: 2px;
 }
 
+/* An editable note is the note pane itself: it brightens under the pointer and shows a pencil. */
+.note-edit {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: text;
+  transition: background-color 150ms ease-out;
+  --slds-c-icon-color-foreground-default: #4f4f55;
+}
+
+.note-edit:hover,
+.note-edit:focus-visible {
+  background-color: rgb(255 255 255 / 60%);
+}
+
+.note-edit:focus-visible {
+  outline: 2px solid var(--slds-s-link-color, #0b5cab);
+  outline-offset: 1px;
+}
+
+.note-hint {
+  flex: none;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
+.note-edit:hover .note-hint,
+.note-edit:focus-visible .note-hint {
+  opacity: 1;
+}
+
+/* No note yet: an empty field waiting for one. */
+.note-empty {
+  color: #4f4f55;
+}
+
+.note-input,
+.note-error {
+  margin-top: 0.375rem;
+}
+
+.note-error {
+  font-size: 0.75rem;
+}
+
+.note-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.375rem;
+}
+
 .empty {
   display: flex;
   align-items: center;
